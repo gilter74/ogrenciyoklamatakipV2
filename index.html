@@ -2859,6 +2859,9 @@ body{
   <div class="modal-box">
     <div style="font-weight:700;font-size:18px;margin-bottom:4px;color:var(--text)">💰 Ödeme Ekle</div>
     <div id="pay-modal-date" style="font-size:13px;color:var(--muted);margin-bottom:14px;font-weight:700"></div>
+    <label class="lbl">Ödeme hangi ayın borcuna sayılacak?</label>
+    <input id="pay-for-month" type="month" style="margin-bottom:12px">
+    <div style="font-size:11px;color:var(--muted);font-weight:600;margin:-6px 0 12px">Ödeme tarihi ayrı kaydedilir. Burada seçtiğiniz ayın borcu kapatılır; seçmezseniz ödeme yapılan ay esas alınır.</div>
     <div id="pay-type-wrap" style="display:none"><label class="lbl">Ödeme Ne İçin?</label>
     <select id="pay-type" style="margin-bottom:12px" onchange="onPayTypeChange()"></select></div>
     <label class="lbl">Ödeme Tutarı (₺)</label>
@@ -5438,6 +5441,7 @@ async function handleDay(ds,day){
     } else {
       payModalDate=ds;
       document.getElementById('pay-modal-date').textContent='📅 '+day+' '+MONTHS[curM]+' '+curY;
+      const fm=document.getElementById('pay-for-month');if(fm)fm.value=ds.slice(0,7);
       document.getElementById('pay-amt').value='';
       document.getElementById('pay-desc').value='';
       document.getElementById('pay-ex-wrap').style.display='block';
@@ -5457,6 +5461,9 @@ function onPayExChange(){
   document.getElementById('pay-ex-box').style.display=on?'block':'none';
 }
 // İstisna: ay içinde "istisna" işaretli ödeme varsa, o ayın ders ücreti eksiği (örn. yarım ay) kapanmış sayılır.
+function paymentMonth(p){
+  return p && p.forMonth ? String(p.forMonth).slice(0,7) : (p&&p.date ? String(p.date).slice(0,7) : '');
+}
 function exMonth(moPays){
   const ex=moPays.filter(p=>p.exception&&!p.recId);
   return {on:ex.length>0,notes:ex.map(p=>p.exNote||p.desc||'').filter(Boolean).join('; ')};
@@ -5467,6 +5474,8 @@ async function doSavePay(){
   let desc=document.getElementById('pay-desc').value.trim();
   const rid=(document.getElementById('pay-type')||{}).value||'';
   const pay={id:String(Date.now()),date:payModalDate,amount:a,desc:desc};
+  const forMonth=(document.getElementById('pay-for-month')||{}).value||String(payModalDate||'').slice(0,7);
+  if(!rid&&/^\\d{4}-\\d{2}$/.test(forMonth))pay.forMonth=forMonth;
   const exOn=!!document.getElementById('pay-ex').checked&&!rid;
   if(exOn){
     const exNote=document.getElementById('pay-ex-note').value.trim();
@@ -5502,7 +5511,8 @@ function renderPayList(){
     return '<div class="pay-row">'+
       '<div style="min-width:0;flex:1">'+
         '<div style="font-size:14px;font-weight:700">📅 '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+'</div>'+
-        (p.recId?'<div style="font-size:11px;color:#b45309;font-weight:600;margin-top:2px">🛍️ Alınan mal / alacak ödemesi</div>':'')+
+        (p.recId?'<div style="font-size:11px;color:#b45309;font-weight:600;margin-top:2px">🛍️ Alınan mal / alacak ödemesi</div>':
+          '<div style="font-size:11px;color:#2563eb;font-weight:700;margin-top:2px">📌 '+(paymentMonth(p)!==String(p.date||'').slice(0,7)?(MONTHS[+(paymentMonth(p).slice(5,7)||1)-1]+' '+paymentMonth(p).slice(0,4)+' borcuna sayıldı'):'Bu ayın ödemesi')+'</div>')+
         (p.exception?'<div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:6px;padding:3px 7px;font-weight:700;margin-top:3px;display:inline-block">🎫 İstisna – ay tam ödendi sayıldı'+(p.exNote?': '+p.exNote:'')+'</div>':'')+
         (p.desc?'<div style="font-size:12px;color:var(--muted);margin-top:2px;font-weight:600">💬 '+p.desc+'</div>':'')+
       '</div>'+
@@ -5530,7 +5540,7 @@ function renderPayStatus(){
   const mk=mkey(curY,curM);
   const now=new Date();
   const isPast=(curY*100+curM)<(now.getFullYear()*100+now.getMonth());
-  const pays=payData.filter(p=>p.date.startsWith(mk)&&!p.recId);
+  const pays=payData.filter(p=>paymentMonth(p)===mk&&!p.recId);
   let prevY=curY,prevM2=curM-1;
   if(prevM2<0){prevM2=11;prevY--;}
   const prevPays=payData.filter(p=>p.date.startsWith(mkey(prevY,prevM2))&&!p.recId);
@@ -5575,7 +5585,8 @@ function renderYearlyTable(){
     if(payStart(s)){if(tableYear<regY)break;if(tableYear===regY&&m<regM2)continue;}
     const isFuture=(tableYear>now.getFullYear())||(tableYear===now.getFullYear()&&m>now.getMonth());
     const mk=mkey(tableYear,m);
-    const moPaysAll=payData.filter(p=>p.date.startsWith(mk));
+    // Ders ödemeleri borcun ait olduğu aya yazılır; mal/alacak ödemeleri gerçek tahsilat ayında kalır.
+    const moPaysAll=payData.filter(p=>p.recId?p.date.startsWith(mk):paymentMonth(p)===mk);
     const moPays=moPaysAll.filter(p=>!p.recId);
     if(isFuture&&moPaysAll.length===0)continue;
     const discApplied=monthDiscountApplied(payData,policyOn,tableYear,m,s,discountData);
@@ -5584,7 +5595,12 @@ function renderYearlyTable(){
     const earlyPay=hadEarlyPayment(payData,tableYear,m,s,discountData);
     const earlyLost=earlyBroken(payData,tableYear,m,s,discountData);
     const lPaid=moPays.reduce((a,p)=>a+parseFloat(p.amount||0),0);
-    const desc=moPaysAll.map(p=>p.desc).filter(Boolean).join(', ');
+    const desc=moPaysAll.map(p=>{
+      const d=p.date?new Date(p.date+'T12:00:00'):null;
+      const actual=d?d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear():'';
+      const late=(!p.recId&&paymentMonth(p)!==String(p.date||'').slice(0,7))?' · '+MONTHS[+(paymentMonth(p).slice(5,7)||1)-1]+' borcuna işlendi':'';
+      return (actual?'📅 '+actual:'')+(p.desc?' · '+p.desc:'')+late;
+    }).filter(Boolean).join(' | ');
     const exM=exMonth(moPaysAll);
     // İstisna: bu ayın ders ücreti eksiği (yarım ay vb.) silinir; önceki aydan devreden borç korunur
     const exWaive=exM.on?Math.max(0,fee-lPaid):0;
@@ -7080,22 +7096,40 @@ function getMonthsBack(n){
 function stuMonthDue(s,mk){
   const es=payStart(s);
   if(es&&es.slice(0,7)>mk){ // henüz başlamadı: bu ay için ücret beklenmez
-    const all0=Object.values(allPayCache[s.id]||{}).filter(p=>p.date.startsWith(mk)&&!p.recId);
+    const all0=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
     return{fee:0,due:0,rec:all0.reduce((a,p)=>a+parseFloat(p.amount||0),0),exPay:false,hasEx:false,notStarted:true};
   }
   if(s._archived&&s.deletedAt&&s.deletedAt.slice(0,7)<mk){ // kaydı silindikten sonraki aylarda hiçbir listede/beklentide yok
-    const all1=Object.values(allPayCache[s.id]||{}).filter(p=>p.date.startsWith(mk)&&!p.recId);
+    const all1=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
     return{fee:0,due:0,rec:all1.reduce((a,p)=>a+parseFloat(p.amount||0),0),exPay:false,hasEx:false,ended:true};
   }
   const ex=stuExFor(s,mk);
   const dd=allDiscCache[s.id]||null;
   const refPct=ex?0:refPctFor(dd,mk);
   const fee=ex?parseFloat(ex.amount||0):effectiveFee(s.fee,refPct);
-  const all=Object.values(allPayCache[s.id]||{}).filter(p=>p.date.startsWith(mk)&&!p.recId);
+  const all=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
   const rec=all.reduce((a,p)=>a+parseFloat(p.amount||0),0);
   const exPay=all.some(p=>p.exception);
-  const due=(exPay&&rec>0&&rec<fee)?rec:fee;
-  return{fee,due,rec,exPay,hasEx:!!ex,refPct,refReason:refPct?refReasonTxt(dd,mk):'',baseFee:parseFloat(s.fee||0)};
+
+  // Önceki aylardan kalan ders borcu bu aya devredilir.
+  let carry=0;
+  const start=payStart(s)||mk+'-01';
+  const [sy,sm]=start.slice(0,7).split('-').map(Number);
+  let yy=sy,mm=sm-1,guard=0;
+  while((yy<Number(mk.slice(0,4))||(yy===Number(mk.slice(0,4))&&mm<Number(mk.slice(5,7))-1))&&guard++<240){
+    const prevKey=mkey(yy,mm);
+    const prevEx=stuExFor(s,prevKey);
+    const prevPct=prevEx?0:refPctFor(dd,prevKey);
+    const prevFee=prevEx?parseFloat(prevEx.amount||0):effectiveFee(s.fee,prevPct);
+    const prevPays=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===prevKey&&!p.recId);
+    const prevGot=prevPays.reduce((a,p)=>a+parseFloat(p.amount||0),0);
+    const prevExPay=prevPays.some(p=>p.exception);
+    const prevDue=(prevExPay&&prevGot>0&&prevGot<prevFee)?prevGot:prevFee;
+    carry=Math.max(0,prevDue+carry-prevGot);
+    mm++;if(mm>11){mm=0;yy++;}
+  }
+  const due=carry+((exPay&&rec>0&&rec<fee)?rec:fee);
+  return{fee,due,rec,carry,exPay,hasEx:!!ex,refPct,refReason:refPct?refReasonTxt(dd,mk):'',baseFee:parseFloat(s.fee||0)};
 }
 
 function calcMonthData(mk){
@@ -9662,7 +9696,7 @@ async function makeVeliUrl(id,loadMsg){
   while((cy<now.getFullYear()||(cy===now.getFullYear()&&cm<=now.getMonth()))&&guard<240){
     guard++;
     const mk=mkey(cy,cm);
-    const moPays=pays.filter(p=>p.date.startsWith(mk)&&!p.recId);
+    const moPays=pays.filter(p=>paymentMonth(p)===mk&&!p.recId);
     const got=moPays.reduce((a,p)=>a+parseFloat(p.amount||0),0);
     const discApplied=monthDiscountApplied(pays,policyOn,cy,cm,s,disc);
     const monthFee=stuFeeMk(s,mk,discApplied,disc);
