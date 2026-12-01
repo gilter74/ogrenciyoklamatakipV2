@@ -656,6 +656,16 @@ body.vj-public-mode .vj-public-footer{font-size:10px}
 }
 #s-yform #yf-table .yf-telafi-overflow-row td{padding:4px!important;background:#fffaf2!important}
 
+
+@keyframes homePayPulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(220,38,38,.18); filter:brightness(1); }
+  50% { box-shadow:0 0 0 7px rgba(220,38,38,.10),0 0 22px rgba(220,38,38,.22); filter:brightness(1.035); }
+}
+.home-pay-reminder { animation:homePayPulse 1.6s ease-in-out infinite; border:2px solid #ef4444; background:linear-gradient(110deg,#fff1f2,#fff7ed); color:#991b1b; border-radius:14px; padding:13px 15px; margin:0 0 14px; display:flex; align-items:center; gap:11px; }
+.home-pay-reminder .home-pay-light { width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.16); }
+.home-pay-reminder .home-pay-text { flex:1; min-width:0; font-size:13px; line-height:1.45; font-weight:800; }
+.home-pay-reminder button { border:1px solid #fca5a5;background:#fff;color:#991b1b;border-radius:9px;padding:8px 11px;font-weight:800;cursor:pointer;white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .home-pay-reminder { animation:none; } }
 </style>
 
 
@@ -1815,6 +1825,7 @@ body{
     <div class="hero-foot"><span>RockJazz Müzik Aletleri</span><b>·</b><span>Silifke Satranç Atölyesi</span></div>
     <div class="hero-orbit"></div>
   </div>
+  <div id="home-pay-reminder"></div>
   <div class="kpi-row" id="home-sum"></div>
   <div class="mini-row" id="mini-row">
     <button class="mini-t mt-wa" onclick="go('s-wa-bulk')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 9c1 3 3 5 6 6"/></svg><span>Toplu<br>WhatsApp</span></button>
@@ -2411,6 +2422,7 @@ body{
   <div class="card mb14" id="ana-compare-card">
     <div class="analysis-card-heading"><span>🎓 Branş Karşılaştırması</span><small>Müzik · Satranç · Yapay Zeka</small></div>
     <div id="ana-compare"></div>
+    <div id="ana-overdue" style="margin-top:14px"></div>
   </div>
 
   <!-- KDV summary -->
@@ -3536,7 +3548,22 @@ function stuRow(s,dupSet){
         <button class="btn-del" onclick="event.stopPropagation();delStudent('${s.id}')">Sil</button>
       </div>`;
 }
+function renderHomePayReminder(){
+  const box=document.getElementById('home-pay-reminder');
+  if(!box)return;
+  const now=new Date(),day=now.getDate();
+  if(day!==19&&day!==29){box.innerHTML='';return;}
+  const isNineteen=day===19;
+  const title=isNineteen?'Aylık ödeme hatırlatması':'Ay sonu ödeme kontrolü';
+  const msg=isNineteen
+    ?'Bugün ayın 19’u. Yarın ödeme günü sona eriyor; ödeme bekleyen ve önceki aydan borcu kalan öğrencileri kontrol edin.'
+    :'Bugün ayın 29’u. Geciken ödemeleri ve önceki aylardan devreden bakiyeleri kontrol edip tahsilatları tamamlayın.';
+  box.innerHTML='<div class="home-pay-reminder"><span class="home-pay-light"></span><div class="home-pay-text">🔔 '+title+'<div style="font-weight:600;margin-top:3px">'+msg+'</div></div><button onclick="openAnalysis()">Ödeme listesini aç →</button></div>';
+}
+setInterval(renderHomePayReminder,60000);
+
 function renderList(){
+  try{renderHomePayReminder();}catch(e){}
   try{renderLevelBanner();}catch(e){}
   try{
     const hs=document.getElementById('home-sum');
@@ -5475,7 +5502,7 @@ async function doSavePay(){
   const rid=(document.getElementById('pay-type')||{}).value||'';
   const pay={id:String(Date.now()),date:payModalDate,amount:a,desc:desc};
   const forMonth=(document.getElementById('pay-for-month')||{}).value||String(payModalDate||'').slice(0,7);
-  if(!rid&&/^\\d{4}-\\d{2}$/.test(forMonth))pay.forMonth=forMonth;
+  if(!rid&&/^\d{4}-\d{2}$/.test(forMonth))pay.forMonth=forMonth;
   const exOn=!!document.getElementById('pay-ex').checked&&!rid;
   if(exOn){
     const exNote=document.getElementById('pay-ex-note').value.trim();
@@ -7128,7 +7155,7 @@ function stuMonthDue(s,mk){
     carry=Math.max(0,prevDue+carry-prevGot);
     mm++;if(mm>11){mm=0;yy++;}
   }
-  const due=carry+((exPay&&rec>0&&rec<fee)?rec:fee);
+  const due=(exPay&&rec>0&&rec<fee)?rec:fee;
   return{fee,due,rec,carry,exPay,hasEx:!!ex,refPct,refReason:refPct?refReasonTxt(dd,mk):'',baseFee:parseFloat(s.fee||0)};
 }
 
@@ -7220,6 +7247,42 @@ function renderMonthKdv(monthData){
   }).join('');
   box.innerHTML='<div style="font-weight:800;font-size:13px;margin-bottom:8px">🧾 Ay Ayrıntısı — KDV\'li / KDV\'siz <span style="font-size:11px;color:var(--muted);font-weight:600">· aya dokun, branşlar açılsın</span></div>'+rows;
 }
+function renderOverduePayments(mk){
+  const box=document.getElementById('ana-overdue');
+  if(!box)return;
+  const parts=String(mk).split('-').map(Number),y=parts[0],m=parts[1]-1;
+  const now=new Date();
+  const rows=analysisStudents().map(st=>{
+    const d=stuMonthDue(st,mk);
+    const carry=Math.max(0,Number(d.carry||0));
+    const currentFee=Math.max(0,Number(d.due||0));
+    const paid=Math.max(0,Number(d.rec||0));
+    const due=Math.max(0,Math.round((carry+currentFee-paid)*100)/100);
+    if(due<0.01||d.notStarted||d.ended)return null;
+    const late=carry>0.004||now.getFullYear()>y||(now.getFullYear()===y&&(now.getMonth()>m||(now.getMonth()===m&&now.getDate()>payDueDayIn(st,y,m))));
+    return {st,carry,currentFee,paid,due,late};
+  }).filter(Boolean).sort((a,b)=>Number(b.late)-Number(a.late)||b.due-a.due||String(a.st.name+' '+a.st.surname).localeCompare(String(b.st.name+' '+b.st.surname),'tr'));
+  const total=rows.reduce((a,r)=>a+r.due,0);
+  if(!rows.length){
+    box.innerHTML='<div style="border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:11px;padding:11px 12px;font-size:12px;font-weight:800">✅ '+MONTHS[m]+' '+y+' için geciken veya devreden ödeme bakiyesi bulunmuyor.</div>';
+    return;
+  }
+  box.innerHTML='<div style="border:1px solid #fecaca;background:#fff7f7;border-radius:12px;padding:12px">'
+    +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'
+    +'<div style="font-size:13px;font-weight:900;color:#991b1b">⚠️ Geciken Ödemeler ve Devreden Borçlar</div>'
+    +'<div style="font-size:14px;font-weight:900;color:#b91c1c">Toplam: '+fmtTL(total)+' ₺</div></div>'
+    +'<div style="font-size:11px;color:#7f1d1d;font-weight:700;margin-bottom:8px">Son ay ('+MONTHS[m]+' '+y+') itibarıyla öğrencinin ödemesi gereken toplam kalan tutar</div>'
+    +rows.map(r=>{
+      const name=repEsc((r.st.name||'')+' '+(r.st.surname||''));
+      const tag=r.carry>0.004?'<span style="display:inline-block;background:#ffedd5;color:#9a3412;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:800;margin-left:5px">Önceki aylardan '+fmtTL(r.carry)+' ₺</span>':'';
+      const status=r.late?'🔴 Gecikmiş':'🟠 Bu ay ödenecek';
+      return '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0;border-top:1px solid #fee2e2">'
+        +'<div style="min-width:0;flex:1"><div style="font-size:12px;font-weight:800;color:#1f2937">'+eduIcon(r.st.education)+' '+name+tag+'</div><div style="font-size:10px;color:#7f1d1d;font-weight:700;margin-top:3px">'+status+' · Aylık ücret '+fmtTL(r.currentFee)+' ₺ · Bu aya yazılan ödeme '+fmtTL(r.paid)+' ₺</div></div>'
+        +'<div style="font-size:13px;font-weight:900;color:#b91c1c;white-space:nowrap">'+fmtTL(r.due)+' ₺</div></div>';
+    }).join('')
+    +'</div>';
+}
+
 function renderAnalysis(){
   const months=getMonthsBack(analysisPeriod);
   let totalExp=0,totalRec=0,totalChess=0,totalMusic=0,totalAi=0,totalChessExp=0,totalMusicExp=0,totalAiExp=0;
@@ -7308,6 +7371,8 @@ function renderAnalysis(){
         <div class="ana-compare-sub">Beklenen ${fmtN(c.exp)} ₺</div>
         <div class="ana-compare-count">${c.cnt} öğrenci</div>
       </div>`).join('')}</div>`;
+  const overdueNow=new Date();
+  renderOverduePayments(mkey(overdueNow.getFullYear(),overdueNow.getMonth()));
 
   // Öğrenci bazlı tablo
   const now=new Date();
@@ -7322,7 +7387,7 @@ function renderAnalysis(){
       if(m.refPct)discInfo.push(MONTHS[mo.m]+' '+mo.y+': '+fmtN(m.baseFee)+' ₺ → '+fmtN(m.fee)+' ₺ — '+m.refReason);
     });
     const cm=stuMonthDue(s,curMk);
-    const diff=Math.round((cm.rec-cm.due)*100)/100; // + fazla, - eksik
+    const diff=Math.round((cm.rec-(cm.due+(cm.carry||0)))*100)/100; // önceki aylardan devreden borç dahil
     const pct2=periodExp>0?Math.min(100,Math.round(periodPays/periodExp*100)):null;
     const outstanding=Math.max(0,Math.round((periodExp-periodPays)*100)/100);
     const paymentPriority=periodExp>0?(periodPays<=0?0:(outstanding>0?1:2)):3;
