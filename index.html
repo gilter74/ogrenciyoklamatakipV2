@@ -1772,6 +1772,13 @@ body{
 /* ═══ END MOBİL DİKEY KAYDIRMA DÜZELTMESİ ═══ */
 
 </style>
+<style id="overdue-page-layout">
+#s-overdue{max-width:1180px!important}
+#s-overdue .app-hdr{border-radius:16px}
+#s-overdue .card{box-shadow:var(--shadow)}
+#s-overdue table{width:100%}
+@media(max-width:700px){#s-overdue{padding-left:0;padding-right:0}#s-overdue .app-hdr{padding:16px!important}}
+</style>
 </head>
 <body>
 <div id="payrem-bar" onclick="payRemGoHome()"></div>
@@ -1808,6 +1815,7 @@ body{
     <button class="nav-link" onclick="go('s-wa-bulk')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1121 11.5Z"/><path d="M8 9c1 3 3 5 6 6"/></svg><span>Toplu WhatsApp</span></button>
     <div class="nav-caption">FİNANS &amp; ÖDEME</div>
     <button class="nav-link" onclick="go('s-analysis')"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16V5"/></svg><span>Gelir &amp; Ödeme Analizi</span></button>
+    <button class="nav-link" onclick="go('s-overdue')"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 16h.01"/></svg><span>Geciken &amp; Devreden Borçlar</span></button>
     <button class="nav-link" onclick="go('s-rcpt')"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Ödemeler &amp; Makbuz</span></button>
     <button class="nav-link" onclick="go('s-iban')"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><span>Ödeme &amp; IBAN</span></button>
     <div class="nav-caption">KURUMSAL AYARLAR</div>
@@ -2422,7 +2430,9 @@ body{
   <div class="card mb14" id="ana-compare-card">
     <div class="analysis-card-heading"><span>🎓 Branş Karşılaştırması</span><small>Müzik · Satranç · Yapay Zeka</small></div>
     <div id="ana-compare"></div>
-    <div id="ana-overdue" style="margin-top:14px"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn-ghost" onclick="go('s-overdue')" style="font-size:12px;padding:9px 12px">📋 Geciken ve Devreden Borçlar <span style="margin-left:5px">→</span></button>
+    </div>
   </div>
 
   <!-- KDV summary -->
@@ -2452,6 +2462,22 @@ body{
       <button class="btn btn-blue" style="justify-content:center;padding:12px 8px;font-size:13px" onclick="exportAllPayments()">💳 Tüm Ödemeler Excel</button>
     </div>
   </div>
+</div>
+
+<!-- OVERDUE PAYMENTS SCREEN -->
+<div id="s-overdue" class="screen" style="max-width:1180px;margin:0 auto">
+  <button class="btn-ghost mb14" onclick="go('s-analysis')">← Gelir &amp; Ödeme Analizine Dön</button>
+  <div class="app-hdr" style="padding:20px 18px;margin-bottom:14px">
+    <div style="font-size:36px">📋</div>
+    <h1 style="font-size:23px">Geciken ve Devreden Borçlar</h1>
+    <p>Öğrencilerin önceki aylardan kalan borçları ve seçilen ay için ödemesi gereken güncel tutarlar.</p>
+  </div>
+  <div class="card mb14" style="padding:14px">
+    <label class="lbl" for="overdue-month">📅 Değerlendirme ayı</label>
+    <input id="overdue-month" type="month" style="max-width:260px" onchange="renderOverdueScreen()">
+    <div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:7px">Seçilen ayın güncel ücreti ve önceki aylardan devreden bakiye birlikte hesaplanır.</div>
+  </div>
+  <div id="overdue-page-list"></div>
 </div>
 
 <!-- ARCHIVE SCREEN -->
@@ -3231,6 +3257,7 @@ function go(id){
   if(id==='s-detail') renderDetail();
   if(id==='s-edit') fillEdit();
   if(id==='s-analysis') renderAnalysis();
+  if(id==='s-overdue') renderOverdueScreen();
   if(id==='s-archive') renderArchive();
   if(id==='s-veli-share') renderVeliShare();
   if(id==='s-fiyat') loadFiyatApp();
@@ -7247,17 +7274,17 @@ function renderMonthKdv(monthData){
   }).join('');
   box.innerHTML='<div style="font-weight:800;font-size:13px;margin-bottom:8px">🧾 Ay Ayrıntısı — KDV\'li / KDV\'siz <span style="font-size:11px;color:var(--muted);font-weight:600">· aya dokun, branşlar açılsın</span></div>'+rows;
 }
-function renderOverduePayments(mk){
-  const box=document.getElementById('ana-overdue');
+function renderOverduePayments(mk,targetId){
+  const box=document.getElementById(targetId||'ana-overdue');
   if(!box)return;
   const parts=String(mk).split('-').map(Number),y=parts[0],m=parts[1]-1;
   const now=new Date();
   const rows=analysisStudents().map(st=>{
     const d=stuMonthDue(st,mk);
     const carry=Math.max(0,Number(d.carry||0));
-    const currentFee=Math.max(0,Number(d.due||0));
+    const currentFee=Math.max(0,Number(d.fee||0));
     const paid=Math.max(0,Number(d.rec||0));
-    const due=Math.max(0,Math.round((carry+currentFee-paid)*100)/100);
+    const due=Math.max(0,Math.round((Number(d.due||currentFee+carry)-paid)*100)/100);
     if(due<0.01||d.notStarted||d.ended)return null;
     const late=carry>0.004||now.getFullYear()>y||(now.getFullYear()===y&&(now.getMonth()>m||(now.getMonth()===m&&now.getDate()>payDueDayIn(st,y,m))));
     return {st,carry,currentFee,paid,due,late};
@@ -7281,6 +7308,13 @@ function renderOverduePayments(mk){
         +'<div style="font-size:13px;font-weight:900;color:#b91c1c;white-space:nowrap">'+fmtTL(r.due)+' ₺</div></div>';
     }).join('')
     +'</div>';
+}
+
+function renderOverdueScreen(){
+  const input=document.getElementById('overdue-month');
+  if(!input)return;
+  if(!input.value){const n=new Date();input.value=mkey(n.getFullYear(),n.getMonth());}
+  renderOverduePayments(input.value,'overdue-page-list');
 }
 
 function renderAnalysis(){
@@ -7371,8 +7405,6 @@ function renderAnalysis(){
         <div class="ana-compare-sub">Beklenen ${fmtN(c.exp)} ₺</div>
         <div class="ana-compare-count">${c.cnt} öğrenci</div>
       </div>`).join('')}</div>`;
-  const overdueNow=new Date();
-  renderOverduePayments(mkey(overdueNow.getFullYear(),overdueNow.getMonth()));
 
   // Öğrenci bazlı tablo
   const now=new Date();
