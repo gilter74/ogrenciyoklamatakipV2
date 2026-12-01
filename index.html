@@ -1779,6 +1779,12 @@ body{
 #s-overdue table{width:100%}
 @media(max-width:700px){#s-overdue{padding-left:0;padding-right:0}#s-overdue .app-hdr{padding:16px!important}}
 </style>
+<style id="wc-ten-headings">
+#wc-body .wc-chip{max-width:100%;white-space:normal;line-height:1.35}
+#wc-body .wc-chip.on{box-shadow:0 0 0 1px currentColor}
+#wc-body .wc-m{margin-top:6px}
+@media(min-width:900px){#wc-body .wc-chip{flex:0 1 auto}}
+</style>
 </head>
 <body>
 <div id="payrem-bar" onclick="payRemGoHome()"></div>
@@ -2715,7 +2721,7 @@ body{
         <details id="wc-box" ontoggle="if(this.open)wcInit()" style="margin-top:14px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4;overflow:hidden">
           <summary style="cursor:pointer;padding:11px 13px;font:800 13px 'Inter',system-ui,sans-serif;color:#166534;list-style:none">💬 WhatsApp Özel Mesajlar <span style="font-weight:600;font-size:11px;color:#15803d">· kendi başlıkların, mesajların · TR / EN / RU</span></summary>
           <div style="padding:12px;border-top:1px solid #bbf7d0;background:#fff">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">En fazla <b>5 başlık</b>, her başlıkta en fazla <b>10 mesaj</b>. Başlık adlarını sen belirlersin. İngilizce ve Rusça çeviri isteğe bağlıdır; yazdığın dilde gönderirsin.</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5">En fazla <b>10 başlık</b>, her başlıkta en fazla <b>10 mesaj</b>. Başlık adlarını sen belirlersin. İngilizce ve Rusça çeviri isteğe bağlıdır; yazdığın dilde gönderirsin.</div>
             <div id="wc-body"></div>
             <div id="wc-status" aria-live="polite" style="font-size:11px;color:#15803d;font-weight:700;min-height:16px;margin-top:8px"></div>
           </div>
@@ -11189,8 +11195,8 @@ function prSendPerson(){const key=document.getElementById('pr-contact')?.value||
 function prSendGroup(){const msg=prCurrentText();if(!msg){alert('Gönderilecek metin boş.');return;}window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');const st=document.getElementById('pr-send-status');if(st)st.textContent='WhatsApp paylaşım ekranı açıldı. İlgili grubu seçip gönderimi onaylayın.';}
 
 
-/* ═══ WhatsApp Özel Mesajlar (3 başlık × 10 mesaj, TR/EN/RU) — Firebase: settings/waCustom ═══ */
-const WC_MAXS=5,WC_MAXM=10,WC_LK='rockjazzWaCustom_v1',WC_L={tr:'Türkçe',en:'English',ru:'Русский'},WC_G={en:'en',ru:'ru'};
+/* ═══ WhatsApp Özel Mesajlar (10 başlık × 10 mesaj, TR/EN/RU) — Firebase: settings/waCustom ═══ */
+const WC_MAXS=10,WC_MAXM=10,WC_LK='rockjazzWaCustom_v1',WC_L={tr:'Türkçe',en:'English',ru:'Русский'},WC_G={en:'en',ru:'ru'};
 let wc={s:[]},wcSel=0,wcOpen=null,wcLang={},wcLoaded=false,wcTimer=null;
 function wcId(){return 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function wcNorm(v){
@@ -11203,7 +11209,19 @@ async function wcInit(){
     let v=null,ok=false;
     try{v=await fbGet('settings/waCustom');ok=true;}catch(e){}
     if(!ok||!v){try{const l=JSON.parse(localStorage.getItem(WC_LK)||'null');if(l)v=l;}catch(e){}}
-    wc=wcNorm(v);wcLoaded=true;
+    wc=wcNorm(v);
+    if(wc.s.length===5){
+      const extra=[
+        'YENİ KAYIT VE KAYIT BİLGİLENDİRME',
+        'DERS PROGRAMI VE SAAT DEĞİŞİKLİĞİ',
+        'DEVAMSIZLIK VE DERS TAKİBİ',
+        'ÖĞRENCİ GELİŞİMİ VE VELİ BİLGİLENDİRME',
+        'ÜYELİK YENİLEME VE DÖNEM BİLGİLENDİRME'
+      ];
+      extra.forEach(n=>wc.s.push({id:wcId(),n,m:[]}));
+      wcLoaded=true;
+      wcSave(true);
+    }else wcLoaded=true;
   }
   wcRender();
 }
