@@ -10983,6 +10983,16 @@ function sozContacts(s){
   return out;
 }
 function sozPickPhone(v){sozPhoneChoice=String(v||'');sozShowSelected();}
+function sozSelectContact(id,phone){
+  const s=sozById(id);if(!s)return;
+  sozStu=s.id;
+  sozPhoneChoice=String(phone||'');
+  sozEl('soz-q').value=sozName(s);
+  const sug=sozEl('soz-sug');if(sug)sug.style.display='none';
+  sozShowSelected();
+  sozRenderCards(sozEl('soz-menu-cards'),s.id,'s-sozlesme');
+}
+
 
 const sozEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sozEl=id=>document.getElementById(id);
@@ -11070,13 +11080,13 @@ function sozOnInput(quiet){
   let h='';
   matches.forEach(s=>{
     const contacts=sozContacts(s);
-    const phoneLines=contacts.length?contacts.map(c=>'<span style="display:block;font-size:12px;color:var(--text);font-weight:600">📞 '+sozEsc(c.label)+' ('+sozEsc(c.name)+'): '+sozEsc(c.phone)+'</span>').join(''):'<span style="font-size:12px;color:#b45309">📞 Telefon kayıtlı değil</span>';
+    const phoneLines=contacts.length?contacts.map(c=>'<button type="button" onclick="event.stopPropagation();sozSelectContact('+JSON.stringify(String(s.id))+','+JSON.stringify(c.phone)+')" style="display:block;width:100%;text-align:left;border:1px solid #d8e0ed;background:#f8faff;color:var(--text);border-radius:7px;padding:7px 9px;margin-top:4px;font-size:12px;font-weight:650;cursor:pointer">📞 '+sozEsc(c.label)+' ('+sozEsc(c.name)+'): '+sozEsc(c.phone)+' <span style="color:#2563eb">— Bu numarayı seç</span></button>').join(''):'<span style="font-size:12px;color:#b45309">📞 Telefon kayıtlı değil</span>';
     const fullName=sozName(s)||'İsimsiz öğrenci';
-    h+='<button type="button" class="soz-sug-item" onclick="sozSelect('+JSON.stringify(String(s.id))+')" style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;width:100%;padding:11px 12px">'
-      +'<b style="font-size:14px">👤 '+sozEsc(fullName)+'</b>'
+    h+='<div class="soz-sug-item" style="display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;width:100%;padding:11px 12px">'
+      +'<button type="button" onclick="sozSelect('+JSON.stringify(String(s.id))+')" style="border:0;background:transparent;color:var(--text);padding:0;text-align:left;font-weight:700;font-size:14px;cursor:pointer">👤 '+sozEsc(fullName)+' <span style="font-size:11px;color:#2563eb">— Öğrenciyi seç</span></button>'
       +phoneLines
       +'<small style="font-size:11px;color:var(--muted)">'+sozEsc(s.education||'')+(s.program?' · '+sozEsc(s.program):'')+'</small>'
-      +'</button>';
+      +'</div>';
   });
   if(q.length>=2&&!matches.length&&digits.length<3){
     h+='<div class="soz-notreg"><b>“'+sozEsc(raw.trim())+'” kayıtlı öğrenci bulunamadı.</b> Önce kayıt edilmesi gerekir.'
