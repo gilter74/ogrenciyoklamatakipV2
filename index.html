@@ -2846,18 +2846,25 @@ body{
   <div id="soz-menu-cards"></div>
   <section class="card" style="margin-top:16px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(201,162,39,.08),transparent)">
     <h3 style="margin:0 0 6px">🧮 Premium Gold Erken Ayrılma Hesaplama Aracı</h3>
-    <p style="font-size:12px;color:var(--muted);line-height:1.5">Güncel indirimsiz Aylık Sabit Program / Atölye Öğretim ücretini girin. Program, tamamlanan ayların normal tarife bedelini hesaplar; tahsil edilen tutarı mahsup ederek farkı gösterir.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-      <label class="lbl">Paket toplam bedeli (₺)<input id="pgc-package" type="number" min="0" step="0.01" placeholder="Örn. 120000" oninput="pgCalc()"></label>
+    <p style="font-size:12px;color:var(--muted);line-height:1.5">Paketin normal ve indirimli toplam bedelini, gerçekten tahsil edilen tutarı ve güncel aylık eğitim ücretini girin. Başlangıç ve ayrılma tarihleri arasındaki tamamlanmış hizmet ayı otomatik hesaplanır.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+      <label class="lbl">İndirimsiz toplam paket fiyatı (₺)<input id="pgc-regular-package" type="number" min="0" step="0.01" placeholder="Örn. 100800" oninput="pgCalc()"></label>
+      <label class="lbl">İndirimli toplam paket fiyatı (₺)<input id="pgc-discounted-package" type="number" min="0" step="0.01" placeholder="Örn. 88704" oninput="pgCalc()"></label>
       <label class="lbl">Toplam tahsil edilen (₺)<input id="pgc-paid" type="number" min="0" step="0.01" placeholder="Peşin + ödenen taksitler" oninput="pgCalc()"></label>
-      <label class="lbl">Tamamlanan hizmet ayı<input id="pgc-months" type="number" min="0" step="1" placeholder="Örn. 10" oninput="pgCalc()"></label>
-      <label class="lbl">Güncel indirimsiz aylık ücret (₺)<input id="pgc-current" type="number" min="0" step="0.01" placeholder="Örn. 13000" oninput="pgCalc()"></label>
-      <label class="lbl">Ayrılma tarihi<input id="pgc-date" type="date"></label>
-      <label class="lbl">Tarife / branş açıklaması<input id="pgc-note" type="text" placeholder="Örn. Gitar · 40 dk · haftada 1"></label>
+      <label class="lbl">Satın alınan paket süresi (ay)<select id="pgc-package-months" onchange="pgCalc()" style="width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text)"><option value="">Paket süresini seçin</option><option value="3">3 ay</option><option value="6">6 ay</option><option value="12">12 ay</option></select></label>
+      <label class="lbl">Güncel 1 aylık eğitim fiyatı (₺)<input id="pgc-current" type="number" min="0" step="0.01" placeholder="Örn. 8400" oninput="pgCalc()"></label>
+      <label class="lbl">Branş / eğitim başlangıç tarihi<input id="pgc-start" type="date" onchange="pgCalc()"></label>
+      <label class="lbl">Ayrılma tarihi<input id="pgc-date" type="date" onchange="pgCalc()"></label>
+      <label class="lbl">Branş / tarife açıklaması<input id="pgc-note" type="text" placeholder="Örn. Piyano · 30 dk · haftada 2" oninput="pgCalc()"></label>
     </div>
-    <div id="pgc-result" style="margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.7">Hesaplama için dört tutar/ay bilgisini girin.</div>
+    <div style="margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--card)">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px">TARİHLERDEN OTOMATİK HESAPLANAN SÜRE</div>
+      <div id="pgc-elapsed" style="font-size:18px;font-weight:800;color:var(--text)">Başlangıç ve ayrılma tarihlerini seçin.</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">Yalnızca tamamlanmış takvim ayları hizmet ayı olarak sayılır. Örneğin 15 Ocak–14 Haziran arası 4 tamamlanmış aydır.</div>
+    </div>
+    <div id="pgc-result" style="margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:13px;line-height:1.7">Hesaplama için paket, tahsilat, aylık ücret ve tarih bilgilerini girin.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-purple" type="button" onclick="pgCalc()">Hesapla</button><button class="btn-ghost" type="button" onclick="pgCopyResult()">Hesap dökümünü kopyala</button><button class="btn-ghost" type="button" onclick="pgReset()">Temizle</button></div>
-    <p style="font-size:11px;color:var(--muted);margin-top:10px">Formül: Tamamlanan ay × ayrılma tarihindeki güncel indirimsiz aylık tarife = yeniden hesaplanan hizmet bedeli. Bakiye = yeniden hesaplanan hizmet bedeli − toplam tahsilat. Pozitif bakiye farkı, negatif bakiye fazla tahsilatı gösterir. Gelecek aylar hesaplamaya dahil edilmez. Sonuç hukuki değerlendirme ve sözleşmenin geçerliliği yerine geçmez.</p>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">Hesaplama mantığı: tamamlanan hizmet ayı × ayrılma tarihindeki güncel indirimsiz aylık eğitim ücreti = yeniden hesaplanan hizmet bedeli. Bu bedel, toplam tahsil edilen tutarla karşılaştırılır. Pozitif bakiye tahsilat farkını, negatif bakiye fazla tahsilatı gösterir. Paket süresi ve indirimli fiyat bilgi/karşılaştırma amacıyla ayrıca gösterilir; kullanılmayan gelecek aylar hizmet bedeline eklenmez. Sonuç hukuki değerlendirme ve sözleşmenin geçerliliği yerine geçmez.</p>
   </section>
 </div>
 
@@ -10910,22 +10917,50 @@ if(location.hash.indexOf('#vid=')===0){
 <script>
 /* Premium Gold erken ayrılma hesaplayıcısı */
 let pgCalcText='';
+function pgCompletedMonths(startValue,endValue){
+ const parse=v=>{if(!v)return null;const a=v.split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):null;};
+ const s=parse(startValue),e=parse(endValue);
+ if(!s||!e||isNaN(s)||isNaN(e)||e<s)return null;
+ let months=(e.getFullYear()-s.getFullYear())*12+(e.getMonth()-s.getMonth());
+ if(e.getDate()<s.getDate())months--;
+ return Math.max(0,months);
+}
 function pgCalc(){
- const v=id=>Number(document.getElementById(id)?.value||0);
- const pkg=v('pgc-package'),paid=v('pgc-paid'),months=v('pgc-months'),current=v('pgc-current');
+ const val=id=>document.getElementById(id)?.value??'';
+ const num=id=>Number(val(id)||0);
+ const regular=num('pgc-regular-package'),discounted=num('pgc-discounted-package');
+ const paid=num('pgc-paid'),packageMonths=num('pgc-package-months'),current=num('pgc-current');
+ const start=val('pgc-start'),date=val('pgc-date'),note=val('pgc-note')||'Belirtilmedi';
+ const elapsed=pgCompletedMonths(start,date);
+ const elapsedBox=document.getElementById('pgc-elapsed');
  const out=document.getElementById('pgc-result');
  if(!out)return;
- if(!Number.isFinite(months)||months<0||!current||!Number.isFinite(paid)||paid<0){out.textContent='Lütfen tamamlanan ay, güncel aylık ücret ve tahsilat bilgilerini doğru girin.';return;}
- const used=months*current,bal=used-paid,fmt=n=>n.toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
- const unused=pkg>0?Math.max(0,pkg-paid):0;
- const date=document.getElementById('pgc-date')?.value||'Belirtilmedi';
- const note=document.getElementById('pgc-note')?.value||'Belirtilmedi';
- const status=bal>0?'Tahsil edilmesi hesaplanan fark':bal<0?'Fazla tahsilat / iade- mahsup tutarı':'Ek tahsilat veya iade farkı yok';
- pgCalcText='PREMIUM GOLD ERKEN AYRILMA HESAP DÖKÜMÜ\nAyrılma tarihi: '+date+'\nBranş/tarife: '+note+'\nTamamlanan ay: '+months+'\nGüncel indirimsiz aylık tarife: '+fmt(current)+'\nYeniden hesaplanan hizmet bedeli: '+fmt(used)+'\nToplam tahsil edilen: '+fmt(paid)+'\nBakiye (hizmet bedeli - tahsilat): '+fmt(bal)+'\n'+status+': '+fmt(Math.abs(bal))+'\nKullanılmayan gelecek aylara ait ücret/taksit: tahsil edilmez.';
- out.innerHTML='<b>Yeniden hesaplanan hizmet bedeli:</b> '+fmt(used)+'<br><b>Toplam tahsil edilen:</b> '+fmt(paid)+'<br><b>Net bakiye:</b> <strong style="font-size:17px">'+fmt(Math.abs(bal))+'</strong><br><b>Sonuç:</b> '+status+'.<br><b>Gelecek aylar:</b> Ücrete dahil edilmez; tahsil edilmemiş taksitler iptal edilir.'+(pkg>0?'<br><b>Paket toplam bedeli (bilgi):</b> '+fmt(pkg):'')+'<br><small>Ayrılma tarihi: '+date+' · Tarife: '+note+'</small>';
+ if(elapsedBox)elapsedBox.textContent=elapsed===null?'Başlangıç ve ayrılma tarihlerini kontrol edin.':elapsed+' tamamlanmış ay · '+(packageMonths?packageMonths+' aylık paket':'Paket süresi seçilmedi');
+ if(!start||!date||elapsed===null||!packageMonths||!current||paid<0){
+   out.textContent='Lütfen paket süresini, başlangıç ve ayrılma tarihlerini, güncel aylık ücreti ve toplam tahsilatı girin.';
+   pgCalcText='';
+   return;
+ }
+ if(elapsed>Number(packageMonths)){
+   out.textContent='Hesaplanan tamamlanmış hizmet ayı, satın alınan paket süresinden fazla. Tarihleri ve paket süresini kontrol edin.';
+   pgCalcText='';
+   return;
+ }
+ const used=elapsed*current,bal=used-paid;
+ const fmt=n=>n.toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
+ const status=bal>0?'Tahsil edilmesi hesaplanan fark':bal<0?'Fazla tahsilat / iade-mahsup hesabı':'Ek tahsilat veya iade farkı yok';
+ const unusedMonths=Math.max(0,Number(packageMonths)-elapsed);
+ const unusedContractValue=discounted>0&&packageMonths>0?discounted*(unusedMonths/packageMonths):0;
+ pgCalcText='PREMIUM GOLD ERKEN AYRILMA HESAP DÖKÜMÜ\nBranş/tarife: '+note+'\nBaşlangıç tarihi: '+start+'\nAyrılma tarihi: '+date+'\nSatın alınan paket süresi: '+packageMonths+' ay\nTamamlanan hizmet ayı: '+elapsed+' ay\nİndirimsiz toplam paket fiyatı: '+fmt(regular)+'\nİndirimli toplam paket fiyatı: '+fmt(discounted)+'\nToplam tahsil edilen: '+fmt(paid)+'\nGüncel indirimsiz aylık eğitim fiyatı: '+fmt(current)+'\nYeniden hesaplanan hizmet bedeli: '+fmt(used)+'\nNet bakiye (hizmet bedeli - tahsilat): '+fmt(bal)+'\n'+status+': '+fmt(Math.abs(bal))+'\nKullanılmayan paket süresi: '+unusedMonths+' ay\nKullanılmayan döneme karşılık gelen indirimli paket payı (bilgi): '+fmt(unusedContractValue);
+ out.innerHTML='<b>Satın alınan paket:</b> '+packageMonths+' ay<br><b>Tarihler arasındaki tamamlanmış hizmet:</b> '+elapsed+' ay<br><b>İndirimsiz paket toplamı:</b> '+fmt(regular)+'<br><b>İndirimli paket toplamı:</b> '+fmt(discounted)+'<br><b>Toplam tahsil edilen:</b> '+fmt(paid)+'<br><b>Güncel 1 aylık eğitim fiyatı:</b> '+fmt(current)+'<br><b>Yeniden hesaplanan hizmet bedeli:</b> '+fmt(used)+'<br><b>Net bakiye:</b> <strong style="font-size:17px">'+fmt(Math.abs(bal))+'</strong><br><b>Sonuç:</b> '+status+'.<br><b>Kullanılmayan paket süresi:</b> '+unusedMonths+' ay'+(unusedContractValue?'<br><b>Kullanılmayan sürenin indirimli paket karşılığı (bilgi):</b> '+fmt(unusedContractValue):'')+'<br><small>Başlangıç: '+start+' · Ayrılma: '+date+' · Tarife: '+sozEsc(note)+'</small>';
 }
 function pgCopyResult(){if(!pgCalcText)pgCalc();if(pgCalcText&&navigator.clipboard?.writeText)navigator.clipboard.writeText(pgCalcText).then(()=>alert('Hesap dökümü kopyalandı.'));else alert(pgCalcText||'Önce hesaplama yapın.');}
-function pgReset(){['pgc-package','pgc-paid','pgc-months','pgc-current','pgc-date','pgc-note'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const o=document.getElementById('pgc-result');if(o)o.textContent='Hesaplama için dört tutar/ay bilgisini girin.';pgCalcText='';}
+function pgReset(){
+ ['pgc-regular-package','pgc-discounted-package','pgc-paid','pgc-package-months','pgc-current','pgc-start','pgc-date','pgc-note'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+ const elapsed=document.getElementById('pgc-elapsed');if(elapsed)elapsed.textContent='Başlangıç ve ayrılma tarihlerini seçin.';
+ const o=document.getElementById('pgc-result');if(o)o.textContent='Hesaplama için paket, tahsilat, aylık ücret ve tarih bilgilerini girin.';
+ pgCalcText='';
+}
 
 /* ═══════════ SÖZLEŞMELER — öğrenciye bağlı (Firebase: contracts/<öğrenciId>/<pro|esnek>) ═══════════ */
 const SOZ_TYPES=[
