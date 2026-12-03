@@ -10933,12 +10933,57 @@ const SOZ_TYPES=[
   {k:'esnek',t:'Esnek Sözleşme',ic:'🤝',d:'Öğrenci kayıt ve eğitim hizmeti sözleşmesi 2026 · 17 madde'}
 ];
 const SOZ_DAYS_FULL=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-let sozStu=null, sozCur=null, sozMountOpts={}, sozAfterReg=false;
+let sozStu=null, sozCur=null, sozMountOpts={}, sozAfterReg=false, sozPhoneChoice='';
 const _sozRec={}, _sozPdf={}, _sozTpl={};
 
 const sozNorm=t=>(t||'').toLocaleLowerCase('tr').replace(/\s+/g,' ').trim();
 const sozName=s=>((s.name||'')+' '+(s.surname||'')).trim();
 const sozById=id=>students.find(x=>x.id===id);
+function sozContacts(s){
+  if(!s)return [];
+  const out=[];
+  const add=(label,name,value)=>{
+    if(value==null)return;
+    const phone=String(value).trim();
+    const digits=phone.replace(/\D/g,'');
+    if(digits.length<7)return;
+    if(out.some(x=>x.phone.replace(/\D/g,'')===digits))return;
+    out.push({key:label.toLocaleLowerCase('tr'),label,name:name||label,phone});
+  };
+  // Ana öğrenci kartındaki standart alanlar.
+  add('Öğrenci',sozName(s),s.phone||s.studentPhone||s.mobile||s.tel||s.telefon);
+  add('Anne',s.momName||'Anne',s.momPhone||s.motherPhone||s.anneTelefon||s.anneTel);
+  add('Baba',s.dadName||'Baba',s.dadPhone||s.fatherPhone||s.babaTelefon||s.babaTel);
+  add('Yakını',s.kinName||'Yakını',s.kinPhone||s.relativePhone||s.guardianPhone);
+  // Eski Excel/aktarılmış kayıtlar farklı alan adları kullanmış olabilir.
+  // Öğrenci kaydındaki telefon/tel/telefon anahtarlı alanları ve iletişim alt nesnelerini tara.
+  const visited=new Set();
+  const scan=(obj,path,depth)=>{
+    if(!obj||typeof obj!=='object'||depth>3||visited.has(obj))return;
+    visited.add(obj);
+    Object.keys(obj).forEach(k=>{
+      const v=obj[k],key=k.toLocaleLowerCase('tr');
+      if(/phone|telefon|(^|_)tel($|_)/i.test(k)){
+        let label='Diğer iletişim';
+        if(/mom|mother|anne/i.test(key))label='Anne';
+        else if(/dad|father|baba/i.test(key))label='Baba';
+        else if(/kin|guardian|relative|veli/i.test(key))label='Veli/Yakını';
+        else if(/student|mobile|phone|telefon|tel/i.test(key))label='Telefon';
+        if(typeof v==='string'||typeof v==='number')add(label,(label==='Telefon'?sozName(s):(obj.name||obj.fullName||label)),v);
+        else if(v&&typeof v==='object'){
+          const val=v.phone||v.number||v.value||v.tel||v.telefon;
+          add(label,v.name||v.fullName||label,val);
+        }
+      }else if(v&&typeof v==='object'){
+        scan(v,path+'.'+k,depth+1);
+      }
+    });
+  };
+  scan(s,'student',0);
+  return out;
+}
+function sozPickPhone(v){sozPhoneChoice=String(v||'');sozShowSelected();}
+
 const sozEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sozEl=id=>document.getElementById(id);
 function sozFmtDt(iso){try{const d=new Date(iso);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
@@ -11000,7 +11045,7 @@ function sozPrefillData(s){
   if(s.pkg&&typeof pkgLabel==='function'&&pkgLabel(s.pkg))pn.push(pkgLabel(s.pkg));
   if(s.fee)pn.push('Aylık '+parseFloat(s.fee).toLocaleString('tr-TR')+' ₺'+(s.kdvDahil?' (KDV dahil)':''));
   if(s.lessonFee)pn.push('Ders başı '+parseFloat(s.lessonFee).toLocaleString('tr-TR')+' ₺');
-  return{fullName:sozName(s),name:s.name,surname:s.surname,phone:s.phone||'',branchPro:bp,branchEsnek:be,minutes,weekly,days,timeText,
+  return{fullName:sozName(s),name:s.name,surname:s.surname,phone:sozPhoneChoice||s.phone||s.momPhone||s.dadPhone||s.kinPhone||'',branchPro:bp,branchEsnek:be,minutes,weekly,days,timeText,
     start:(typeof effStart==='function'?effStart(s):s.registeredAt)||'',payText,pkg:s.pkg||'',fee:s.fee||'',lessonFee:s.lessonFee||'',
     momName:s.momName||'',momPhone:s.momPhone||'',dadName:s.dadName||'',dadPhone:s.dadPhone||'',priceNote:pn.join(' · ')};
 }
@@ -11017,21 +11062,19 @@ function sozOnInput(quiet){
   const matches=q.length>=2||digits.length>=3?students.filter(s=>{
     const fullName=sozName(s);
     const nameMatch=q.length>=2&&sozNorm(fullName).includes(q);
-    const studentPhone=String(s.phone||s.studentPhone||s.mobile||'');
-    const phoneDigits=studentPhone.replace(/\D/g,'');
-    const phoneMatch=digits.length>=3&&phoneDigits.includes(digits);
+    const phoneMatch=digits.length>=3&&sozContacts(s).some(c=>c.phone.replace(/\D/g,'').includes(digits));
     return nameMatch||phoneMatch;
   }).slice(0,20):[];
   // Kullanıcı her aramada öğrenciyi kendisi seçsin; ilk eşleşmeyi otomatik seçme.
-  if(sozStu){sozStu=null;sozShowSelected();}
+  if(sozStu){sozStu=null;sozPhoneChoice='';sozShowSelected();}
   let h='';
   matches.forEach(s=>{
-    const selectedPhone=String(s.phone||s.studentPhone||s.mobile||'');
-    const phone=selectedPhone?sozEsc(selectedPhone):'Telefon kayıtlı değil';
+    const contacts=sozContacts(s);
+    const phoneLines=contacts.length?contacts.map(c=>'<span style="display:block;font-size:12px;color:var(--text);font-weight:600">📞 '+sozEsc(c.label)+' ('+sozEsc(c.name)+'): '+sozEsc(c.phone)+'</span>').join(''):'<span style="font-size:12px;color:#b45309">📞 Telefon kayıtlı değil</span>';
     const fullName=sozName(s)||'İsimsiz öğrenci';
-    h+='<button type="button" class="soz-sug-item" onclick="sozSelect('+JSON.stringify(String(s.id))+')" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:11px 12px">'
+    h+='<button type="button" class="soz-sug-item" onclick="sozSelect('+JSON.stringify(String(s.id))+')" style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;width:100%;padding:11px 12px">'
       +'<b style="font-size:14px">👤 '+sozEsc(fullName)+'</b>'
-      +'<span style="font-size:12px;color:var(--text);font-weight:600">📞 '+phone+'</span>'
+      +phoneLines
       +'<small style="font-size:11px;color:var(--muted)">'+sozEsc(s.education||'')+(s.program?' · '+sozEsc(s.program):'')+'</small>'
       +'</button>';
   });
@@ -11046,6 +11089,8 @@ function sozOnInput(quiet){
 function sozSelect(id,keepText){
   const s=sozById(id);if(!s)return;
   sozStu=s.id;
+  const contacts=sozContacts(s);
+  sozPhoneChoice=contacts.length?contacts[0].phone:'';
   sozEl('soz-q').value=sozName(s);
   sozEl('soz-sug').style.display='none';
   sozShowSelected();
@@ -11053,11 +11098,17 @@ function sozSelect(id,keepText){
 function sozShowSelected(){
   const box=sozEl('soz-sel'),s=sozStu&&sozById(sozStu);
   if(s){
+    const contacts=sozContacts(s);
+    if(!contacts.some(c=>c.phone===sozPhoneChoice))sozPhoneChoice=contacts.length?contacts[0].phone:'';
+    const options=contacts.map(c=>'<option value="'+sozEsc(c.phone)+'"'+(c.phone===sozPhoneChoice?' selected':'')+'>'+sozEsc(c.label+' — '+c.name+' — '+c.phone)+'</option>').join('');
     box.style.display='block';
-    box.innerHTML='<div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px">SEÇİLEN ÖĞRENCİ</div><div style="font-weight:700;font-size:15px">👤 '+sozEsc(sozName(s))+'</div><div style="font-size:13px;color:var(--text);font-weight:600;margin-top:5px">📞 Telefon: '+(String(s.phone||s.studentPhone||s.mobile||'')?sozEsc(s.phone||s.studentPhone||s.mobile):'<span style="color:#b45309">Kayıtlı telefon numarası yok</span>')+'</div><div style="font-size:12px;color:var(--muted);margin-top:3px">'+sozEsc(s.education||'')+(s.program?' · '+sozEsc(s.program):'')+'</div>';
-    sozEl('soz-sug').style.display='none';
-  }else box.style.display='none';
-  sozRenderCards(sozEl('soz-menu-cards'),sozStu,'s-sozlesme');
+    box.innerHTML='<div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:3px">SEÇİLEN ÖĞRENCİ</div>'
+      +'<div style="font-weight:700;font-size:15px">👤 '+sozEsc(sozName(s))+'</div>'
+      +'<label style="display:block;font-size:12px;font-weight:700;margin-top:9px">SÖZLEŞMEDE YER ALACAK TELEFON NUMARASI</label>'
+      +'<select id="soz-phone-choice" onchange="sozPickPhone(this.value)" style="width:100%;margin-top:5px;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text)">'
+      +(contacts.length?options:'<option value="">Kayıtlı telefon numarası yok</option>')+'</select>'
+      +'<div style="font-size:11px;color:var(--muted);margin-top:5px">'+sozEsc(s.education||'')+(s.program?' · '+sozEsc(s.program):'')+'</div>';
+  }else{box.style.display='none';box.innerHTML='';}
 }
 function sozStartRegister(){
   const raw=sozEl('soz-q').value.trim().replace(/\s+/g,' ');
