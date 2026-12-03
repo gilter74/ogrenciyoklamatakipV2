@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "meta": {
+    "aktifDonemId": "d_10pb1nfhrhz",
+    "donemler": [
+      {
+        "ad": "Yeni Dönem",
+        "id": "d_10pb1nfhrhz"
+      }
+    ],
+    "gecenYilGoster": true,
+    "kdvDahil": true,
+    "kdvKarsilikGoster": true,
+    "kdvOrani": 20,
+    "yil": 2026,
+    "yuvarlama": 10
+  },
+  "lastYear": null,
+  "branches": [
+    {
+      "ad": "Piyano",
+      "categories": [
+        {
+          "ders": 12,
+          "fiyat": 4800,
+          "id": "c_20g81yv91x6",
+          "sure": 10,
+          "tekrar": 3
+        },
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_ec8nylp91x6",
+          "sure": 20,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 5600,
+          "id": "c_kje6hrt91x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 7000,
+          "id": "c_yoojfm391x6",
+          "sure": 40,
+          "tekrar": 2
+        },
+        {
+          "ders": 4,
+          "fiyat": 4000,
+          "id": "c_vwicsvu91x6",
+          "sure": 40,
+          "tekrar": 1
+        }
+      ],
+      "id": "b_x9vkbyk91x6",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 0
+    },
+    {
+      "ad": "Gitar",
+      "categories": [
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_pl7aypr91x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 6500,
+          "id": "c_qyf523k91x6",
+          "sure": 40,
+          "tekrar": 2
+        },
+        {
+          "ders": 4,
+          "fiyat": 3949.96,
+          "id": "c_gkvjo3c91x6",
+          "sure": 40,
+          "tekrar": 1
+        }
+      ],
+      "id": "b_w44h5ve91x6",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 1
+    },
+    {
+      "ad": "Bağlama",
+      "categories": [
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_jibur2x91x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 6500,
+          "id": "c_jjmup4x91x6",
+          "sure": 40,
+          "tekrar": 2
+        },
+        {
+          "ders": 4,
+          "fiyat": 3950,
+          "id": "c_6r58hka91x6",
+          "sure": 40,
+          "tekrar": 1
+        }
+      ],
+      "id": "b_rri4ina91x6",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 2
+    },
+    {
+      "ad": "Org",
+      "categories": [
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_oeb4oxjgxq7",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 12,
+          "fiyat": 4200,
+          "id": "c_coqy5l0gms3",
+          "sure": 10,
+          "tekrar": 3
+        },
+        {
+          "ders": 4,
+          "fiyat": 3950,
+          "id": "c_413eanth8ck",
+          "sure": 40,
+          "tekrar": 1
+        }
+      ],
+      "id": "b_pv1wf4xgms3",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 9
+    },
+    {
+      "ad": "Ukulele",
+      "categories": [
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_eu1oe9491x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 6500,
+          "id": "c_ocac6yy91x6",
+          "sure": 40,
+          "tekrar": 2
+        },
+        {
+          "ders": 4,
+          "fiyat": 3950,
+          "id": "c_tm3ghdz91x6",
+          "sure": 40,
+          "tekrar": 1
+        }
+      ],
+      "id": "b_n72qil091x6",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 3
+    },
+    {
+      "ad": "Şan Eğitimi",
+      "categories": [
+        {
+          "ders": 12,
+          "fiyat": 8400,
+          "id": "c_dlyy6zi91x6",
+          "sure": 20,
+          "tekrar": 3
+        },
+        {
+          "ders": 8,
+          "fiyat": 7000,
+          "id": "c_fhq8y1u91x6",
+          "sure": 30,
+          "tekrar": 2
+        }
+      ],
+      "id": "b_91i4x9q91x6",
+      "kategori": "vokal",
+      "not": "",
+      "renk": 4
+    },
+    {
+      "ad": "MOH",
+      "categories": [
+        {
+          "ders": 12,
+          "fiyat": 10500,
+          "id": "c_c5yu2zb91x6",
+          "sure": 30,
+          "tekrar": 3
+        }
+      ],
+      "id": "b_ypywukk91x6",
+      "kategori": "muzik",
+      "not": "",
+      "renk": 5
+    },
+    {
+      "ad": "Satranç",
+      "categories": [
+        {
+          "ders": 12,
+          "fiyat": 6000,
+          "id": "c_3avo8gi91x6",
+          "sure": 20,
+          "tekrar": 3
+        },
+        {
+          "ders": 8,
+          "fiyat": 5300,
+          "id": "c_lq8kfe091x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 8,
+          "fiyat": 5500,
+          "id": "c_4h6hpv091x6",
+          "sure": 40,
+          "tekrar": 2
+        }
+      ],
+      "id": "b_8djwguj91x6",
+      "kategori": "satranc",
+      "not": "",
+      "renk": 6
+    },
+    {
+      "ad": "AI 1. Seviye",
+      "categories": [
+        {
+          "ders": 24,
+          "fiyat": 7500,
+          "id": "c_222p73h91x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 24,
+          "fiyat": 8499.93,
+          "id": "c_cjln499f38f",
+          "sure": 40,
+          "tekrar": 2
+        }
+      ],
+      "id": "b_fc9clbc91x6",
+      "kategori": "ai",
+      "not": "",
+      "renk": 7
+    },
+    {
+      "ad": "AI 2. Seviye",
+      "categories": [
+        {
+          "ders": 24,
+          "fiyat": 8500,
+          "id": "c_wk8rbfx91x6",
+          "sure": 30,
+          "tekrar": 2
+        },
+        {
+          "ders": 24,
+          "fiyat": 9500,
+          "id": "c_p8dm0c5g48x",
+          "sure": 40,
+          "tekrar": 2
+        }
+      ],
+      "id": "b_5kgx4tw91x6",
+      "kategori": "ai",
+      "not": "",
+      "renk": 8
+    }
+  ],
+  "archives": [
+    {
+      "id": "recovery-2026-sozumuz-soz",
+      "title": "2026 Fiyat Listesi — Sözümüz Söz (Kurtarılan)",
+      "date": "2026-12-04",
+      "snapshot": {
+        "meta": {
+          "aktifDonemId": "d_10pb1nfhrhz",
+          "donemler": [
+            {
+              "ad": "Yeni Dönem",
+              "id": "d_10pb1nfhrhz"
+            }
+          ],
+          "gecenYilGoster": true,
+          "kdvDahil": true,
+          "kdvKarsilikGoster": true,
+          "kdvOrani": 20,
+          "yil": 2026,
+          "yuvarlama": 10
+        },
+        "branches": [
+          {
+            "ad": "Piyano",
+            "categories": [
+              {
+                "ders": 12,
+                "fiyat": 4800,
+                "id": "c_20g81yv91x6",
+                "sure": 10,
+                "tekrar": 3
+              },
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_ec8nylp91x6",
+                "sure": 20,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 5600,
+                "id": "c_kje6hrt91x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 7000,
+                "id": "c_yoojfm391x6",
+                "sure": 40,
+                "tekrar": 2
+              },
+              {
+                "ders": 4,
+                "fiyat": 4000,
+                "id": "c_vwicsvu91x6",
+                "sure": 40,
+                "tekrar": 1
+              }
+            ],
+            "id": "b_x9vkbyk91x6",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 0
+          },
+          {
+            "ad": "Gitar",
+            "categories": [
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_pl7aypr91x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 6500,
+                "id": "c_qyf523k91x6",
+                "sure": 40,
+                "tekrar": 2
+              },
+              {
+                "ders": 4,
+                "fiyat": 3949.96,
+                "id": "c_gkvjo3c91x6",
+                "sure": 40,
+                "tekrar": 1
+              }
+            ],
+            "id": "b_w44h5ve91x6",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 1
+          },
+          {
+            "ad": "Bağlama",
+            "categories": [
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_jibur2x91x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 6500,
+                "id": "c_jjmup4x91x6",
+                "sure": 40,
+                "tekrar": 2
+              },
+              {
+                "ders": 4,
+                "fiyat": 3950,
+                "id": "c_6r58hka91x6",
+                "sure": 40,
+                "tekrar": 1
+              }
+            ],
+            "id": "b_rri4ina91x6",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 2
+          },
+          {
+            "ad": "Org",
+            "categories": [
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_oeb4oxjgxq7",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 12,
+                "fiyat": 4200,
+                "id": "c_coqy5l0gms3",
+                "sure": 10,
+                "tekrar": 3
+              },
+              {
+                "ders": 4,
+                "fiyat": 3950,
+                "id": "c_413eanth8ck",
+                "sure": 40,
+                "tekrar": 1
+              }
+            ],
+            "id": "b_pv1wf4xgms3",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 9
+          },
+          {
+            "ad": "Ukulele",
+            "categories": [
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_eu1oe9491x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 6500,
+                "id": "c_ocac6yy91x6",
+                "sure": 40,
+                "tekrar": 2
+              },
+              {
+                "ders": 4,
+                "fiyat": 3950,
+                "id": "c_tm3ghdz91x6",
+                "sure": 40,
+                "tekrar": 1
+              }
+            ],
+            "id": "b_n72qil091x6",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 3
+          },
+          {
+            "ad": "Şan Eğitimi",
+            "categories": [
+              {
+                "ders": 12,
+                "fiyat": 8400,
+                "id": "c_dlyy6zi91x6",
+                "sure": 20,
+                "tekrar": 3
+              },
+              {
+                "ders": 8,
+                "fiyat": 7000,
+                "id": "c_fhq8y1u91x6",
+                "sure": 30,
+                "tekrar": 2
+              }
+            ],
+            "id": "b_91i4x9q91x6",
+            "kategori": "vokal",
+            "not": "",
+            "renk": 4
+          },
+          {
+            "ad": "MOH",
+            "categories": [
+              {
+                "ders": 12,
+                "fiyat": 10500,
+                "id": "c_c5yu2zb91x6",
+                "sure": 30,
+                "tekrar": 3
+              }
+            ],
+            "id": "b_ypywukk91x6",
+            "kategori": "muzik",
+            "not": "",
+            "renk": 5
+          },
+          {
+            "ad": "Satranç",
+            "categories": [
+              {
+                "ders": 12,
+                "fiyat": 6000,
+                "id": "c_3avo8gi91x6",
+                "sure": 20,
+                "tekrar": 3
+              },
+              {
+                "ders": 8,
+                "fiyat": 5300,
+                "id": "c_lq8kfe091x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 8,
+                "fiyat": 5500,
+                "id": "c_4h6hpv091x6",
+                "sure": 40,
+                "tekrar": 2
+              }
+            ],
+            "id": "b_8djwguj91x6",
+            "kategori": "satranc",
+            "not": "",
+            "renk": 6
+          },
+          {
+            "ad": "AI 1. Seviye",
+            "categories": [
+              {
+                "ders": 24,
+                "fiyat": 7500,
+                "id": "c_222p73h91x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 24,
+                "fiyat": 8499.93,
+                "id": "c_cjln499f38f",
+                "sure": 40,
+                "tekrar": 2
+              }
+            ],
+            "id": "b_fc9clbc91x6",
+            "kategori": "ai",
+            "not": "",
+            "renk": 7
+          },
+          {
+            "ad": "AI 2. Seviye",
+            "categories": [
+              {
+                "ders": 24,
+                "fiyat": 8500,
+                "id": "c_wk8rbfx91x6",
+                "sure": 30,
+                "tekrar": 2
+              },
+              {
+                "ders": 24,
+                "fiyat": 9500,
+                "id": "c_p8dm0c5g48x",
+                "sure": 40,
+                "tekrar": 2
+              }
+            ],
+            "id": "b_5kgx4tw91x6",
+            "kategori": "ai",
+            "not": "",
+            "renk": 8
+          }
+        ],
+        "lastYear": null
+      },
+      "otomatik": false,
+      "recoveryNote": "Kurtarılan kaynak 2026 fiyat durumunu içeriyordu; kaynak dosyada daha eski arşiv kayıtları bulunmuyordu."
+    }
+  ]
+}
