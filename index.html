@@ -9030,7 +9030,7 @@ function prosSlotTxt(sl,p){
 }
 function prosList(){return Object.keys(prosAll).map(k=>Object.assign({id:k},prosAll[k]));}
 function prosAddDays(ds,n){const p=ds.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]+n);return fmt(d.getFullYear(),d.getMonth(),d.getDate());}
-function prosWaOpen(p,msg){window.open('https://wa.me/'+waPhone(p.phone)+'?text='+encodeURIComponent(msg),'_blank');}
+function prosWaOpen(p,msg){const PROS_REMINDER_PHONE='905327026040';window.open('https://wa.me/'+PROS_REMINDER_PHONE+'?text='+encodeURIComponent(msg),'_blank');}
 function prosSave1(p){const o=Object.assign({},p);delete o.id;prosAll[p.id]=o;return fbSet('prospects/'+p.id,o);}
 
 // ── WhatsApp mesajları
