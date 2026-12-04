@@ -9030,7 +9030,7 @@ function prosSlotTxt(sl,p){
 }
 function prosList(){return Object.keys(prosAll).map(k=>Object.assign({id:k},prosAll[k]));}
 function prosAddDays(ds,n){const p=ds.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]+n);return fmt(d.getFullYear(),d.getMonth(),d.getDate());}
-function prosWaOpen(p,msg){const PROS_REMINDER_PHONE='905327026040';window.open('https://wa.me/'+PROS_REMINDER_PHONE+'?text='+encodeURIComponent(msg),'_blank');}
+function prosWaOpen(p,msg){const recipient=waPhone(p.phone);if(!recipient){alert('Bu randevu için kayıtlı telefon numarası bulunamadı.');return;}window.open('https://wa.me/'+recipient+'?text='+encodeURIComponent(msg),'_blank');}
 function prosSave1(p){const o=Object.assign({},p);delete o.id;prosAll[p.id]=o;return fbSet('prospects/'+p.id,o);}
 
 // ── WhatsApp mesajları
@@ -9049,7 +9049,7 @@ function prosMsg(p,kind){
   else if(kind==='noshow')m+=who+' için '+telDLong(p.date)+(p.time?' '+p.time:'')+' tarihli ön görüşme randevusuna katılım olmadı. Uygun olduğunuzda yeni bir gün ve saat ayarlayabiliriz; size uygun zamanı yazmanız yeterli.';
   else if(kind==='follow')m+=who+' için yaptığımız ön görüşmenin ardından ne düşündüğünüzü merak ettik. Aklınıza takılan bir şey varsa memnuniyetle yanıtlayalım; kayıt için de yardımcı olabiliriz.';
   else if(kind==='trial')m+='Hatırlatma: '+who+' için *deneme dersimiz* var.\n\n🌱 *'+telDLong(p.tDate||p.date)+(p.tTime?' · 🕒 '+p.tTime:'')+'*'+adr+PROS_CANCEL.replace('görüşmeye','derse')+'\n\nGörüşmek üzere.';
-  return m+WA_SIGN+'\nBilgi: 0532 702 6040';
+  return m+WA_SIGN+'\nBilgi: 0532 7026040';
 }
 async function prosSend(id,kind,slotKey){
   const p=prosAll[id];if(!p)return;
@@ -9820,11 +9820,57 @@ async function hwSumTextLang(s,y,m,lang){
   t+='\n\n'+L.bye+'\nRockJazz Müzik Aletleri · Silifke Satranç Atölyesi';
   return t;
 }
+function hwSumPhoneOptions(s){
+  const defs=[
+    ['momPhone','👩 '+(s.momName||'Anne')],
+    ['dadPhone','👨 '+(s.dadName||'Baba')],
+    ['phone','🎓 Öğrenci'],
+    ['kinPhone','👤 Diğer yakın']
+  ];
+  const seen=new Set(),out=[];
+  defs.forEach(([key,label])=>{
+    const raw=String(s[key]||'').trim(),norm=waPhone(raw);
+    if(!norm||seen.has(norm))return;
+    seen.add(norm);out.push({key,label,raw,norm});
+  });
+  return out;
+}
+function hwSumRecipientsHtml(s){
+  const opts=hwSumPhoneOptions(s);
+  if(!opts.length)return '<div style="margin-top:10px;padding:9px;border-radius:9px;background:#fff7ed;color:#9a3412;font-size:11px;font-weight:700">⚠️ Kayıtlı telefon numarası bulunamadı.</div>';
+  return '<div style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff)">'+
+    '<div style="font-size:11px;font-weight:800;margin-bottom:7px">📱 WhatsApp alıcılarını seç (birden fazla seçebilirsin)</div>'+
+    '<div style="display:flex;gap:7px 14px;flex-wrap:wrap">'+opts.map(o=>
+      '<label style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;cursor:pointer;min-width:120px">'+
+      '<input type="checkbox" data-hwsum-phone="'+o.key+'" checked style="width:15px;height:15px;accent-color:#16845b">'+
+      '<span>'+hwEsc(o.label)+' — '+hwEsc(o.raw)+'</span></label>'
+    ).join('')+'</div>'+
+    '<div style="font-size:10px;color:var(--muted);margin-top:6px">Seçtiğin her numara için aynı özet ayrı bir WhatsApp sohbetinde açılır.</div></div>';
+}
 async function hwSumSend(sid,y,m){
   const s=students.find(x=>x.id===sid);if(!s)return;
-  try{const pv=await fbGet('payments/'+sid);if(payRestriction(s,Object.values(pv||{}),'sum')){restrictBlockMsg();return;}}catch(e){}
-  const to=s.momPhone||s.dadPhone||s.phone||s.kinPhone||'';
-  await deliverMsg('send',()=>hwSumText(s,y,m),L=>hwSumTextLang(s,y,m,L),to,'Aylık ödev özeti çevirisi');
+  const card=[...document.querySelectorAll('#hw-list > div')].find(el=>el.querySelector('[data-hwsum-phone]')&&el.innerHTML.includes(String(sid)));
+  let selected=[];
+  if(card)selected=[...card.querySelectorAll('[data-hwsum-phone]:checked')].map(el=>el.getAttribute('data-hwsum-phone'));
+  if(!selected.length){showConf('Lütfen WhatsApp alıcısı olarak en az bir telefon numarası seç.','⚠️','Tamam',()=>{});return;}
+  const opts=hwSumPhoneOptions(s).filter(o=>selected.includes(o.key));
+  if(!opts.length){showConf('Seçilen numaralarda geçerli telefon bulunamadı.','⚠️','Tamam',()=>{});return;}
+  /* Pencereleri doğrudan kullanıcı tıklamasında aç; çeviri tamamlandığında ilgili sohbetlere yönlendir. */
+  const wins=opts.map(()=>window.open('about:blank','_blank'));
+  if(wins.some(w=>!w)){wins.forEach(w=>{try{if(w)w.close();}catch(e){}});showConf('Tarayıcı birden fazla WhatsApp penceresini engelledi. Bu site için açılır pencerelere izin verip tekrar dene.','⚠️','Tamam',()=>{});return;}
+  try{
+    const pv=await fbGet('payments/'+sid);
+    if(payRestriction(s,Object.values(pv||{}),'sum')){wins.forEach(w=>{try{w.close();}catch(e){}});restrictBlockMsg();return;}
+  }catch(e){}
+  let msg='';
+  try{
+    msg=msgLang==='tr'?hwSumText(s,y,m):await hwSumTextLang(s,y,m,msgLang);
+  }catch(e){
+    wins.forEach(w=>{try{w.close();}catch(x){}});
+    showConf('Çeviri oluşturulamadı. Dili Türkçe seçip tekrar deneyebilirsin.','⚠️','Tamam',()=>{});return;
+  }
+  if(!msg){wins.forEach(w=>{try{w.close();}catch(e){}});return;}
+  wins.forEach((w,i)=>{try{w.location.href='https://wa.me/'+opts[i].norm+'?text='+encodeURIComponent(msg);}catch(e){}});
 }
 function hwSumCopy(sid,y,m){
   const s=students.find(x=>x.id===sid);if(!s)return;
@@ -9847,7 +9893,8 @@ function hwSumCardHtml(s,y,m,showName){
   return '<div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px">'+head+
     r.items.map((it,i)=>'<div style="display:flex;gap:8px;font-size:13px;font-weight:600;margin-bottom:5px;line-height:1.4"><span style="color:var(--purple);font-weight:700;min-width:18px">'+(i+1)+'.</span><span style="flex:1"><span style="color:var(--muted);font-weight:700">'+it.d+' ·</span> '+hwEsc(it.t)+(it.n>1?' <span style="color:#d97706;font-weight:700">×'+it.n+'</span>':'')+'</span></div>').join('')+
     (r.extra?'<div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:4px">Ayın daha önceki '+r.extra+' ödevi özete alınmadı.</div>':'')+
-    '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+langSelHtml()+
+    hwSumRecipientsHtml(s)+
+     '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+langSelHtml()+
       '<button class="btn btn-wa btn-sm" style="flex:1;justify-content:center" onclick="hwSumSend(\''+s.id+'\','+y+','+m+')">📲 Veliye Gönder</button>'+
       '<button class="btn-ghost" style="flex:1;justify-content:center;padding:7px" onclick="hwSumCopy(\''+s.id+'\','+y+','+m+')">📋 Kopyala</button>'+
     '</div></div>';
