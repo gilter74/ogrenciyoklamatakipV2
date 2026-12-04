@@ -2851,7 +2851,7 @@ body{
 <div id="s-pros" class="screen">
   <button class="btn-ghost mb14" onclick="go('s-list')">← Geri</button>
   <div class="card mb14">
-    <div class="section-lbl">🗓 Ön Görüşme · Randevular</div>
+    <div class="section-lbl">🗓 Ön Görüşme · Randevular</div><div style="margin:-3px 0 10px;padding:9px 11px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12px;line-height:1.5"><b>Randevu hatırlatma hesabı: 0532 702 6040</b><br>Telefon ve bilgisayarda WhatsApp açılmadan önce bu hesabın aktif olduğundan emin olun. Öğrenci ve veli iletişimindeki mevcut WhatsApp hesabı değiştirilmez.</div>
     <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-purple" style="flex:1;justify-content:center" onclick="prosOpen()">＋ Yeni Randevu</button><button class="btn-ghost" onclick="prosAddrEdit()">📍 Adres</button></div>
     <div id="pros-body"></div>
   </div>
@@ -9030,7 +9030,22 @@ function prosSlotTxt(sl,p){
 }
 function prosList(){return Object.keys(prosAll).map(k=>Object.assign({id:k},prosAll[k]));}
 function prosAddDays(ds,n){const p=ds.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]+n);return fmt(d.getFullYear(),d.getMonth(),d.getDate());}
-function prosWaOpen(p,msg){const recipient=waPhone(p.phone);if(!recipient){alert('Bu randevu için kayıtlı telefon numarası bulunamadı.');return;}window.open('https://wa.me/'+recipient+'?text='+encodeURIComponent(msg),'_blank');}
+function prosWaOpen(p,msg){
+  const recipient=waPhone(p.phone);
+  if(!recipient){alert('Bu randevu için kayıtlı telefon numarası bulunamadı.');return;}
+  const encoded=encodeURIComponent(msg);
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  if(mobile){
+    // Mobilde 0532 hesabının açık olduğu normal WhatsApp'a yönlendir.
+    window.location.href='https://wa.me/'+recipient+'?text='+encoded;
+    return;
+  }
+  // Windows'ta whatsapp: protokolünün varsayılan uygulaması NORMAL WhatsApp (0532) olmalıdır.
+  // Öğrenci/veli fonksiyonları bu fonksiyonu kullanmaz; mevcut Beta (0553) akışları korunur.
+  const appUrl='whatsapp://send?phone='+recipient+'&text='+encoded;
+  const a=document.createElement('a');a.href=appUrl;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+}
+
 function prosSave1(p){const o=Object.assign({},p);delete o.id;prosAll[p.id]=o;return fbSet('prospects/'+p.id,o);}
 
 // ── WhatsApp mesajları
