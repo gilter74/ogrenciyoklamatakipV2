@@ -2145,6 +2145,15 @@ body{
           <option value="6">6 aylık program · 2 tam ders hediye</option>
         </select>
         <div style="font-size:11px;color:#64748b;margin-top:5px">Haftalık ders sıklığı, yukarıda seçilen haftalık ders saatlerinden otomatik alınır. Aylık program 4 hafta üzerinden hesaplanır.</div>
+        <label class="lbl" style="margin-top:9px">🧮 İndirim tutarı yuvarlama adımı</label>
+        <select id="r-benefit-round-step" onchange="refreshBenefitCalc('r')">
+          <option value="1">En yakın 1 TL</option>
+          <option value="5">En yakın 5 TL</option>
+          <option value="10" selected>En yakın 10 TL (önerilen)</option>
+          <option value="15">En yakın 15 TL</option>
+          <option value="20">En yakın 20 TL</option>
+        </select>
+        <div style="font-size:11px;color:#64748b;margin-top:4px">İndirim tutarı seçilen adıma en yakın değere yuvarlanır. Örn. 349,50 TL → 350 TL; 347 TL → 350 TL.</div>
         <label class="lbl" style="margin-top:9px">📅 Program başlangıç ayı</label>
         <input id="r-program-start" type="month" style="font-weight:700" oninput="syncBenefitFromPayday('r')"><div style="font-size:11px;color:#64748b;margin-top:4px">Yıl ve ay takvime göre otomatik gelir; istersen değiştirebilirsin.</div>
       </div>
@@ -2329,6 +2338,15 @@ body{
           <option value="6">6 aylık program · 2 tam ders hediye</option>
         </select>
         <div style="font-size:11px;color:#64748b;margin-top:5px">Haftalık ders sıklığı, yukarıda seçilen haftalık ders saatlerinden otomatik alınır. Aylık program 4 hafta üzerinden hesaplanır.</div>
+        <label class="lbl" style="margin-top:9px">🧮 İndirim tutarı yuvarlama adımı</label>
+        <select id="e-benefit-round-step" onchange="refreshBenefitCalc('e')">
+          <option value="1">En yakın 1 TL</option>
+          <option value="5">En yakın 5 TL</option>
+          <option value="10" selected>En yakın 10 TL (önerilen)</option>
+          <option value="15">En yakın 15 TL</option>
+          <option value="20">En yakın 20 TL</option>
+        </select>
+        <div style="font-size:11px;color:#64748b;margin-top:4px">İndirim tutarı seçilen adıma en yakın değere yuvarlanır. Örn. 349,50 TL → 350 TL; 347 TL → 350 TL.</div>
         <label class="lbl" style="margin-top:9px">📅 Program başlangıç ayı</label>
         <input id="e-program-start" type="month" style="font-weight:700" oninput="syncBenefitFromPayday('e')"><div style="font-size:11px;color:#64748b;margin-top:4px">Yıl ve ay takvime göre otomatik gelir; istersen değiştirebilirsin.</div>
       </div>
@@ -4958,21 +4976,25 @@ function refreshBenefitCalc(prefix){
     result.innerHTML='<div>'+tier+rateText+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+policy+'. Aylık ders bedeli girildiğinde tutar hesaplanır.</div><div><b>Program:</b> '+months+' ay · <b>Normal ders hedefi:</b> '+(normalLessons||'Haftalık ders programı seçilmedi')+' · <b>Hediye ders hedefi:</b> '+reward+'</div>'+preview;
     return;
   }
-  const discount=fee*(earlyRate/100),net=fee-discount;
+  const rawDiscount=fee*(earlyRate/100);
+  const roundStep=Math.max(1,Number(el(prefix+'-benefit-round-step')?.value||10));
+  const discount=Math.round((rawDiscount+Number.EPSILON)/roundStep)*roundStep;
+  const net=fee-discount;
   result.innerHTML='<div><b>Normal aylık ders bedeli:</b> '+fmt(fee)+'</div>'+
     '<div>'+tier+'<b>Otomatik belirlenen oran:</b> %'+earlyRate+'</div>'+
-    '<div><b>İndirim tutarı:</b> '+fmt(discount)+'</div>'+
+    '<div><b>İndirim tutarı:</b> '+fmt(discount)+' <span style="color:#64748b;font-size:10px">(ham tutar: '+fmt(rawDiscount)+' · en yakın '+roundStep+' TL’ye yuvarlandı)</span></div>'+
     '<div style="padding:8px 9px;margin-top:7px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px"><b>Sonraki aya aktarılacak erken ödeme indirimi:</b> <strong style="color:#14734f;font-size:14px">'+fmt(discount)+'</strong><br><b>Sonraki ayın erken ödeme sonrası karşılığı:</b> '+fmt(net)+'</div>'+
     '<div style="margin-top:8px"><b>Seçilen program:</b> '+months+' ay · <b>Haftalık ders:</b> '+(weekly||'Ders saatleri seçilmedi')+'</div>'+
     '<div><b>Programın normal ders hedefi:</b> '+(normalLessons||'Haftalık ders saatleri seçildiğinde hesaplanır')+' ders</div>'+
     '<div style="font-weight:800;color:'+(reward?'#14734f':'#64748b')+';margin-top:5px">🎁 Hediye ders hedefi: '+reward+' tam ders</div>'+
-    '<div style="font-size:11px;color:#64748b;margin-top:6px">'+policy+'. İndirim, gerçek ödemenin taahhüt edilen günde veya öncesinde yapılması koşuluyla kazanılır ve takip eden ay ücretine yansıtılır. Öğrenci kazandırma hakkı her yeni öğrenci için %5’tir; ayda en fazla 2 hak uygulanır. İki indirim toplamı %10’u aşamaz.</div>'+preview;
+    '<div style="font-size:11px;color:#64748b;margin-top:6px">'+policy+'. İndirim tutarı seçilen yuvarlama adımına göre en yakın değere yuvarlanır. İndirim, gerçek ödemenin taahhüt edilen günde veya öncesinde yapılması koşuluyla kazanılır ve takip eden ay ücretine yansıtılır. Öğrenci kazandırma hakkı her yeni öğrenci için %5’tir; ayda en fazla 2 hak uygulanır. İki indirim toplamı %10’u aşamaz.</div>'+preview;
 }
 function readBenefitCalc(prefix){
   const months=rjProgramMonthsFromForm(prefix),weekly=rjWeeklyLessonsFromForm(prefix);
   return {
     benefitPlan:'monthly',
     benefitWindow:rjRateForCommitment(prefix,true),
+    benefitRoundingStep:Math.max(1,Number(document.getElementById(prefix+'-benefit-round-step')?.value||10)),
     programMonths:months,
     programWeeklyLessons:weekly,
     programRewardLessons:rjRewardLessons(months),
@@ -4985,12 +5007,16 @@ function readBenefitCalc(prefix){
   if(fee)fee.addEventListener('input',()=>refreshBenefitCalc(prefix));
   const start=document.getElementById(prefix+'-program-start');
   if(start)start.addEventListener('change',()=>syncBenefitFromPayday(prefix));
+  const roundStep=document.getElementById(prefix+'-benefit-round-step');
+  if(roundStep)roundStep.addEventListener('change',()=>refreshBenefitCalc(prefix));
 });
 function fillBenefitCalc(prefix,student){
   const win=document.getElementById(prefix+'-benefit-window');
   const months=document.getElementById(prefix+'-program-months');
   const start=document.getElementById(prefix+'-program-start');
   const test=document.getElementById(prefix+'-benefit-test-new');
+  const roundStep=document.getElementById(prefix+'-benefit-round-step');
+  if(roundStep)roundStep.value=String([1,5,10,15,20].includes(Number(student?.benefitRoundingStep))?Number(student.benefitRoundingStep):10);
   if(start)start.value=String(student?.programStartMonth||student?.startMonth||student?.eduStart||new Date().toISOString().slice(0,7)).slice(0,7);
   if(months)months.value=String([1,3,6].includes(Number(student?.programMonths))?Number(student.programMonths):1);
   if(test)test.checked=false; // test önizlemesi öğrenciye kaydedilmez
