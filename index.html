@@ -1958,6 +1958,70 @@ body{
 @media(prefers-reduced-motion:reduce){#s-analysis .rj-finance-panel.active{animation:none}}
 </style>
 
+
+<style id="rockjazz-finance-fullwidth-balance-v2">
+/* Gelir Analizi: kullanılabilir ekran genişliğini dengeli doldur */
+#s-analysis.rj-finance-screen{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:26px clamp(22px,3.2vw,54px) 38px!important;
+  align-items:stretch!important;
+}
+#s-analysis .rj-finance-header,
+#s-analysis .rj-period-card,
+#s-analysis .rj-finance-tabs,
+#s-analysis .rj-finance-panel,
+#s-analysis .rj-section-intro,
+#s-analysis #ana-summary,
+#s-analysis .rj-overview-actions,
+#s-analysis .rj-finance-card,
+#s-analysis .rj-student-tools,
+#s-analysis .rj-tax-note,
+#s-analysis .rj-export-card{
+  width:100%!important;max-width:none!important;min-width:0!important;
+}
+#s-analysis .rj-finance-header{min-height:154px;padding:24px 30px!important}
+#s-analysis .rj-finance-brandline{font-size:13px!important;margin-bottom:20px!important}
+#s-analysis .rj-finance-header h1{font-size:clamp(28px,2.4vw,36px)!important}
+#s-analysis .rj-finance-header p{font-size:14px!important}
+#s-analysis .rj-finance-headicon{width:60px;height:60px}
+#s-analysis .rj-period-card{min-height:76px;padding:15px 20px!important}
+#s-analysis .rj-period-card strong{font-size:14px!important}
+#s-analysis .rj-period-card small{font-size:12px!important}
+#s-analysis .rj-period-buttons .per-btn{padding:9px 17px!important;font-size:13px!important}
+#s-analysis .rj-finance-tabs{min-height:58px;gap:7px;padding:7px!important}
+#s-analysis .rj-finance-tab{min-height:44px;padding:10px 16px!important;font-size:13px!important}
+#s-analysis .rj-section-intro{margin-top:8px;margin-bottom:16px}
+#s-analysis .rj-section-intro h2{font-size:24px!important}
+#s-analysis .rj-section-intro p{font-size:13px!important}
+#s-analysis .analysis-kpi-grid{width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+#s-analysis .ana-kpi{min-height:132px;padding:18px 20px!important}
+#s-analysis .ana-kpi .sum-l{font-size:11px!important}
+#s-analysis .ana-kpi .sum-n{font-size:clamp(23px,2.15vw,32px)!important}
+#s-analysis .rj-overview-actions{gap:12px!important}
+#s-analysis .rj-overview-actions button{min-height:72px;padding:15px 17px!important}
+#s-analysis .rj-overview-actions strong{font-size:13px!important}
+#s-analysis .rj-overview-actions small{font-size:11px!important}
+#s-analysis .rj-finance-card{padding:22px!important}
+@media(max-width:1050px) and (min-width:761px){
+  #s-analysis .analysis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #s-analysis .rj-overview-actions{grid-template-columns:1fr!important}
+}
+@media(max-width:760px){
+  #s-analysis.rj-finance-screen{width:100%!important;max-width:100%!important;margin:0!important;padding:12px 12px 28px!important}
+  #s-analysis .rj-finance-header{min-height:0;padding:17px!important}
+  #s-analysis .rj-finance-brandline{font-size:11px!important;margin-bottom:13px!important}
+  #s-analysis .rj-finance-header h1{font-size:24px!important}
+  #s-analysis .rj-finance-header p{font-size:12px!important}
+  #s-analysis .rj-period-card{min-height:0;padding:12px!important}
+  #s-analysis .rj-finance-tabs{width:100%!important}
+  #s-analysis .rj-section-intro h2{font-size:20px!important}
+  #s-analysis .analysis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #s-analysis .ana-kpi{min-height:104px;padding:11px!important}
+  #s-analysis .ana-kpi .sum-n{font-size:19px!important}
+  #s-analysis .rj-finance-card{padding:13px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="payrem-bar" onclick="payRemGoHome()"></div>
