@@ -1860,6 +1860,104 @@ body{
 }
 </style>
 
+
+<style id="rockjazz-finance-dashboard-v1">
+#s-analysis.rj-finance-screen{display:none;max-width:min(1500px,calc(100vw - 300px))!important;margin:0 auto!important;padding-bottom:34px!important;gap:14px!important;color:#20334b}
+#s-analysis.rj-finance-screen.active{display:flex!important;flex-direction:column!important}
+#s-analysis .rj-finance-header{background:linear-gradient(115deg,#142d49 0%,#203e5d 68%,#344f68 100%);color:#fff;border-radius:19px;padding:20px 24px;box-shadow:0 10px 26px rgba(19,43,68,.15);overflow:hidden;position:relative}
+#s-analysis .rj-finance-brandline{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:900;letter-spacing:.13em;color:#f4f7fb;margin-bottom:19px}
+#s-analysis .rj-finance-brandline i{font-style:normal;color:#d6b56f}
+#s-analysis .rj-finance-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#d9c18d,#a9874b);color:#19334f;font-size:11px;letter-spacing:0}
+#s-analysis .rj-finance-headrow{display:flex;align-items:center;justify-content:space-between;gap:18px}
+#s-analysis .rj-finance-eyebrow{font-size:10px!important;font-weight:850;letter-spacing:.16em;color:#c9d5e2;margin-bottom:5px}
+#s-analysis .rj-finance-header h1{font-size:27px!important;font-weight:850;color:#fff;margin:0 0 4px;letter-spacing:-.035em}
+#s-analysis .rj-finance-header p{margin:0;color:#d5dfeb;font-size:13px!important}
+#s-analysis .rj-finance-headicon{width:54px;height:54px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:16px;color:#e3ca92;font-size:28px}
+#s-analysis .rj-period-card{display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff;border:1px solid #e3e9f0;border-radius:15px;padding:13px 16px;box-shadow:0 3px 12px rgba(25,47,72,.04)}
+#s-analysis .rj-period-card>div:first-child{display:flex;flex-direction:column;gap:2px}
+#s-analysis .rj-period-card strong{font-size:13px;color:#233d59}
+#s-analysis .rj-period-card small{font-size:11px;color:#8290a1}
+#s-analysis .rj-period-buttons{display:flex;gap:6px;flex-wrap:wrap}
+#s-analysis .rj-period-buttons .per-btn{border:1px solid #dce4ed!important;border-radius:999px!important;background:#fff!important;color:#42566d!important;padding:8px 14px!important;font-size:12px!important;font-weight:750!important;cursor:pointer}
+#s-analysis .rj-period-buttons .per-btn.sel{background:#203c5a!important;color:#fff!important;border-color:#203c5a!important;box-shadow:0 3px 8px rgba(32,60,90,.16)}
+#s-analysis .rj-finance-tabs{display:flex;gap:5px;padding:6px;background:#eaf0f5;border:1px solid #e1e8ef;border-radius:14px;overflow-x:auto;scrollbar-width:thin;position:sticky;top:6px;z-index:20}
+#s-analysis .rj-finance-tab{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 0 auto;min-height:42px;padding:9px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#596b7e;font-size:12px!important;font-weight:800!important;white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+#s-analysis .rj-finance-tab span{font-size:16px!important;color:#9a7b43}
+#s-analysis .rj-finance-tab.active{background:#fff;color:#1d3856;box-shadow:0 2px 8px rgba(28,53,79,.09);border-color:#e5eaf0}
+#s-analysis .rj-finance-panel{display:none;min-width:0}
+#s-analysis .rj-finance-panel.active{display:block;animation:rjFinanceIn .18s ease-out}
+@keyframes rjFinanceIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#s-analysis .rj-section-intro{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0 13px;padding:0 2px}
+#s-analysis .rj-section-kicker{display:block;font-size:9px!important;letter-spacing:.15em;font-weight:900;color:#a1844e;margin-bottom:3px}
+#s-analysis .rj-section-intro h2{font-size:21px!important;line-height:1.2;color:#1d3856;margin:0 0 3px;font-weight:850;letter-spacing:-.025em}
+#s-analysis .rj-section-intro p{font-size:12px!important;color:#7d8b9b;margin:0}
+#s-analysis .rj-section-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#f2eee5;color:#9b7a40;font-size:20px}
+#s-analysis #ana-summary{margin:0 0 14px}
+#s-analysis .analysis-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#s-analysis .ana-kpi{min-height:118px;padding:15px 16px!important;border-radius:15px!important;box-shadow:0 4px 14px rgba(27,48,71,.045);border-color:#e4eaf0!important}
+#s-analysis .ana-kpi .sum-l{font-size:10px!important;letter-spacing:.09em}
+#s-analysis .ana-kpi .sum-n{font-size:clamp(20px,2vw,27px)!important;margin-top:2px}
+#s-analysis .rj-overview-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#s-analysis .rj-overview-actions button{display:flex;align-items:center;gap:10px;text-align:left;padding:13px;background:#fff;border:1px solid #e3e9ef;border-radius:13px;cursor:pointer;min-width:0}
+#s-analysis .rj-overview-actions button>b{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#f4f0e7;color:#987943;font-size:18px}
+#s-analysis .rj-overview-actions button span{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1}
+#s-analysis .rj-overview-actions strong{font-size:12px!important;color:#263e58}
+#s-analysis .rj-overview-actions small{font-size:10px!important;color:#8592a1}
+#s-analysis .rj-overview-actions button>i{font-style:normal;color:#a28753;font-size:18px}
+#s-analysis .rj-finance-card{padding:18px!important;border:1px solid #e3e9ef!important;border-radius:15px!important;box-shadow:0 4px 15px rgba(25,47,72,.045)!important;background:#fff}
+#s-analysis .rj-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+#s-analysis .rj-card-heading strong{font-size:14px;color:#203a57}
+#s-analysis .rj-card-heading small{font-size:10px;color:#8491a1}
+#s-analysis .rj-chart-legend{display:flex;gap:17px;align-items:center;margin-top:12px;color:#617287;font-size:11px;font-weight:750}
+#s-analysis .rj-chart-legend span{display:flex;align-items:center;gap:6px}
+#s-analysis .rj-chart-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#s-analysis .rj-legend-received{background:#15956e}
+#s-analysis .rj-legend-expected{background:#9aacc5}
+#s-analysis .analysis-card-heading{color:#203a57;margin-bottom:14px}
+#s-analysis .analysis-card-heading small{font-size:10px!important;color:#8391a1}
+#s-analysis .rj-student-tools{background:#fff;border:1px solid #e3e9ef;border-radius:14px;padding:13px 15px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+#s-analysis .rj-student-tools label{font-size:12px!important;font-weight:800;color:#304963}
+#s-analysis .rj-search-wrap{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #dce4ec;border-radius:10px;background:#fbfcfd}
+#s-analysis .rj-search-wrap>span{font-size:21px;color:#9b8356}
+#s-analysis .rj-search-wrap input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;padding:11px 0!important;font-size:13px!important;box-shadow:none!important}
+#s-analysis .rj-student-tools>small{font-size:10px!important;color:#8995a3}
+#s-analysis .rj-tax-note{padding:11px 14px;margin-bottom:12px;background:#f8f5ee;border:1px solid #ece3d2;border-radius:11px;color:#6d604a;font-size:11px;line-height:1.5}
+#s-analysis .rj-tax-note strong{color:#7d6334}
+#s-analysis .rj-export-card{display:block!important;background:#fff;border:1px solid #e3e9ef;border-radius:15px;padding:18px!important;box-shadow:0 4px 15px rgba(25,47,72,.045)}
+#s-analysis .rj-export-intro{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+#s-analysis .rj-export-intro>span{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#f2eee5;color:#997b45;font-size:22px}
+#s-analysis .rj-export-intro>div{display:flex;flex-direction:column;gap:3px}
+#s-analysis .rj-export-intro strong{font-size:14px;color:#203a57}
+#s-analysis .rj-export-intro small{font-size:11px;color:#8491a1}
+#s-analysis .rj-export-buttons{display:flex;gap:9px;flex-wrap:wrap}
+#s-analysis .rj-export-buttons .btn{min-height:42px;padding:10px 16px!important;border-radius:10px!important;font-size:12px!important}
+#s-analysis .analysis-kdv-grid{gap:16px}
+@media(max-width:1150px){#s-analysis.rj-finance-screen{max-width:calc(100vw - 270px)!important}#s-analysis .analysis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ #s-analysis.rj-finance-screen{max-width:100%!important;padding:0 0 24px!important;gap:10px!important}
+ #s-analysis .rj-finance-header{padding:16px;border-radius:14px}
+ #s-analysis .rj-finance-brandline{margin-bottom:13px}
+ #s-analysis .rj-finance-header h1{font-size:23px!important}
+ #s-analysis .rj-finance-headicon{width:43px;height:43px;font-size:22px}
+ #s-analysis .rj-period-card{align-items:flex-start;flex-direction:column;padding:12px;gap:10px}
+ #s-analysis .rj-period-buttons{width:100%}
+ #s-analysis .rj-period-buttons .per-btn{flex:1;padding:8px 7px!important}
+ #s-analysis .rj-finance-tabs{position:relative;top:auto;margin:0 -2px;border-radius:11px;gap:3px}
+ #s-analysis .rj-finance-tab{padding:9px 11px;min-height:40px}
+ #s-analysis .rj-section-intro h2{font-size:19px!important}
+ #s-analysis .analysis-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #s-analysis .ana-kpi{min-height:105px;padding:11px!important}
+ #s-analysis .ana-kpi .sum-n{font-size:19px!important}
+ #s-analysis .rj-overview-actions{grid-template-columns:1fr;gap:7px}
+ #s-analysis .rj-finance-card{padding:12px!important}
+ #s-analysis .analysis-kdv-grid{grid-template-columns:1fr;gap:12px}
+ #s-analysis .ana-kdv-month-wrap{border-left:0;border-top:1px solid #edf0f5;padding:12px 0 0}
+ #s-analysis .rj-export-buttons{flex-direction:column}
+ #s-analysis .rj-export-buttons .btn{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){#s-analysis .rj-finance-panel.active{animation:none}}
+</style>
+
 </head>
 <body>
 <div id="payrem-bar" onclick="payRemGoHome()"></div>
@@ -2621,77 +2719,97 @@ body{
   <div id="chronic-body"></div>
 </div>
 
-<!-- ANALYSIS SCREEN -->
-<div id="s-analysis" class="screen">
-  <button class="btn-ghost mb14" onclick="go('s-list')">← Geri</button>
-  <div class="app-hdr" style="padding:18px 16px 16px">
-    <div style="font-size:36px">📈</div>
-    <h1 style="font-size:22px">Gelir Analizi</h1>
-    <p>Ödeme Yönetimi · İstatistikler · Karşılaştırma</p>
-  </div>
+<!-- ANALYSIS SCREEN | Premium dashboard refresh -->
+<div id="s-analysis" class="screen rj-finance-screen">
+  <button class="btn-ghost mb14" onclick="go('s-list')">← Ana menüye dön</button>
 
-  <!-- Period selector -->
-  <div id="ana-period-card" class="analysis-filter-card" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)">
-    <div style="font-weight:700;font-size:13px;color:var(--text2);margin-bottom:10px">📅 Dönem Seçimi</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap" id="period-btns">
-      <button class="per-btn sel" data-p="1" onclick="setPeriod(1)">Bu Ay</button>
-      <button class="per-btn" data-p="3" onclick="setPeriod(3)">3 Ay</button>
-      <button class="per-btn" data-p="6" onclick="setPeriod(6)">6 Ay</button>
-      <button class="per-btn" data-p="9" onclick="setPeriod(9)">9 Ay</button>
-      <button class="per-btn" data-p="12" onclick="setPeriod(12)">12 Ay</button>
+  <header class="rj-finance-header">
+    <div class="rj-finance-brandline"><span class="rj-finance-mark">RJ</span><span>ROCKJAZZ <i>FİNANS</i></span></div>
+    <div class="rj-finance-headrow">
+      <div><div class="rj-finance-eyebrow">ÖDEME · TAHSİLAT · RAPORLAMA</div><h1>Gelir Analizi</h1><p>İşletmenin finansal durumunu tek merkezden takip edin.</p></div>
+      <div class="rj-finance-headicon" aria-hidden="true">▥</div>
     </div>
-  </div>
+  </header>
 
-  <!-- Summary cards -->
-  <div id="ana-summary"></div>
-
-  <!-- Bar chart -->
-  <div class="card mb14" id="ana-chart-card">
-    <div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:14px" id="ana-chart-title">Aylık Gelir Grafiği</div>
-    <div id="ana-chart" style="width:100%;overflow-x:auto"></div>
-    <div id="ana-month-kdv" style="margin-top:14px"></div>
-    <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text2)"><span style="width:12px;height:12px;border-radius:3px;background:#059669;display:inline-block"></span>Alınan</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text2)"><span style="width:12px;height:12px;border-radius:3px;background:#d0d5f5;display:inline-block"></span>Beklenen</div>
+  <section id="ana-period-card" class="rj-period-card" aria-label="Analiz dönemi">
+    <div><strong>Analiz dönemi</strong><small>Seçiminiz tüm dönem bazlı sekmelere uygulanır.</small></div>
+    <div id="period-btns" class="rj-period-buttons">
+      <button type="button" class="per-btn sel" data-p="1" onclick="setPeriod(1)">Bu Ay</button>
+      <button type="button" class="per-btn" data-p="3" onclick="setPeriod(3)">3 Ay</button>
+      <button type="button" class="per-btn" data-p="6" onclick="setPeriod(6)">6 Ay</button>
+      <button type="button" class="per-btn" data-p="9" onclick="setPeriod(9)">9 Ay</button>
+      <button type="button" class="per-btn" data-p="12" onclick="setPeriod(12)">12 Ay</button>
     </div>
-  </div>
+  </section>
 
-  <!-- Music vs Chess -->
-  <div class="card mb14" id="ana-compare-card">
-    <div class="analysis-card-heading"><span>🎓 Branş Karşılaştırması</span><small>Müzik · Satranç · Yapay Zeka</small></div>
-    <div id="ana-compare"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:12px">
-      <button class="btn-ghost" onclick="go('s-overdue')" style="font-size:12px;padding:9px 12px">📋 Geciken ve Devreden Borçlar <span style="margin-left:5px">→</span></button>
+  <nav class="rj-finance-tabs" aria-label="Gelir analizi bölümleri">
+    <button type="button" class="rj-finance-tab active" data-tab="overview" onclick="activateAnalysisTab('overview')"><span>▦</span> Genel Bakış</button>
+    <button type="button" class="rj-finance-tab" data-tab="chart" onclick="activateAnalysisTab('chart')"><span>▥</span> Gelir Grafiği</button>
+    <button type="button" class="rj-finance-tab" data-tab="branches" onclick="activateAnalysisTab('branches')"><span>♬</span> Branş Analizi</button>
+    <button type="button" class="rj-finance-tab" data-tab="students" onclick="activateAnalysisTab('students')"><span>♙</span> Öğrenci Tahsilat</button>
+    <button type="button" class="rj-finance-tab" data-tab="tax" onclick="activateAnalysisTab('tax')"><span>₺</span> KDV &amp; Net Gelir</button>
+    <button type="button" class="rj-finance-tab" data-tab="reports" onclick="activateAnalysisTab('reports')"><span>⇩</span> Raporlar</button>
+  </nav>
+
+  <section class="rj-finance-panel active" data-panel="overview" aria-label="Genel bakış">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">FİNANSAL ÖZET</span><h2>Genel Bakış</h2><p>Seçilen dönemin tahsilat performansı.</p></div><span class="rj-section-icon">◈</span></div>
+    <div id="ana-summary"></div>
+    <div class="rj-overview-actions">
+      <button type="button" onclick="activateAnalysisTab('students')"><b>♙</b><span><strong>Öğrenci tahsilatını incele</strong><small>Ödeme yapan ve eksik ödeyenleri görüntüle</small></span><i>→</i></button>
+      <button type="button" onclick="go('s-overdue')"><b>◷</b><span><strong>Geciken ve devreden borçlar</strong><small>Önceki aylardan kalan borçları aç</small></span><i>→</i></button>
+      <button type="button" onclick="activateAnalysisTab('branches')"><b>♬</b><span><strong>Branş performansını karşılaştır</strong><small>Müzik, satranç ve yapay zeka</small></span><i>→</i></button>
     </div>
-  </div>
+  </section>
 
-  <!-- KDV summary -->
-  <div class="card mb14" id="ana-kdv-card">
-    <div class="analysis-card-heading"><span>🧾 Branş Bazlı KDV</span><small>Bugüne kadar · branşa dokun, ayrıntıyı aç</small></div>
-    <div class="analysis-kdv-grid">
-      <div class="analysis-kdv-branches"><div class="analysis-subheading">📊 Branşlara Göre</div><div id="ana-kdv"></div></div>
-      <div class="ana-kdv-month-wrap">
-        <div class="analysis-subheading">📅 Ay Bazlı — <span id="kdv-sel-title"></span></div>
-        <div id="kdv-month-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
-        <div id="ana-kdv-month"></div>
+  <section class="rj-finance-panel" data-panel="chart" aria-label="Gelir grafiği">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">ZAMANA GÖRE DEĞİŞİM</span><h2>Gelir Grafiği</h2><p>Alınan ve beklenen ödemelerin aylık karşılaştırması.</p></div><span class="rj-section-icon">▥</span></div>
+    <div class="card mb14 rj-finance-card" id="ana-chart-card">
+      <div class="rj-card-heading"><strong id="ana-chart-title">Aylık Gelir Grafiği</strong><small>Alınan / Beklenen</small></div>
+      <div id="ana-chart" style="width:100%;overflow-x:auto"></div>
+      <div id="ana-month-kdv" style="margin-top:14px"></div>
+      <div class="rj-chart-legend"><span><i class="rj-legend-received"></i> Alınan</span><span><i class="rj-legend-expected"></i> Beklenen</span></div>
+    </div>
+  </section>
+
+  <section class="rj-finance-panel" data-panel="branches" aria-label="Branş analizi">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">EĞİTİM BRANŞLARI</span><h2>Branş Analizi</h2><p>Branşların tahsilat performansını karşılaştırın.</p></div><span class="rj-section-icon">♬</span></div>
+    <div class="card mb14 rj-finance-card" id="ana-compare-card">
+      <div class="analysis-card-heading"><span>Branş Karşılaştırması</span><small>Müzik · Satranç · Yapay Zeka</small></div>
+      <div id="ana-compare"></div>
+    </div>
+  </section>
+
+  <section class="rj-finance-panel" data-panel="students" aria-label="Öğrenci tahsilat">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">ÖĞRENCİ BAZLI TAKİP</span><h2>Öğrenci Tahsilat</h2><p>Seçilen dönemdeki ödeme durumlarını inceleyin.</p></div><span class="rj-section-icon">♙</span></div>
+    <div class="rj-student-tools"><label for="ana-student-search">Öğrenci ara</label><div class="rj-search-wrap"><span>⌕</span><input id="ana-student-search" type="search" placeholder="Ad veya soyad yazın…" oninput="filterAnalysisStudents(this.value)"></div><small>Arama, mevcut öğrenci listesini filtreler; kayıtları değiştirmez.</small></div>
+    <div class="card mb14 rj-finance-card" id="ana-students-card">
+      <div class="analysis-card-heading"><span>Öğrenci Ödeme Durumu</span><small>Seçilen dönem · KDV dahil / hariç</small></div>
+      <div id="ana-students" class="analysis-student-grid"></div>
+    </div>
+  </section>
+
+  <section class="rj-finance-panel" data-panel="tax" aria-label="KDV ve net gelir">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">VERGİSEL GÖRÜNÜM</span><h2>KDV &amp; Net Gelir</h2><p>Branş ve ay bazlı KDV ayrıntıları.</p></div><span class="rj-section-icon">₺</span></div>
+    <div class="rj-tax-note"><strong>Bilgi:</strong> Branş özeti bugüne kadar alınan ödemeleri; ay bazlı bölüm ise seçilen ayın kırılımını gösterir. Bu iki kapsam ayrı değerlendirilmelidir.</div>
+    <div class="card mb14 rj-finance-card" id="ana-kdv-card">
+      <div class="analysis-card-heading"><span>Branş Bazlı KDV</span><small>Bugüne kadar alınan ödemeler</small></div>
+      <div class="analysis-kdv-grid">
+        <div class="analysis-kdv-branches"><div class="analysis-subheading">Branşlara Göre</div><div id="ana-kdv"></div></div>
+        <div class="ana-kdv-month-wrap"><div class="analysis-subheading">Ay Bazlı — <span id="kdv-sel-title"></span></div><div id="kdv-month-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div><div id="ana-kdv-month"></div></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Per student payment table -->
-  <div class="card mb14" id="ana-students-card">
-    <div class="analysis-card-heading"><span>👥 Öğrenci Bazlı Ödeme Durumu</span><small>Seçilen dönem · öğrenci bazında tahsilat ve durum</small></div>
-    <div id="ana-students" class="analysis-student-grid"></div>
-  </div>
-
-  <!-- Excel export -->
-  <div id="ana-export-card" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:20px;box-shadow:var(--shadow)">
-    <div style="font-weight:700;font-size:14px;color:var(--purple);margin-bottom:10px">⬇️ Tüm Verileri Dışa Aktar</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button class="btn btn-green" style="justify-content:center;padding:12px 8px;font-size:13px" onclick="exportAnalysisExcel()">📊 Gelir Raporu Excel</button>
-      <button class="btn btn-blue" style="justify-content:center;padding:12px 8px;font-size:13px" onclick="exportAllPayments()">💳 Tüm Ödemeler Excel</button>
+  <section class="rj-finance-panel" data-panel="reports" aria-label="Raporlar">
+    <div class="rj-section-intro"><div><span class="rj-section-kicker">DIŞA AKTARMA MERKEZİ</span><h2>Raporlar</h2><p>Finansal verileri Excel dosyası olarak alın.</p></div><span class="rj-section-icon">⇩</span></div>
+    <div id="ana-export-card" class="rj-export-card">
+      <div class="rj-export-intro"><span>⇩</span><div><strong>Excel raporları</strong><small>Mevcut hesaplama ve dışa aktarma işlevleri kullanılır.</small></div></div>
+      <div class="rj-export-buttons">
+        <button class="btn btn-green" onclick="exportAnalysisExcel()">▦ Gelir Raporu Excel</button>
+        <button class="btn btn-blue" onclick="exportAllPayments()">▤ Tüm Ödemeler Excel</button>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <!-- OVERDUE PAYMENTS SCREEN -->
@@ -7590,6 +7708,34 @@ async function openAnalysis(){
   hideLoad();
   go('s-analysis');
   renderAnalysis();
+}
+
+let analysisActiveTab='overview';
+function activateAnalysisTab(tab){
+  const allowed=['overview','chart','branches','students','tax','reports'];
+  if(!allowed.includes(tab))return;
+  analysisActiveTab=tab;
+  document.querySelectorAll('#s-analysis .rj-finance-tab').forEach(b=>{
+    const active=b.dataset.tab===tab;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-selected',active?'true':'false');
+  });
+  document.querySelectorAll('#s-analysis .rj-finance-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===tab));
+  if(tab==='students'){
+    const q=document.getElementById('ana-student-search');
+    if(q)filterAnalysisStudents(q.value);
+  }
+}
+function filterAnalysisStudents(query){
+  const root=document.getElementById('ana-students');if(!root)return;
+  const q=String(query||'').trim().toLocaleLowerCase('tr-TR');
+  root.querySelectorAll('.stu-pay-row').forEach(row=>{
+    row.style.display=!q||row.textContent.toLocaleLowerCase('tr-TR').includes(q)?'':'none';
+  });
+  root.querySelectorAll('.ana-stu-group,.ana-stu-archive').forEach(group=>{
+    const rows=[...group.querySelectorAll('.stu-pay-row')];
+    if(rows.length)group.style.display=rows.some(row=>row.style.display!=='none')?'':'none';
+  });
 }
 
 function setPeriod(p){
