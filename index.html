@@ -12679,9 +12679,25 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     const el=$(prefix+'-price-status'); if(!el)return;
     el.textContent=msg;el.style.color=ok?'#047857':'#b45309';el.style.background=ok?'#ecfdf5':'#fffbeb';
   }
+  function priceAutomationActive(){
+    // Manuel fiyat dönemi 31 Ocak 2027 gün sonuna kadar sürer.
+    // Yerel takvim 1 Şubat 2027 olduğunda fiyat otomasyonu devreye girer.
+    const now=new Date();
+    const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    return today>='2027-02-01';
+  }
   function applyPrice(prefix){
     const fee=$(prefix+'-fee'); if(!fee)return;
-    if(!priceState){setStatus(prefix,'Fiyat kaynağı bekleniyor…',false);return;}
+    if(!priceAutomationActive()){
+      fee.readOnly=false;
+      fee.style.background='';
+      fee.style.cursor='';
+      fee.title='31 Ocak 2027 gün sonuna kadar fiyatı manuel girin. 1 Şubat 2027 itibarıyla Fiyat Güncelleyici otomatik dolduracaktır.';
+      ['priceBranchId','priceCategoryId','priceDuration','priceMonthlyLessons','priceRaw','priceKdvRate','priceSourceIncludes','priceTargetIncludes','priceSource'].forEach(k=>delete fee.dataset[k]);
+      setStatus(prefix,'Manuel fiyat dönemi: Ücreti şimdi elle girin. Fiyat Güncelleyici bağlantısı 1 Şubat 2027’de otomatik devreye girecek.',false);
+      return;
+    }
+    if(!priceState){setStatus(prefix,'1 Şubat 2027 fiyat otomasyonu aktif; Fiyat Güncelleyici verisi bekleniyor…',false);return;}
     const sel=getSelection(prefix);
     if(!sel.edu||!sel.prog||!sel.monthly){setStatus(prefix,'Branş, ders süresi ve aylık ders paketi seçildiğinde fiyat otomatik bulunur.',false);return;}
     if(!sel.br){setStatus(prefix,'Bu branş Fiyat Güncelleyici listesinde eşleştirilemedi. Branş adını kontrol edin.',false);return;}
@@ -12721,6 +12737,8 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     const test=$(prefix+'-benefit-test-new');if(test&&test.parentElement)test.parentElement.style.display='none';
     const round=$(prefix+'-benefit-round-step');if(round){round.value='10';round.disabled=true;round.style.display='none';if(round.previousElementSibling)round.previousElementSibling.style.display='none';}
     const bstart=$(prefix+'-program-start');if(bstart){bstart.readOnly=true;bstart.style.display='none';if(bstart.previousElementSibling)bstart.previousElementSibling.style.display='none';}
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyPrice(prefix);});
+    window.addEventListener('focus',()=>applyPrice(prefix));
     const fee=$(prefix+'-fee');
     if(fee){fee.addEventListener('focus',()=>{if(fee.readOnly)fee.title='Fiyat Güncelleyici bağlantılıdır. Manuel fiyat değişikliği yönetici onayı gerektirir.';});
       fee.addEventListener('keydown',e=>{if(fee.readOnly){e.preventDefault();setStatus(prefix,'Manuel fiyat değişikliği için yönetici onayı gerekir.',false);}});
@@ -12828,7 +12846,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
      const normal=months*4*weekly, gift=months===3?1:(months===6?2:0);
      const approx=new Date(start+'T12:00:00');
      if(!isNaN(approx.getTime()))approx.setDate(approx.getDate()+Math.ceil((normal+gift)/Math.max(1,weekly))*7);
-     return {start,end:isNaN(approx.getTime())?'':approx.toISOString().slice(0,10),normal,gift,weekly};
+     return {start,end:months>1&&!isNaN(approx.getTime())?approx.toISOString().slice(0,10):'',normal,gift,weekly};
    }
    const normal=months*4*weekly, gift=months===3?1:(months===6?2:0);
    const [yy,mm,dd]=start.split('-').map(Number);
@@ -12838,17 +12856,21 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    const jsDays=weekdays.map(x=>(x+1)%7);
    const lessonDates=[];
    let guard=0;
-   while(lessonDates.length<normal && guard<500){
+   while(lessonDates.length<(months>1?normal+gift:normal) && guard<500){
      if(jsDays.includes(cursor.getDay())) lessonDates.push(cursor.toISOString().slice(0,10));
      cursor.setDate(cursor.getDate()+1);guard++;
    }
-   return {start,end:lessonDates[lessonDates.length-1]||'',normal,gift,weekly};
+   return {start,end:months>1?(lessonDates[lessonDates.length-1]||''):'',normal,gift,weekly};
  }
  function refreshFormSummary(p){
    const box=$('rj-program-date-summary-'+p);
    if(!box)return;
    const d=datesFor(p,false);
-   box.innerHTML='<b>Program ders ve tarih özeti</b><br>Normal ders: '+d.normal+' · Hediye ders: '+d.gift+' · Toplam planlanan: '+(d.normal+d.gift)+' ders<br>Başlangıç: '+dateTR(d.start)+' · Hediye dersler dahil tahmini bitiş: '+dateTR(d.end);
+   const months=typeof rjProgramMonthsFromForm==='function'?rjProgramMonthsFromForm(p):1;
+  const dateLine=months>1
+    ?'Başlangıç: '+dateTR(d.start)+' · Hediye dersler dahil tahmini bitiş: '+dateTR(d.end)
+    :'Başlangıç: '+dateTR(d.start)+' · Aylık programda bitiş tarihi belirlenmez.';
+  box.innerHTML='<b>Program ders ve tarih özeti</b><br>Normal ders: '+d.normal+' · Hediye ders: '+d.gift+' · Toplam planlanan: '+(d.normal+d.gift)+' ders<br>'+dateLine;
  }
  function enrichReadForm(){
    const originalRead=window.readForm;
@@ -12906,10 +12928,10 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>RockJazz Öğrenci ve Ödeme Bilgi Kartı</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{font-size:22px;color:#21365d;margin:0 0 4px}.sub{color:#64748b;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{padding:9px;border:1px solid #dbe3ef;border-radius:7px}.k{font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase}.v{font-weight:bold;margin-top:4px}.section{margin-top:17px;padding-bottom:5px;border-bottom:2px solid #d5a64a;color:#21365d;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:7px;border:1px solid #dbe3ef;text-align:left}th{background:#f3f6fa}.note{background:#fff9e8;border:1px solid #f2d27c;padding:10px;border-radius:7px;line-height:1.55;margin-top:8px}.foot{margin-top:24px;color:#64748b;font-size:10px}@media print{body{margin:15mm}}</style><body><h1>ROCKJAZZ — ÖĞRENCİ BİLGİ VE ÖDEME KARTI</h1><div class="sub">Kayıt özeti · Veli bilgilendirme belgesi</div><div class="grid">'+[
    ['Öğrenci',st.name+' '+st.surname],['Branş',st.education],['Ders programı',st.program],['Katılım paketi',months+' aylık program'],
    ['Haftalık ders',d.weekly+' ders'],['Normal ders hakkı',normal+' ders'],['Hediye ders',gift+' ders (koşullu)'],['Toplam planlanan',normal+gift+' ders'],
-   ['Program başlangıcı',dateTR(d.start)],['Tahmini bitiş',dateTR(d.end)],['Aylık sabit ücret',money(fee)],['Program toplam normal bedeli',money(normalProgramTotal)],['KDV durumu',st.kdvDahil?'KDV dahil':'KDV hariç'],
+   ['Program başlangıcı',dateTR(d.start)],...(months>1?[['Tahmini bitiş (hediye dersler dahil)',dateTR(d.end)]]:[]),['Aylık sabit ücret',money(fee)],['Program toplam normal bedeli',money(normalProgramTotal)],['KDV durumu',st.kdvDahil?'KDV dahil':'KDV hariç'],
    ['Ödeme taahhüt günü','Her ayın '+dueDay+'’si'],['Taahhüt gününe bağlı indirim oranı','%'+pct],['Zamanında ödenirse aylık indirim',money(monthlyDiscount)],['Program boyunca kazanılabilecek toplam indirim',money(totalPossibleDiscount)],['İndirimler sonrası tahmini program toplamı',money(netProgramTotal)],['Veli alıcısı',recipient.label],['Veli telefonu',recipient.phone],['Kayıt tarihi',dateTR(st.registeredAt)]
    ].map(x=>'<div class="item"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1]||'Belirtilmedi')+'</div></div>').join('')+'</div>'+
-   '<div class="section">PROGRAM VE HEDİYE DERS KOŞULLARI</div><div class="note">Normal ders hakkı program süresine ve haftalık ders sıklığına göre hesaplanır. '+gift+' hediye ders, tüm normal derslere eksiksiz katılım ve ödeme taahhütlerinin zamanında yerine getirilmesi koşuluyla kazanılır. Hediye dersler ihtiyaç halinde telafi dersi yerine kullanılabilir; hediye dersin kendisi için ayrıca telafi hakkı doğmaz. Tahmini program bitiş tarihi, hediye dersler hariç normal ders hakkının son ders günüdür; hediye dersler ihtiyaç halinde telafi dersi yerine kullanılabilir. Resmi tatil, kurum kapanışı veya program değişikliği halinde tarih güncellenebilir.</div>'+
+   '<div class="section">PROGRAM VE HEDİYE DERS KOŞULLARI</div><div class="note">Normal ders hakkı program süresine ve haftalık ders sıklığına göre hesaplanır. '+gift+' hediye ders, tüm normal derslere eksiksiz katılım ve ödeme taahhütlerinin zamanında yerine getirilmesi koşuluyla kazanılır. Hediye dersler ihtiyaç halinde telafi dersi yerine kullanılabilir; hediye dersin kendisi için ayrıca telafi hakkı doğmaz. Aylık programlarda yalnızca başlangıç tarihi gösterilir; sabit bitiş tarihi belirlenmez. 3 ve 6 aylık programlarda tahmini bitiş tarihi, normal dersler ve hediye dersler birlikte tamamlandığında hesaplanır. Hediye dersler ihtiyaç halinde telafi dersi yerine kullanılabilir. Resmi tatil, kurum kapanışı veya program değişikliği halinde tarih güncellenebilir.</div>'+
    '<div class="section">ÖDEME VE İNDİRİM BİLGİLERİ</div><div class="note">'+esc(policy)+'<br>Ödeme günü: Her ayın '+esc(dueDay)+'’si. Taahhüt edilen ödeme gününe uyulan her ay için %'+esc(pct)+' oranında, '+esc(money(monthlyDiscount))+' indirim kazanılır. '+esc(months)+' aylık program boyunca tüm ödemeler taahhüt gününde yapılırsa kazanılabilecek toplam indirim '+esc(money(totalPossibleDiscount))+'; indirimler sonrası tahmini program toplamı '+esc(money(netProgramTotal))+' olur. Geç ödeme yapılan ayın indirimi kazanılmaz. Bu bir paket indirimi değildir; yalnızca ödeme taahhüdüne uyulmasına bağlıdır. Aylık sabit ders bedeli program boyunca kayıt anındaki fiyat garantisi kapsamında korunur; yeni program/yenileme fiyatı güncel fiyat listesine göre belirlenir.</div>'+
    '<div class="section">ÖDEME GEÇMİŞİ</div><table><thead><tr><th>Tarih</th><th>Açıklama</th><th>Tutar</th><th>Yöntem</th></tr></thead><tbody>'+paymentRows+'</tbody></table>'+
    '<div class="section">İLETİŞİM</div><div class="grid"><div class="item"><div class="k">Öğrenci telefonu</div><div class="v">'+esc(st.phone||'—')+'</div></div><div class="item"><div class="k">Veli telefonu</div><div class="v">'+esc(recipient.phone)+'</div></div></div><div class="foot">Bu belge kayıt anındaki öğrenci ve ödeme bilgilerini özetler. Hediye ders hakkı, katılım ve ödeme koşulları tamamlandığında kesinleşir. Belge oluşturma: '+esc(new Date().toLocaleString('tr-TR'))+'</div></body></html>';
