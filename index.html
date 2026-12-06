@@ -2141,9 +2141,9 @@ body{
       <div style="margin-top:10px">
         <label class="lbl">🎓 Eğitim programı süresi</label>
         <select id="r-program-months" onchange="refreshBenefitCalc('r')">
-          <option value="1">1 aylık program · Hediye ders yok</option>
-          <option value="3" selected>3 aylık program · 1 tam ders hediye</option>
-          <option value="6">6 aylık program · 2 tam ders hediye</option>
+          <option value="1">1 aylık program · 4 normal ders / hediye yok</option>
+          <option value="3" selected>3 aylık program · 12 normal ders + 1 hediye</option>
+          <option value="6">6 aylık program · 24 normal ders + 2 hediye</option>
         </select>
         <div style="font-size:11px;color:#64748b;margin-top:5px">Haftalık ders sıklığı, yukarıda seçilen haftalık ders saatlerinden otomatik alınır. Aylık program 4 hafta üzerinden hesaplanır.</div>
         <label class="lbl" style="margin-top:9px">🧮 İndirim tutarı yuvarlama adımı</label>
@@ -2335,9 +2335,9 @@ body{
       <div style="margin-top:10px">
         <label class="lbl">🎓 Eğitim programı süresi</label>
         <select id="e-program-months" onchange="refreshBenefitCalc('e')">
-          <option value="1">1 aylık program · Hediye ders yok</option>
-          <option value="3" selected>3 aylık program · 1 tam ders hediye</option>
-          <option value="6">6 aylık program · 2 tam ders hediye</option>
+          <option value="1">1 aylık program · 4 normal ders / hediye yok</option>
+          <option value="3" selected>3 aylık program · 12 normal ders + 1 hediye</option>
+          <option value="6">6 aylık program · 24 normal ders + 2 hediye</option>
         </select>
         <div style="font-size:11px;color:#64748b;margin-top:5px">Haftalık ders sıklığı, yukarıda seçilen haftalık ders saatlerinden otomatik alınır. Aylık program 4 hafta üzerinden hesaplanır.</div>
         <label class="lbl" style="margin-top:9px">🧮 İndirim tutarı yuvarlama adımı</label>
@@ -12725,12 +12725,44 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     }
     applyPrice(prefix);
   }
+  let priceListenerStarted=false;
   function readStateFromFrame(){
+    // Fallback only: the iframe may expose its local state after it finishes loading.
     try{
       const frame=$('fiyat-frame'); const w=frame&&frame.contentWindow;
       const st=w&&w.state;
-      if(st&&Array.isArray(st.branches)&&st.meta){priceState=st;['r','e'].forEach(applyPrice);}
+      if(st&&Array.isArray(st.branches)&&st.meta&&!priceState){priceState=st;['r','e'].forEach(applyPrice);}
     }catch(e){/* iframe henüz yüklenmedi */}
+  }
+  function startDirectPriceListener(){
+    if(priceListenerStarted)return;
+    priceListenerStarted=true;
+    if(typeof db==='undefined'||!db||typeof db.ref!=='function'){
+      ['r','e'].forEach(p=>setStatus(p,'Firebase bağlantısı başlatılamadı. Ana uygulamanın Firebase başlatmasını kontrol edin.',false));
+      return;
+    }
+    // Read the exact same node used by the embedded Fiyat Güncelleyici.
+    // No writes are performed by this listener.
+    try{
+      db.ref('fiyatGuncelleyici/state').on('value',snap=>{
+        const st=snap&&typeof snap.val==='function'?snap.val():null;
+        if(st&&Array.isArray(st.branches)&&st.meta){
+          priceState=st;
+          ['r','e'].forEach(applyPrice);
+        }else{
+          priceState=null;
+          ['r','e'].forEach(p=>setStatus(p,'Firebase bağlantısı kuruldu ancak fiyatGüncelleyici/state içinde geçerli fiyat listesi bulunamadı.',false));
+        }
+      },err=>{
+        priceState=null;
+        const msg=err&&err.message?err.message:String(err||'Bilinmeyen Firebase hatası');
+        ['r','e'].forEach(p=>setStatus(p,'Fiyat verisi okunamadı: '+msg,false));
+      });
+    }catch(err){
+      priceState=null;
+      const msg=err&&err.message?err.message:String(err);
+      ['r','e'].forEach(p=>setStatus(p,'Fiyat bağlantısı başlatılamadı: '+msg,false));
+    }
   }
   function boot(){
     ['r','e'].forEach(attach);
@@ -12740,8 +12772,10 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     if(frame)frame.addEventListener('load',()=>setTimeout(readStateFromFrame,250));
     // Fiyat kaynağını kayıt ekranında da otomatik hazırla; kullanıcı Fiyat menüsünü açmak zorunda kalmasın.
     if(typeof loadFiyatApp==='function')loadFiyatApp();
-    // Fiyat uygulaması geç açılırsa veya Firebase'den yeni veri gelirse güncel state okunur.
-    setInterval(readStateFromFrame,1200);
+    // Öncelikli kaynak: ana uygulamanın Firebase bağlantısından doğrudan canlı okuma.
+    startDirectPriceListener();
+    // Iframe yerel state'i sadece yardımcı/fallback kaynak olarak kontrol edilir.
+    setTimeout(readStateFromFrame,1200);
     // Formdan alınan fiyatın kaynağını öğrenci kaydında izlenebilir tut.
     const originalReadForm=window.readForm;
     if(typeof originalReadForm==='function'){
@@ -12759,6 +12793,122 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   window.RockJazzPriceIntegration={refresh:readStateFromFrame,apply:applyPrice};
+})();
+</script>
+
+
+<script>
+/* ROCKJAZZ PROGRAM TAKVİMİ + VELİ PDF ÖZETİ — test build */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>Number(v||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+ const dateTR=d=>d?new Date(d+'T12:00:00').toLocaleDateString('tr-TR'):'Belirtilmedi';
+ const monthTR=ym=>{if(!ym)return 'Belirtilmedi';const [y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});};
+ function selectedSchedule(prefix){return typeof collectSched==='function'?(collectSched(prefix)||[]):[];}
+ function datesFor(prefixOrStudent, isStudent){
+   let months,weekly, start, slots;
+   if(isStudent){
+     const st=prefixOrStudent;
+     months=Number(st.programMonths)||1;
+     slots=(st.schedule&&st.schedule.length)?st.schedule:(st.pendingSchedule||[]);
+     weekly=Number(st.programWeeklyLessons)||slots.length||1;
+     start=String(st.eduStart||((st.programStartMonth||st.startMonth||st.registeredAt||new Date().toISOString().slice(0,7))+'-01')).slice(0,10);
+   }else{
+     const p=prefixOrStudent;
+     months=typeof rjProgramMonthsFromForm==='function'?rjProgramMonthsFromForm(p):1;
+     slots=selectedSchedule(p);
+     weekly=typeof rjWeeklyLessonsFromForm==='function'?rjWeeklyLessonsFromForm(p):slots.length;
+     const exact=$(p+'-since')?.value;
+     const ym=$(p+'-program-start')?.value||new Date().toISOString().slice(0,7);
+     start=exact||ym+'-01';
+   }
+   if(!slots.length)return {start,end:'',normal:months*4*weekly,gift:months===3?1:(months===6?2:0),weekly};
+   const normal=months*4*weekly, gift=months===3?1:(months===6?2:0);
+   const [yy,mm,dd]=start.split('-').map(Number);
+   const cursor=new Date(yy,mm-1,dd||1,12);
+   const weekdays=[...new Set(slots.map(x=>Number(x.day)).filter(x=>x>=0&&x<=6))].sort((a,b)=>a-b);
+   // SCHED_DAYS is Monday-first; JS getDay is Sunday-first.
+   const jsDays=weekdays.map(x=>(x+1)%7);
+   const lessonDates=[];
+   let guard=0;
+   while(lessonDates.length<normal+gift && guard<500){
+     if(jsDays.includes(cursor.getDay())) lessonDates.push(cursor.toISOString().slice(0,10));
+     cursor.setDate(cursor.getDate()+1);guard++;
+   }
+   return {start,end:lessonDates[lessonDates.length-1]||'',normal,gift,weekly};
+ }
+ function refreshFormSummary(p){
+   const box=$('rj-program-date-summary-'+p);
+   if(!box)return;
+   const d=datesFor(p,false);
+   box.innerHTML='<b>Program ders ve tarih özeti</b><br>Normal ders: '+d.normal+' · Hediye ders: '+d.gift+' · Toplam planlanan: '+(d.normal+d.gift)+' ders<br>Başlangıç: '+dateTR(d.start)+' · Hediye dersler dahil tahmini bitiş: '+dateTR(d.end);
+ }
+ function addFormSummaries(){
+   ['r','e'].forEach(p=>{
+     const target=$(p+'-benefit-result');
+     if(target&&!$('rj-program-date-summary-'+p)){
+       const box=document.createElement('div');box.id='rj-program-date-summary-'+p;
+       box.style.cssText='margin-top:8px;padding:9px 10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;font-size:12px;line-height:1.6;color:#1e3a8a';
+       target.insertAdjacentElement('afterend',box);
+     }
+     [p+'-program-months',p+'-program-start',p+'-since',p+'-edu',p+'-prog',p+'-pkg'].forEach(id=>$(id)?.addEventListener('change',()=>refreshFormSummary(p)));
+     const sched=$(p+'-sched-rows');
+     if(sched&&window.MutationObserver)new MutationObserver(()=>refreshFormSummary(p)).observe(sched,{childList:true,subtree:true});
+     refreshFormSummary(p);
+   });
+ }
+ function contactOptions(st){
+   const arr=[];
+   if(st.momPhone)arr.push({label:'Anne — '+(st.momName||'Veli'),phone:st.momPhone});
+   if(st.dadPhone)arr.push({label:'Baba — '+(st.dadName||'Veli'),phone:st.dadPhone});
+   if(st.otherContactPhone)arr.push({label:(st.otherContactRelation||'Yakın')+' — '+(st.otherContactName||'Veli'),phone:st.otherContactPhone});
+   if(st.phone)arr.push({label:'Öğrenci — '+(st.name||''),phone:st.phone});
+   return arr;
+ }
+ function makePdfHtml(st, recipient){
+   const d=datesFor(st,true);
+   const months=Number(st.programMonths)||1, normal=Number(st.programNormalLessons)||d.normal;
+   const gift=Number(st.programRewardLessons??d.gift);
+   const fee=Number(st.programFeeSnapshot||st.fee||0), pct=Number(st.benefitWindow||0), round=Number(st.benefitRoundingStep||10), discount=Math.round((fee*pct/100)/round)*round;
+   const pays=(Array.isArray(payData)?payData:[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+   const paymentRows=pays.map(x=>'<tr><td>'+esc(dateTR(x.date))+'</td><td>'+esc(x.note||x.description||'Aylık ödeme')+'</td><td>'+money(x.amount)+'</td><td>'+(x.method?esc(x.method):'—')+'</td></tr>').join('')||'<tr><td colspan="4">Henüz ödeme kaydı bulunmuyor.</td></tr>';
+   const dueDay=st.payDay||20, startMonth=st.programStartMonth||st.startMonth||String(d.start).slice(0,7);
+   const policy=String(startMonth)>='2027-02'
+     ?'Yeni program koşulları: Ödeme taahhüt gününe uyulması gerekir. 1–5 arası ödeme %7, 6–10 arası %4 erken ödeme indirimi; 11–20 arası indirim yoktur. Geç ödeme halinde ilgili erken ödeme indirimi kazanılmaz. İndirim, ilgili ayın ücretine uygulanma koşullarına tabidir.'
+     :'Bu program için kayıt tarihinde geçerli olan sözleşme ve ödeme koşulları uygulanır. Geç ödeme halinde sözleşmede belirtilen erken ödeme avantajı kazanılmaz.';
+   return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>RockJazz Öğrenci ve Ödeme Bilgi Kartı</title><style>body{font:13px Arial,sans-serif;color:#172033;margin:28px}h1{font-size:22px;color:#21365d;margin:0 0 4px}.sub{color:#64748b;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{padding:9px;border:1px solid #dbe3ef;border-radius:7px}.k{font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase}.v{font-weight:bold;margin-top:4px}.section{margin-top:17px;padding-bottom:5px;border-bottom:2px solid #d5a64a;color:#21365d;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:7px;border:1px solid #dbe3ef;text-align:left}th{background:#f3f6fa}.note{background:#fff9e8;border:1px solid #f2d27c;padding:10px;border-radius:7px;line-height:1.55;margin-top:8px}.foot{margin-top:24px;color:#64748b;font-size:10px}@media print{body{margin:15mm}}</style><body><h1>ROCKJAZZ — ÖĞRENCİ BİLGİ VE ÖDEME KARTI</h1><div class="sub">Kayıt özeti · Veli bilgilendirme belgesi</div><div class="grid">'+[
+   ['Öğrenci',st.name+' '+st.surname],['Branş',st.education],['Ders programı',st.program],['Katılım paketi',months+' aylık program'],
+   ['Haftalık ders',d.weekly+' ders'],['Normal ders hakkı',normal+' ders'],['Hediye ders',gift+' ders (koşullu)'],['Toplam planlanan',normal+gift+' ders'],
+   ['Program başlangıcı',dateTR(d.start)],['Tahmini bitiş',dateTR(d.end)],['Aylık sabit ücret',money(fee)],['Program toplam normal bedeli',money(fee*months)],['KDV durumu',st.kdvDahil?'KDV dahil':'KDV hariç'],
+   ['Ödeme taahhüt günü','Her ayın '+dueDay+'’si'],['Taahhüt gününe bağlı indirim','%'+pct+' · '+money(discount)+' (sonraki aya uygulanacak)'],['Veli alıcısı',recipient.label],['Veli telefonu',recipient.phone],['Kayıt tarihi',dateTR(st.registeredAt)]
+   ].map(x=>'<div class="item"><div class="k">'+esc(x[0])+'</div><div class="v">'+esc(x[1]||'Belirtilmedi')+'</div></div>').join('')+'</div>'+
+   '<div class="section">PROGRAM VE HEDİYE DERS KOŞULLARI</div><div class="note">Normal ders hakkı program süresine ve haftalık ders sıklığına göre hesaplanır. '+gift+' hediye ders, tüm normal derslere eksiksiz katılım ve ödeme taahhütlerinin zamanında yerine getirilmesi koşuluyla kazanılır. Hediye dersler telafisizdir. Bitiş tarihi, kayıtlı haftalık ders günlerine göre planlanan son ders tarihidir; resmi tatil, kurum kapanışı veya program değişikliği halinde güncellenebilir.</div>'+
+   '<div class="section">ÖDEME VE İNDİRİM BİLGİLERİ</div><div class="note">'+esc(policy)+'<br>Ödeme günü: Her ayın '+esc(dueDay)+'’si. Aylık sabit ders bedeli program boyunca kayıt anındaki fiyat garantisi kapsamında korunur; yeni program/yenileme fiyatı güncel fiyat listesine göre belirlenir.</div>'+
+   '<div class="section">ÖDEME GEÇMİŞİ</div><table><thead><tr><th>Tarih</th><th>Açıklama</th><th>Tutar</th><th>Yöntem</th></tr></thead><tbody>'+paymentRows+'</tbody></table>'+
+   '<div class="section">İLETİŞİM</div><div class="grid"><div class="item"><div class="k">Öğrenci telefonu</div><div class="v">'+esc(st.phone||'—')+'</div></div><div class="item"><div class="k">Veli telefonu</div><div class="v">'+esc(recipient.phone)+'</div></div></div><div class="foot">Bu belge kayıt anındaki öğrenci ve ödeme bilgilerini özetler. Hediye ders hakkı, katılım ve ödeme koşulları tamamlandığında kesinleşir. Belge oluşturma: '+esc(new Date().toLocaleString('tr-TR'))+'</div></body></html>';
+ }
+ function addPdfControls(){
+   const hdr=$('det-hdr'); if(!hdr||$('rj-parent-pdf-tools'))return;
+   const st=(students||[]).find(x=>String(x.id)===String(curId));if(!st)return;
+   const contacts=contactOptions(st);
+   const wrap=document.createElement('div');wrap.id='rj-parent-pdf-tools';
+   wrap.style.cssText='margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+   const select=document.createElement('select');select.id='rj-pdf-recipient';select.style.cssText='max-width:260px;min-width:190px';
+   contacts.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.label+' · '+c.phone;select.appendChild(o);});
+   if(!contacts.length){const o=document.createElement('option');o.textContent='Kayıtlı veli telefonu yok';select.appendChild(o);}
+   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='📄 Veli Bilgi Kartını PDF Yazdır';pdf.style.cssText='padding:10px 13px;border:0;border-radius:8px;background:#1e3a8a;color:white;font-weight:700;cursor:pointer';
+   pdf.onclick=()=>{if(!contacts.length){alert('Önce öğrenci kartına anne, baba veya veli telefon numarası ekleyin.');return;}const recipient=contacts[Number(select.value)||0];const w=window.open('','_blank');if(!w){alert('Açılır pencere engellendi. Bu site için açılır pencerelere izin verin.');return;}w.document.open();w.document.write(makePdfHtml(st,recipient));w.document.close();setTimeout(()=>w.print(),500);};
+   const wa=document.createElement('button');wa.type='button';wa.textContent='WhatsApp mesajı hazırla';wa.style.cssText='padding:10px 13px;border:1px solid #16a34a;border-radius:8px;background:white;color:#166534;font-weight:700;cursor:pointer';
+   wa.onclick=()=>{if(!contacts.length){alert('Önce veli telefonu ekleyin.');return;}const recipient=contacts[Number(select.value)||0];const phone=recipient.phone.replace(/\D/g,'');const msg='Merhaba, '+st.name+' '+st.surname+' için RockJazz öğrenci bilgi ve ödeme kartını iletiyoruz. PDF belgesini oluşturduktan sonra lütfen bu sohbete ekleyiniz.';window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');};
+   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b';info.textContent='PDF yazdırma ekranında “PDF olarak kaydet” seçin. WhatsApp düğmesi veli sohbetini açar; PDF dosyasını sohbet ekranına ayrıca eklemeniz gerekir.';
+   wrap.append(select,pdf,wa,info);hdr.insertAdjacentElement('afterend',wrap);
+ }
+ const oldRender=window.renderDetail;
+ if(typeof oldRender==='function')window.renderDetail=function(){oldRender.apply(this,arguments);addPdfControls();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addFormSummaries);else addFormSummaries();
+ window.addEventListener('load',addFormSummaries);
 })();
 </script>
 
