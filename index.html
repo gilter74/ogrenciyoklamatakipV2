@@ -12960,7 +12960,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    function pdfDocument(recipient){
      const html=makePdfHtml(st,recipient);
      const frame=document.createElement('iframe');
-     frame.style.cssText='position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0';
+     frame.style.cssText='position:fixed;left:-10000px;top:0;width:1100px;height:1800px;border:0';
      document.body.appendChild(frame);
      frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
      return frame;
@@ -12972,7 +12972,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
      try{
        await new Promise(resolve=>setTimeout(resolve,350));
        const target=frame.contentDocument.body;
-       const opt={margin:8,filename:'RockJazz_'+safeName+'_Bilgi_Karti.pdf',image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
+       const opt={margin:[7,8,7,8],filename:'RockJazz_'+safeName+'_Bilgi_Karti.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy'],avoid:['.item','.note','.section','tr']}};
        const worker=html2pdf().set(opt).from(target).toPdf();
        const pdf=await worker.get('pdf');
        const blob=pdf.output('blob');
@@ -12981,7 +12981,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    }
    const btn=(label,bg,color,border)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px 13px;border:1px solid '+(border||bg)+';border-radius:8px;background:'+bg+';color:'+color+';font-weight:700;cursor:pointer';return b;};
    const print=btn('🖨️ PDF Yazdır','#1e3a8a','#fff','#1e3a8a');
-   print.onclick=()=>{const recipient=chosen();if(!recipient){alert('Önce öğrenci kartından bir veli/öğrenci telefonu ekleyin.');return;}const w=window.open('','_blank');if(!w){alert('Açılır pencere engellendi.');return;}w.document.open();w.document.write(makePdfHtml(st,recipient));w.document.close();setTimeout(()=>w.print(),500);};
+   print.onclick=async()=>{try{const r=await createPdf(chosen());const url=URL.createObjectURL(r.blob);const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download=r.filename;a.click();alert('PDF hazırlandı ve indirildi. Tarayıcı açılır pencereyi engellediği için dosyayı indirilenlerden açıp yazdırabilirsiniz.');}else{w.onload=()=>{try{w.focus();w.print();}catch(e){}};}setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('PDF yazdırılamadı: '+e.message);}};
    const download=btn('⬇️ PDF İndir','#0f766e','#fff','#0f766e');
    download.onclick=async()=>{try{const r=await createPdf(chosen());const url=URL.createObjectURL(r.blob);const a=document.createElement('a');a.href=url;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}catch(e){alert('PDF indirilemedi: '+e.message);}};
    const wa=btn('📲 WhatsApp’tan PDF Gönder','#fff','#166534','#16a34a');
@@ -12999,7 +12999,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
        alert('PDF indirildi ve seçtiğiniz numaranın WhatsApp sohbeti açıldı. WhatsApp güvenlik kısıtlaması nedeniyle dosya otomatik eklenemez; sohbet ekranında 📎 ile indirilen PDF’yi ekleyip Gönder’e basın.');
      }catch(e){alert('WhatsApp sohbeti açıldı ancak PDF oluşturulamadı: '+e.message);}
    };
-   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b;line-height:1.5';info.textContent='Önce alıcı numarasını seçin. PDF Yazdır yazdırma ekranını açar; PDF İndir dosyayı kaydeder. WhatsApp’tan PDF Gönder seçilen numaranın sohbetini açar ve PDF’yi indirir; dosyayı sohbet ekranında 📎 ile ekleyip göndermeniz gerekir.';
+   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b;line-height:1.5';info.textContent='PDF; ekrandaki renkli iki sütunlu kart düzenini koruyarak A4 yatay sayfalara aktarılır. Uzun içerik kesilmeden sonraki sayfaya devam eder. PDF Yazdır ve PDF İndir aynı PDF dosyasını kullanır. WhatsApp düğmesi seçtiğiniz numaranın sohbetini açar ve aynı PDF’yi indirir; WhatsApp tarayıcı kısıtlaması nedeniyle dosyayı sohbete 📎 ile ekleyip Gönder’e basmanız gerekir.';
    wrap.append(select,print,download,wa,info);hdr.insertAdjacentElement('afterend',wrap);
  }
  const oldRender=window.renderDetail;
