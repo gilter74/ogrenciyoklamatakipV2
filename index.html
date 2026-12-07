@@ -12960,7 +12960,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    function pdfDocument(recipient){
      const html=makePdfHtml(st,recipient);
      const frame=document.createElement('iframe');
-     frame.style.cssText='position:fixed;left:-10000px;top:0;width:1100px;height:1800px;border:0';
+     frame.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0';
      document.body.appendChild(frame);
      frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
      return frame;
@@ -12972,7 +12972,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
      try{
        await new Promise(resolve=>setTimeout(resolve,350));
        const target=frame.contentDocument.body;
-       const opt={margin:[7,8,7,8],filename:'RockJazz_'+safeName+'_Bilgi_Karti.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff',windowWidth:1100},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy'],avoid:['.item','.note','.section','tr']}};
+       const opt={margin:[7,8,7,8],filename:'RockJazz_'+safeName+'_Bilgi_Karti.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff',windowWidth:794,windowHeight:1123,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.item','.note','.section','tr']}};
        const worker=html2pdf().set(opt).from(target).toPdf();
        const pdf=await worker.get('pdf');
        const blob=pdf.output('blob');
@@ -12999,7 +12999,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
        alert('PDF indirildi ve seçtiğiniz numaranın WhatsApp sohbeti açıldı. WhatsApp güvenlik kısıtlaması nedeniyle dosya otomatik eklenemez; sohbet ekranında 📎 ile indirilen PDF’yi ekleyip Gönder’e basın.');
      }catch(e){alert('WhatsApp sohbeti açıldı ancak PDF oluşturulamadı: '+e.message);}
    };
-   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b;line-height:1.5';info.textContent='PDF; ekrandaki renkli iki sütunlu kart düzenini koruyarak A4 yatay sayfalara aktarılır. Uzun içerik kesilmeden sonraki sayfaya devam eder. PDF Yazdır ve PDF İndir aynı PDF dosyasını kullanır. WhatsApp düğmesi seçtiğiniz numaranın sohbetini açar ve aynı PDF’yi indirir; WhatsApp tarayıcı kısıtlaması nedeniyle dosyayı sohbete 📎 ile ekleyip Gönder’e basmanız gerekir.';
+   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b;line-height:1.5';info.textContent='PDF; ekrandaki renkli iki sütunlu kart düzenini koruyarak A4 dikey sayfalara aktarılır. Uzun içerik kesilmeden sonraki sayfaya devam eder. PDF Yazdır ve PDF İndir aynı PDF dosyasını kullanır. WhatsApp düğmesi seçtiğiniz numaranın sohbetini açar ve aynı PDF’yi indirir; WhatsApp tarayıcı kısıtlaması nedeniyle dosyayı sohbete 📎 ile ekleyip Gönder’e basmanız gerekir.';
    wrap.append(select,print,download,wa,info);hdr.insertAdjacentElement('afterend',wrap);
  }
  const oldRender=window.renderDetail;
