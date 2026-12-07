@@ -6985,13 +6985,20 @@ function sendWA(){
   const yr=document.getElementById('rec-year').value||'';
   const amt=document.getElementById('rec-amount').value||'0';
   const note=document.getElementById('rec-note').value;
-  const now=new Date();
   const msg=rcptMsg({student,parent,lesson,mon,yr,amt,note});
   const _sel=document.getElementById('rec-wa-to');
   const _pick=_sel?_sel.value:'';
   const _ph=(_pick&&_pick!=='__other')?waPhone(_pick):'';
-  window.open('https://wa.me/'+_ph+'?text='+encodeURIComponent(msg),'_blank');
-  markReceiptSent('WhatsApp');
+  if(!_ph){
+    showConf('Makbuz gönderim kaydı için öğrenci kartındaki telefonlardan yalnızca birini seçin. Seçtiğiniz tek numaraya göndermeniz yeterlidir.','⚠️','Tamam',()=>{});
+    return;
+  }
+  const _win=window.open('https://wa.me/'+_ph+'?text='+encodeURIComponent(msg),'_blank');
+  if(!_win){
+    showConf('WhatsApp penceresi açılamadı. Açılır pencere iznini kontrol edip tekrar deneyin. Makbuz gönderildi olarak işaretlenmedi.','⚠️','Tamam',()=>{});
+    return;
+  }
+  markReceiptSent('WhatsApp',_ph);
 }
 function printReceipt(){
   markReceiptSent('PDF');
@@ -7001,21 +7008,23 @@ function printReceipt(){
 // ══ MAKBUZ GÖNDERİLDİ KAYDI ═══════════════════════════════════════════
 let rcptSent={}, lateAllPay={}, lateLog={}, latePaid={};
 function rcptInfo(sid,mk){return ((rcptSent[sid]||{})[mk])||null;}
-function markReceiptSent(via){
+function markReceiptSent(via,phone){
   const sid=curId;if(!sid)return;
   const mi=document.getElementById('rec-month').selectedIndex;
   const yr=parseInt(document.getElementById('rec-year').value)||curY;
   const mk=mkey(yr,mi);
-  const rec={via:via,date:todays(),amount:parseFloat(document.getElementById('rec-amount').value)||0};
+  const rec={via:via,date:todays(),amount:parseFloat(document.getElementById('rec-amount').value)||0,recipient:phone||''};
   if(!rcptSent[sid])rcptSent[sid]={};
+  // Öğrenci/ay bazında tek makbuz gönderim kaydı tutulur; diğer telefonlara ayrıca göndermek gerekmez.
   rcptSent[sid][mk]=rec;
   try{fbSet('receiptSent/'+sid+'/'+mk,rec);}catch(e){}
   try{updateRcptBox();}catch(e){}
   try{renderLateBanner();}catch(e){}
 }
-function rcptMark(sid,mk,via,amount){
-  const rec={via:via,date:todays(),amount:parseFloat(amount)||0};
+function rcptMark(sid,mk,via,amount,phone){
+  const rec={via:via,date:todays(),amount:parseFloat(amount)||0,recipient:phone||''};
   if(!rcptSent[sid])rcptSent[sid]={};
+  // Toplu makbuzda da seçilen tek numara yeterlidir; kayıt telefon sayısına göre çoğaltılmaz.
   rcptSent[sid][mk]=rec;
   try{fbSet('receiptSent/'+sid+'/'+mk,rec);}catch(e){}
   try{updateRcptBox();}catch(e){}
@@ -7029,7 +7038,7 @@ function updateRcptBox(){
   const hasPaid=payData.some(p=>p.date.startsWith(mk)&&!p.recId);
   if(r){
     box.style.display='block';
-    box.innerHTML='<div style="background:#dcfce7;border:1px solid #86efac;border-radius:13px;padding:11px 14px;margin-bottom:12px;font-weight:700;font-size:13px;color:#166534;text-align:center">✅ '+MONTHS[curM]+' '+curY+' makbuzu '+r.via+' ile gönderildi · '+repDL(r.date)+'</div>';
+    box.innerHTML='<div style="background:#dcfce7;border:1px solid #86efac;border-radius:13px;padding:11px 14px;margin-bottom:12px;font-weight:700;font-size:13px;color:#166534;text-align:center">✅ '+MONTHS[curM]+' '+curY+' makbuzu seçilen tek numaraya '+r.via+' ile gönderildi · '+repDL(r.date)+'</div>';
   }else if(hasPaid){
     box.style.display='block';
     box.innerHTML='<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:13px;padding:11px 14px;margin-bottom:12px;font-weight:700;font-size:13px;color:#92400e;text-align:center">🧾 '+MONTHS[curM]+' ödemesi alındı ama makbuz henüz gönderilmedi</div>';
@@ -7038,7 +7047,7 @@ function updateRcptBox(){
 function rcptBadge(sid){
   const now=new Date();const mk=mkey(now.getFullYear(),now.getMonth());
   const r=rcptInfo(sid,mk);
-  if(r)return '<div class="rcpt-ok">🧾 '+MONTHS[now.getMonth()]+' makbuzu gönderildi ('+r.via+')</div>';
+  if(r)return '<div class="rcpt-ok">🧾 '+MONTHS[now.getMonth()]+' makbuzu gönderildi ('+r.via+' · tek numara yeterli)</div>';
   const pays=Object.values(lateAllPay[sid]||{}).filter(x=>x.date&&x.date.startsWith(mk)&&!x.recId);
   if(pays.length)return '<div class="rcpt-no">🧾 Makbuz gönderilmedi</div>';
   return '';
@@ -7154,7 +7163,7 @@ function rcNext(){
   if(rcQi>=rcQueue.length)return;
   const q=rcQueue[rcQi];
   window.open('https://wa.me/'+q.phone+'?text='+encodeURIComponent(q.msg),'_blank');
-  rcptMark(q.sid,mkey(rcY,rcM),'WhatsApp (toplu)',q.amount);
+  rcptMark(q.sid,mkey(rcY,rcM),'WhatsApp',q.amount,q.phone);
   delete rcSel[q.sid];
   rcQi++;
   if(rcQi>=rcQueue.length){rcQueue=[];rcQi=0;}
