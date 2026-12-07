@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{overflow-x:hidden}
@@ -12951,15 +12952,55 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
    const contacts=contactOptions(st);
    const wrap=document.createElement('div');wrap.id='rj-parent-pdf-tools';
    wrap.style.cssText='margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
-   const select=document.createElement('select');select.id='rj-pdf-recipient';select.style.cssText='max-width:260px;min-width:190px';
+   const select=document.createElement('select');select.id='rj-pdf-recipient';select.style.cssText='max-width:100%;min-width:210px;flex:1 1 210px';
    contacts.forEach((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.label+' · '+c.phone;select.appendChild(o);});
    if(!contacts.length){const o=document.createElement('option');o.textContent='Kayıtlı veli telefonu yok';select.appendChild(o);}
-   const pdf=document.createElement('button');pdf.type='button';pdf.textContent='📄 Veli Bilgi Kartını PDF Yazdır';pdf.style.cssText='padding:10px 13px;border:0;border-radius:8px;background:#1e3a8a;color:white;font-weight:700;cursor:pointer';
-   pdf.onclick=()=>{if(!contacts.length){alert('Önce öğrenci kartına anne, baba veya veli telefon numarası ekleyin.');return;}const recipient=contacts[Number(select.value)||0];const w=window.open('','_blank');if(!w){alert('Açılır pencere engellendi. Bu site için açılır pencerelere izin verin.');return;}w.document.open();w.document.write(makePdfHtml(st,recipient));w.document.close();setTimeout(()=>w.print(),500);};
-   const wa=document.createElement('button');wa.type='button';wa.textContent='WhatsApp mesajı hazırla';wa.style.cssText='padding:10px 13px;border:1px solid #16a34a;border-radius:8px;background:white;color:#166534;font-weight:700;cursor:pointer';
-   wa.onclick=()=>{if(!contacts.length){alert('Önce veli telefonu ekleyin.');return;}const recipient=contacts[Number(select.value)||0];const phone=recipient.phone.replace(/\D/g,'');const msg='Merhaba, '+st.name+' '+st.surname+' için RockJazz öğrenci bilgi ve ödeme kartını iletiyoruz. PDF belgesini oluşturduktan sonra lütfen bu sohbete ekleyiniz.';window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');};
-   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b';info.textContent='PDF yazdırma ekranında “PDF olarak kaydet” seçin. WhatsApp düğmesi veli sohbetini açar; PDF dosyasını sohbet ekranına ayrıca eklemeniz gerekir.';
-   wrap.append(select,pdf,wa,info);hdr.insertAdjacentElement('afterend',wrap);
+   const safeName=(st.name+'_'+st.surname).replace(/[^\p{L}\p{N}_-]+/gu,'_');
+   function chosen(){return contacts[Number(select.value)||0]||null;}
+   function pdfDocument(recipient){
+     const html=makePdfHtml(st,recipient);
+     const frame=document.createElement('iframe');
+     frame.style.cssText='position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0';
+     document.body.appendChild(frame);
+     frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
+     return frame;
+   }
+   async function createPdf(recipient){
+     if(!recipient)throw new Error('Önce gönderilecek telefon numarasını seçin.');
+     if(typeof html2pdf!=='function')throw new Error('PDF oluşturma kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.');
+     const frame=pdfDocument(recipient);
+     try{
+       await new Promise(resolve=>setTimeout(resolve,350));
+       const target=frame.contentDocument.body;
+       const opt={margin:8,filename:'RockJazz_'+safeName+'_Bilgi_Karti.pdf',image:{type:'jpeg',quality:0.96},html2canvas:{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
+       const worker=html2pdf().set(opt).from(target).toPdf();
+       const pdf=await worker.get('pdf');
+       const blob=pdf.output('blob');
+       return {blob,filename:opt.filename};
+     }finally{frame.remove();}
+   }
+   const btn=(label,bg,color,border)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:10px 13px;border:1px solid '+(border||bg)+';border-radius:8px;background:'+bg+';color:'+color+';font-weight:700;cursor:pointer';return b;};
+   const print=btn('🖨️ PDF Yazdır','#1e3a8a','#fff','#1e3a8a');
+   print.onclick=()=>{const recipient=chosen();if(!recipient){alert('Önce öğrenci kartından bir veli/öğrenci telefonu ekleyin.');return;}const w=window.open('','_blank');if(!w){alert('Açılır pencere engellendi.');return;}w.document.open();w.document.write(makePdfHtml(st,recipient));w.document.close();setTimeout(()=>w.print(),500);};
+   const download=btn('⬇️ PDF İndir','#0f766e','#fff','#0f766e');
+   download.onclick=async()=>{try{const r=await createPdf(chosen());const url=URL.createObjectURL(r.blob);const a=document.createElement('a');a.href=url;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}catch(e){alert('PDF indirilemedi: '+e.message);}};
+   const wa=btn('📲 WhatsApp’tan PDF Gönder','#fff','#166534','#16a34a');
+   wa.onclick=async()=>{
+     const recipient=chosen();if(!recipient){alert('Önce gönderilecek numarayı seçin.');return;}
+     const phone=String(recipient.phone||'').replace(/\D/g,'').replace(/^0/,'90');
+     if(phone.length<10){alert('Seçilen telefon numarası geçerli değil.');return;}
+     const msg='Merhaba, '+st.name+' '+st.surname+' için RockJazz öğrenci bilgi ve ödeme kartını iletiyoruz. PDF dosyası bu mesajla birlikte paylaşılmak üzere hazırlanmıştır.';
+     // WhatsApp sohbetini özellikle seçilen numarayla aç.
+     const chat=window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
+     if(!chat){alert('WhatsApp penceresi açılamadı. Açılır pencere iznini etkinleştirip tekrar deneyin.');return;}
+     try{
+       const r=await createPdf(recipient);
+       const url=URL.createObjectURL(r.blob);const a=document.createElement('a');a.href=url;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+       alert('PDF indirildi ve seçtiğiniz numaranın WhatsApp sohbeti açıldı. WhatsApp güvenlik kısıtlaması nedeniyle dosya otomatik eklenemez; sohbet ekranında 📎 ile indirilen PDF’yi ekleyip Gönder’e basın.');
+     }catch(e){alert('WhatsApp sohbeti açıldı ancak PDF oluşturulamadı: '+e.message);}
+   };
+   const info=document.createElement('small');info.style.cssText='width:100%;color:#64748b;line-height:1.5';info.textContent='Önce alıcı numarasını seçin. PDF Yazdır yazdırma ekranını açar; PDF İndir dosyayı kaydeder. WhatsApp’tan PDF Gönder seçilen numaranın sohbetini açar ve PDF’yi indirir; dosyayı sohbet ekranında 📎 ile ekleyip göndermeniz gerekir.';
+   wrap.append(select,print,download,wa,info);hdr.insertAdjacentElement('afterend',wrap);
  }
  const oldRender=window.renderDetail;
  if(typeof oldRender==='function')window.renderDetail=function(){oldRender.apply(this,arguments);addPdfControls();};
