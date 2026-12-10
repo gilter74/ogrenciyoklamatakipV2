@@ -2443,8 +2443,8 @@ body{
     <div class="mb14"><label class="lbl">Bu Haftanın Ödevi</label><textarea id="n-hw" rows="2" placeholder="Örn: Sayfa 12-14 tekrar, gam çalışması…" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:var(--text);resize:vertical;outline:none"></textarea></div>
     <div class="mb14"><label class="lbl">Öğretmen Notu</label><textarea id="n-grade" rows="2" placeholder="Örn: Bu ay çok iyi ilerledi…" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:600;color:var(--text);resize:vertical;outline:none"></textarea></div>
     <div id="note-opts" class="mb14" style="margin-top:-4px"></div>
-    <button class="btn btn-purple btn-sm" onclick="saveNotes()">💾 Kaydet</button>
-    <p style="font-size:11px;color:var(--muted);font-weight:600;margin-top:8px;line-height:1.5">Kaydettiğiniz ödev/not, kaydetme saatiyle arşive girer; aynı gün tekrar kaydederseniz sadece en son kaydedilen görünür. Gün bitince bu alan boşalır.</p>
+    <div id="notes-autosave-status" role="status" aria-live="polite" style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#64748b;margin-top:8px;min-height:20px"><span>☁️</span><span>Yazdıklarınız otomatik kaydedilir.</span></div>
+    <p style="font-size:11px;color:var(--muted);font-weight:600;margin-top:5px;line-height:1.5">Ödev ve öğretmen notu yazmayı bıraktığınızda otomatik kaydedilir. Aynı gün yapılan son değişiklik arşivde görünür. Gün bitince bu alan boşalır.</p>
     <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)">
       <div class="section-lbl" style="margin-bottom:10px">🗂️ Ödev &amp; Not Arşivi <span id="hwarc-count" style="color:var(--muted);font-weight:700;text-transform:none;letter-spacing:0"></span></div>
       <div id="hwarc-list" style="max-height:420px;overflow-y:auto;padding-right:2px"></div>
@@ -5306,6 +5306,7 @@ async function saveEdit(){
 
 // ══ DETAIL ════════════════════════════════════════════════════════════
 async function openDet(id){
+  clearTimeout(notesAutoSaveTimer);notesAutoSaveTimer=null;notesAutoSaveAgain=false;
   const student=students.find(x=>x.id===id)||{};
   curId=id;
   curY=new Date().getFullYear();curM=new Date().getMonth();
@@ -5765,9 +5766,35 @@ function noteOptsSync(skipGrow){
   if(!skipGrow)ta.rows=Math.min(12,Math.max(2,ta.value.split('\n').length+1));
 }
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='n-grade')noteOptsSync(true);});
+let notesAutoSaveTimer=null,notesAutoSaveBusy=false,notesAutoSaveAgain=false;
+function notesAutoSaveStatus(message,color){
+  const el=document.getElementById('notes-autosave-status');
+  if(el){el.innerHTML='<span>☁️</span><span>'+message+'</span>';el.style.color=color||'#64748b';}
+}
+function scheduleNotesAutoSave(){
+  if(!curId)return;
+  clearTimeout(notesAutoSaveTimer);
+  notesAutoSaveStatus('Değişiklik bekleniyor…','#b7791f');
+  notesAutoSaveTimer=setTimeout(async()=>{
+    if(notesAutoSaveBusy){notesAutoSaveAgain=true;return;}
+    notesAutoSaveBusy=true;
+    try{
+      notesAutoSaveStatus('Otomatik kaydediliyor…','#b7791f');
+      await persistNotes();
+      notesAutoSaveStatus('✓ Otomatik kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),'#15803d');
+    }catch(err){console.error('Ödev/not otomatik kayıt hatası:',err);notesAutoSaveStatus('⚠️ Kayıt yapılamadı. İnternet bağlantısını kontrol edin.','#dc2626');}
+    finally{
+      notesAutoSaveBusy=false;
+      if(notesAutoSaveAgain){notesAutoSaveAgain=false;scheduleNotesAutoSave();}
+    }
+  },800);
+}
+document.addEventListener('input',e=>{
+  if(e.target&&(e.target.id==='n-hw'||e.target.id==='n-grade'))scheduleNotesAutoSave();
+});
 async function saveNotes(){
   await persistNotes();
-  showConf('Ödev ve not kaydedildi!','✅','Tamam',()=>{});
+  notesAutoSaveStatus('✓ Otomatik kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),'#15803d');
 }
 async function persistNotes(){
   const hw=document.getElementById('n-hw').value.trim();
