@@ -2190,7 +2190,7 @@ body{
       <label class="lbl">Yakınlık / sıfat</label>
       <select id="r-accept-role" style="margin-bottom:8px;background:#fff"><option value="Veli">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select>
       <label class="lbl">İmza (parmağınızla veya kalemle imzalayın)</label>
-      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px">
+      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px;width:calc(100% + 16px);max-width:calc(100% + 16px);box-sizing:border-box">
         <canvas id="r-accept-sign-pad" width="600" height="48" aria-label="İmza alanı" style="display:block;width:100%;height:48px;touch-action:none;cursor:crosshair" onpointerdown="rjSigStart(event,this)" onpointermove="rjSigMove(event,this)" onpointerup="rjSigEnd(event,this)" onpointercancel="rjSigEnd(event,this)"></canvas>
         <span id="r-accept-sign-hint" style="position:absolute;left:12px;top:13px;color:#94a3b8;font-size:13px;pointer-events:none">Parmağınızla veya kalemle imzalayın</span>
       </div>
@@ -2410,7 +2410,7 @@ body{
       <label class="lbl">Yakınlık / sıfat</label>
       <select id="e-accept-role" style="margin-bottom:8px;background:#fff"><option value="Veli">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select>
       <label class="lbl">İmza (parmağınızla veya kalemle imzalayın)</label>
-      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px">
+      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px;width:calc(100% + 16px);max-width:calc(100% + 16px);box-sizing:border-box">
         <canvas id="e-accept-sign-pad" width="600" height="48" aria-label="İmza alanı" style="display:block;width:100%;height:48px;touch-action:none;cursor:crosshair" onpointerdown="rjSigStart(event,this)" onpointermove="rjSigMove(event,this)" onpointerup="rjSigEnd(event,this)" onpointercancel="rjSigEnd(event,this)"></canvas>
         <span id="e-accept-sign-hint" style="position:absolute;left:12px;top:13px;color:#94a3b8;font-size:13px;pointer-events:none">Parmağınızla veya kalemle imzalayın</span>
       </div>
