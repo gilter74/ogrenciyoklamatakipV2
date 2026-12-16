@@ -2120,6 +2120,14 @@ body{
 <div class="section-lbl">⭐ Erken Ödeme ve Ek Ders Avantajı Hesaplayıcı</div>
     <div id="r-benefit-calc" style="background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #e7c77d;border-radius:12px;padding:13px 14px;margin:-5px 0 16px">
       <div style="font-size:12px;color:#79551b;line-height:1.55;margin-bottom:10px">Geçiş takvimi: 31 Ocak 2027 dahil eski kayıt düzeni sürer; bu tarihe kadar yeni kayıtlarda yalnızca 1 aylık program açıktır ve ayın 1–20'sinde yapılan ödemelerde erken ödeme indirimi uygulanmaz. 21'i ve sonrası için mevcut gecikme prosedürü geçerlidir. 1 Şubat 2027'de yeni sistem otomatik açılır: 1–5 ödeme taahhüdünde %7, 6–10'da %4, 11–20'de indirim yok; 21'i ve sonrası gecikme prosedürüdür. Yeni sistemde 1, 3 ve 6 aylık programlar açılır; 3 ayda 1, 6 ayda 2 hediye ders verilir. Hediye dersler fiyat indirimi değildir; tüm normal derslere eksiksiz katılım ve taahhüt edilen ödeme gününe uyma koşuluyla kazanılır, telafi yerine kullanılabilir. Önceden imzalanmış sözleşmeler ve geçmiş ödeme kayıtları geriye dönük değiştirilmez.</div>
+      <div style="margin:10px 0 12px;padding:10px 11px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff">
+        <label class="lbl" style="color:#1e40af">⚙️ Bu kayıt için yeni sisteme geçiş zamanı</label>
+        <select id="r-policy-switch" onchange="refreshBenefitCalc('r')" style="background:#fff;border-color:#93c5fd">
+          <option value="defer">1 Şubat 2027'de otomatik geçsin (eski düzen korunsun)</option>
+          <option value="now">Şimdi yeni sisteme geçsin (bu kayıt için)</option>
+        </select>
+        <div id="r-policy-switch-note" style="font-size:11px;color:#315f89;line-height:1.45;margin-top:6px">Seçim yalnızca bu kayıt/program için geçerlidir. Önceden imzalanmış sözleşmeler ve geçmiş ödeme kayıtları değiştirilmez.</div>
+      </div>
       <div class="g2" style="gap:10px">
         <div>
           <label class="lbl">Ödeme taahhüdüne göre otomatik erken ödeme indirimi</label>
@@ -2307,6 +2315,14 @@ body{
 <div class="section-lbl">⭐ Erken Ödeme ve Ek Ders Avantajı Hesaplayıcı</div>
     <div id="e-benefit-calc" style="background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #e7c77d;border-radius:12px;padding:13px 14px;margin:-5px 0 16px">
       <div style="font-size:12px;color:#79551b;line-height:1.55;margin-bottom:10px">Yeni uygulama 1 Şubat 2027'de otomatik başlar: Ayın 1–5'i %7, 6–10'u %4; 11–20'si indirim yok. 21'i ve sonrası için gecikme prosedürü uygulanır. Kazanılan erken ödeme indirimi takip eden ayın ücretine yansıtılır. Öğrenci kazandırma indirimi her yeni öğrenci için %5'tir; ayda en fazla 2 hak kullanılır. İki indirim birlikte hesaplanır, toplam %10'u aşamaz. Programlar 1, 3 veya 6 aydır. 3 ayda 1, 6 ayda 2 hediye ders; tüm normal derslere eksiksiz katılım ve her ay taahhüt edilen ödeme gününde ödeme şartıyla kazanılır. Hediye ders telafisizdir.</div>
+      <div style="margin:10px 0 12px;padding:10px 11px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff">
+        <label class="lbl" style="color:#1e40af">⚙️ Bu kayıt için yeni sisteme geçiş zamanı</label>
+        <select id="e-policy-switch" onchange="refreshBenefitCalc('e')" style="background:#fff;border-color:#93c5fd">
+          <option value="defer">1 Şubat 2027'de otomatik geçsin (eski düzen korunsun)</option>
+          <option value="now">Şimdi yeni sisteme geçsin (bu kayıt için)</option>
+        </select>
+        <div id="e-policy-switch-note" style="font-size:11px;color:#315f89;line-height:1.45;margin-top:6px">Seçim yalnızca bu kayıt/program için geçerlidir. Önceden imzalanmış sözleşmeler ve geçmiş ödeme kayıtları değiştirilmez.</div>
+      </div>
       <div class="g2" style="gap:10px">
         <div>
           <label class="lbl">Ödeme taahhüdüne göre otomatik erken ödeme indirimi</label>
@@ -4896,17 +4912,13 @@ function rjFormProgramStart(prefix){
 }
 function rjFormUsesNewPolicy(prefix,ignorePreview){
   const now=new Date(),current=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const test=!!document.getElementById(prefix+'-benefit-test-new')?.checked;
-  // Tek geçiş tarihi: 1 Şubat 2027. Geleceğe program tarihi seçmek sistemi erken başlatmaz.
-  return current>='2027-02-01'||(!ignorePreview&&test);
+  const choice=document.getElementById(prefix+'-policy-switch')?.value||'defer';
+  // Yeni kayıtlar 1 Şubat'ta otomatik geçer; mevcut kaydın sözleşme tercihi korunur.
+  return choice==='now'||(choice==='defer'&&current>='2027-02-01');
 }
 function rjRateForCommitment(prefix,ignorePreview){
   const day=Number(document.getElementById(prefix+'-payday')?.value||0);
-  if(!day)return 0;
-  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  // 1 Şubat 2027'den önce yeni kayıt/hesaplayıcı için erken ödeme indirimi yoktur.
-  // Mevcut imzalı sözleşmelerin ödeme geçmişi ve kayıtlı hakları değiştirilmez.
-  if(today<'2027-02-01'&&!(!ignorePreview&&document.getElementById(prefix+'-benefit-test-new')?.checked))return 0;
+  if(!day||!rjFormUsesNewPolicy(prefix,ignorePreview))return 0;
   if(day>=1&&day<=5)return 7;
   if(day>=6&&day<=10)return 4;
   return 0;
@@ -4915,36 +4927,30 @@ function rjUpdateBenefitPolicyNote(prefix){
   const note=document.getElementById(prefix+'-benefit-policy-note');
   const win=document.getElementById(prefix+'-benefit-window');
   if(!note)return;
-  const start=rjFormProgramStart(prefix),test=!!document.getElementById(prefix+'-benefit-test-new')?.checked;
-  const newPolicy=rjFormUsesNewPolicy(prefix,false);
-  const beforeLaunch=!newPolicy;
-  if(win){
-    [...win.options].forEach(o=>{
-      const v=Number(o.value);
-      o.hidden=beforeLaunch?v!==0:![7,4,0].includes(v);
-    });
-    win.value=''+(beforeLaunch?0:Number(win.value||0));
+  const newPolicy=rjFormUsesNewPolicy(prefix,false),beforeLaunch=!newPolicy;
+  const switchEl=document.getElementById(prefix+'-policy-switch');
+  const switchNote=document.getElementById(prefix+'-policy-switch-note');
+  const today=new Date().toISOString().slice(0,10);
+  if(switchEl&&today>='2027-02-01'&&prefix==='r'){switchEl.value='now';switchEl.disabled=true;}
+  if(switchNote){
+    if(today>='2027-02-01'&&prefix==='r') switchNote.textContent='1 Şubat 2027 geçiş tarihi geldi. Yeni kayıtlar için yeni sistem otomatik ve zorunlu olarak aktiftir.';
+    else if(today>='2027-02-01'&&prefix==='e'&&!newPolicy) switchNote.textContent='Bu öğrencinin eski sözleşme koşulları korunuyor. Mevcut sözleşmeyi değiştirmeden kayıt bilgilerini güncelleyebilirsiniz.';
+    else if(newPolicy) switchNote.textContent='Yeni sistem bu kayıt için hemen uygulanır: 1–5 %7, 6–10 %4, 11–20 indirim yok. 3 ve 6 aylık programlar açılır.';
+    else switchNote.textContent='31 Ocak 2027 sonuna kadar eski kayıt düzeni korunur. 1 Şubat 2027 tarihinde yeni sistem otomatik devreye girer.';
   }
-  ['r','e'].forEach(p=>{
-    const sel=document.getElementById(p+'-program-months');
-    if(!sel)return;
-    const isBefore=beforeLaunch;
-    [...sel.options].forEach(o=>{
-      if(o.value==='3'||o.value==='6'){
-        o.disabled=isBefore;
-        o.hidden=isBefore;
-      }
-    });
-    if(p==='r'&&isBefore&&['3','6'].includes(sel.value)){
-      sel.value='1';
-    }
-  });
-  if(test&&start<'2027-02'){
-    note.innerHTML='🧪 <b>Test önizlemesi:</b> Bu seçenek yalnızca deneme içindir; gerçek kayda veya tahsilata yazılmaz.';
-  }else if(newPolicy){
-    note.innerHTML='🟢 <b>Yeni uygulama aktif:</b> 1 Şubat 2027 itibarıyla 1, 3 ve 6 aylık programlar açılır. Taahhüt günü 1–5 ise %7, 6–10 ise %4, 11–20 ise %0 indirim uygulanır. 21 ve sonrası gecikme prosedürüdür. Program tarihi ileri seçilse bile sistem bu tarihten önce açılmaz.';
+  if(win){
+    [...win.options].forEach(o=>{const v=Number(o.value);o.hidden=beforeLaunch?v!==0:![7,4,0].includes(v);});
+    win.value=String(beforeLaunch?0:rjRateForCommitment(prefix));
+  }
+  const sel=document.getElementById(prefix+'-program-months');
+  if(sel){
+    [...sel.options].forEach(o=>{if(o.value==='3'||o.value==='6'){o.disabled=beforeLaunch;o.hidden=beforeLaunch;}});
+    if(beforeLaunch&&['3','6'].includes(sel.value))sel.value='1';
+  }
+  if(beforeLaunch){
+    note.innerHTML='🔵 <b>Eski sistem korunuyor:</b> 31 Ocak 2027 dahil yalnızca 1 aylık program. Ayın 1–20’sinde erken ödeme indirimi yoktur; 21 ve sonrası gecikme prosedürüdür. 1 Şubat 2027’de yeni sistem otomatik açılır.';
   }else{
-    note.innerHTML='🔵 <b>Geçiş öncesi dönem — 31 Ocak 2027 dahil:</b> Yalnızca 1 aylık mevcut program kullanılabilir. 3 ve 6 aylık paketler kapalıdır. Ayın 1–20’sinde ödeme normal fiyattır; erken ödeme indirimi uygulanmaz. 21 ve sonrası mevcut gecikme prosedürü geçerlidir. Önceden imzalanmış sözleşmeler ve geçmiş ödeme kayıtları geriye dönük değiştirilmez. 1 Şubat 2027’de yeni sistem otomatik açılır.';
+    note.innerHTML='🟢 <b>Yeni sistem bu kayıtta aktif:</b> 1–5 ödeme taahhüdünde %7, 6–10’da %4, 11–20’de indirim yok; 21 ve sonrası gecikme prosedürü. 1, 3 ve 6 aylık programlar ve hediye ders koşulları uygulanır.';
   }
 }
 function syncBenefitFromPayday(prefix){
@@ -4964,7 +4970,6 @@ function refreshBenefitCalc(prefix){
   const months=rjProgramMonthsFromForm(prefix),weekly=rjWeeklyLessonsFromForm(prefix);
   const reward=rjRewardLessons(months),normalLessons=rjProgramLessonCount(months,weekly),monthlyLessons=4*weekly,totalLessons=normalLessons+reward;
   const start=rjFormProgramStart(prefix),isNew=rjFormUsesNewPolicy(prefix,false);
-  const test=!!el(prefix+'-benefit-test-new')?.checked;
   const day=Number(el(prefix+'-payday')?.value||0);
   const fmt=n=>Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
   const win=el(prefix+'-benefit-window');if(win)win.value=String(earlyRate);
@@ -4975,8 +4980,8 @@ function refreshBenefitCalc(prefix){
   }
   const tier=day?('Ödeme taahhüt günü: <b>'+day+'</b> · '):'Önce ödeme taahhüt gününü seçin. ';
   const rateText=earlyRate?('%'+earlyRate+' taahhüt günü indirimi'):'taahhüt gününe bağlı indirim yok';
-  const policy=test&&start<'2027-02'?'Yeni sistem test önizlemesi':(isNew?'1 Şubat 2027 sonrası yeni uygulama':'31 Ocak 2027’ye kadar geçiş öncesi sözleşme koşulları');
-  const preview=test&&start<'2027-02'?'<div style="margin-top:6px;padding:7px 8px;border-radius:7px;background:#eff6ff;color:#1e40af"><b>TEST MODU:</b> Bu oran gerçek kayda veya tahsilata kaydedilmez.</div>':'';
+  const policy=isNew?'Yeni sistem bu kayıt için aktif':'1 Şubat 2027’ye kadar eski sistem';
+  const preview='';
   if(!(fee>0)){
     result.innerHTML='<div>'+tier+rateText+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+policy+'. Aylık ders bedeli fiyat kaynağından geldiğinde indirim tutarları otomatik hesaplanır.</div><div><b>Program:</b> '+months+' ay · <b>Haftalık ders:</b> '+(weekly||'Seçilmedi')+' · <b>Aylık normal ders:</b> '+monthlyLessons+' · <b>Paket normal ders:</b> '+normalLessons+' · <b>Hediye:</b> '+reward+' · <b>Toplam:</b> '+totalLessons+' ders</div>'+preview;
     return;
@@ -5008,7 +5013,10 @@ function readBenefitCalc(prefix){
     programWeeklyLessons:weekly,
     programRewardLessons:rjRewardLessons(months),
     programNormalLessons:rjProgramLessonCount(months,weekly),
-    programPolicyVersion:(rjFormProgramStart(prefix)>='2027-02'?'2027-02-v1':'legacy')
+    policyVersionOverride:(document.getElementById(prefix+'-policy-switch')?.value==='now'?'new':
+      (document.getElementById(prefix+'-policy-switch')?.value==='defer'&&new Date().toISOString().slice(0,10)<'2027-02-01'?'defer':
+      (rjFormUsesNewPolicy(prefix,false)?'new':'legacy'))),
+    programPolicyVersion:(rjFormUsesNewPolicy(prefix,false)?'2027-02-v1':'legacy')
   };
 }
 ['r','e'].forEach(prefix=>{
@@ -5018,17 +5026,23 @@ function readBenefitCalc(prefix){
   if(start)start.addEventListener('change',()=>syncBenefitFromPayday(prefix));
   const roundStep=document.getElementById(prefix+'-benefit-round-step');
   if(roundStep)roundStep.addEventListener('change',()=>refreshBenefitCalc(prefix));
+  const policySwitch=document.getElementById(prefix+'-policy-switch');
+  if(policySwitch)policySwitch.addEventListener('change',()=>{rjUpdateBenefitPolicyNote(prefix);refreshBenefitCalc(prefix);});
 });
 function fillBenefitCalc(prefix,student){
   const win=document.getElementById(prefix+'-benefit-window');
   const months=document.getElementById(prefix+'-program-months');
   const start=document.getElementById(prefix+'-program-start');
-  const test=document.getElementById(prefix+'-benefit-test-new');
   const roundStep=document.getElementById(prefix+'-benefit-round-step');
   if(roundStep)roundStep.value=String([1,5,10,15,20].includes(Number(student?.benefitRoundingStep))?Number(student.benefitRoundingStep):10);
   if(start)start.value=String(student?.programStartMonth||student?.startMonth||student?.eduStart||new Date().toISOString().slice(0,7)).slice(0,7);
   if(months)months.value=String([1,3,6].includes(Number(student?.programMonths))?Number(student.programMonths):1);
-  if(test)test.checked=false; // test önizlemesi öğrenciye kaydedilmez
+  const policySwitch=document.getElementById(prefix+'-policy-switch');
+  if(policySwitch){
+    const saved=student?.policyVersionOverride||((String(student?.programPolicyVersion||'').startsWith('2027-02')||rjPolicyVersionForStudent(student)==='new')?'new':'legacy');
+    policySwitch.value=saved==='new'?'now':(saved==='defer'?'defer':'defer');
+    if(saved==='legacy')policySwitch.value='defer';
+  }
   if(win)win.value=String(Number(student?.benefitWindow)||0);
   syncBenefitFromPayday(prefix);
 }
@@ -5075,6 +5089,9 @@ function rjProgramPaymentStatus(student){
   return results;
 }
 function rjPolicyVersionForStudent(student){
+  if(student?.policyVersionOverride==='new'||String(student?.programPolicyVersion||'').startsWith('2027-02'))return 'new';
+  if(student?.policyVersionOverride==='legacy'||student?.programPolicyVersion==='legacy')return 'legacy';
+  if(student?.policyVersionOverride==='defer')return new Date().toISOString().slice(0,10)>='2027-02-01'?'new':'legacy';
   const raw=String(student?.programStartMonth||student?.startMonth||student?.eduStart||student?.registeredAt||'').slice(0,10);
   const month=raw.length>=7?raw.slice(0,7):'';
   return month && month>='2027-02' ? 'new' : 'legacy';
@@ -7441,8 +7458,8 @@ function lateOpen(sid){
 // ══ ÖDEME GÜNÜ HATIRLATMA (ekranda) ══════════════════════════════════════════
 // Ödeme günü D (şimdilik herkes için ayın 20'si; Nilda Kaya 18'i). Yalnızca ÖDENMEMİŞ öğrenciler listelenir.
 // NORMAL öğrenciler:
-//   D-1 : GÜN BOYU ekranda "Ödemesini hâlâ yapmamış olanlar" listesi + hazır WhatsApp hatırlatma mesajı
-//   D   : hiçbir şey çıkmaz
+//   D-1 : GÜN BOYU kalıcı ön hatırlatma; WhatsApp mesajı gönderildi onayına kadar listede kalır
+//   D   : ödeme günü bildirimi; D-1 onayından bağımsız olarak mesaj gönderildi onayına veya ödeme kaydına kadar kalıcı
 //   D+1 (21'i): 11:30–18:30 arası sabit "Ödemesi gecikenler" listesi + gecikme mesajı
 //   D+3 (23'ü) ve sonrası, AY SONUNA KADAR her gün: 11:30–18:30 arası "Ödemesi hâlâ yapılmayanlar · yeniden hatırlatma" + gecikme mesajı
 // ÖZEL DURUM (ödeme günü ayın 21–31'i) olan öğrenciler yukarıdaki listelere eklenmez; kendi özel gününde ödemezse:
@@ -7453,12 +7470,13 @@ const PAY_REM_WIN={start:'11:30',end:'18:30'};
 const PAY_REM_SPECIAL_DAYS=7;                                  // özel durumda gecikme sonrası hatırlatma günü (1. + 2. + 5 gün)
 const PAY_REM_META={
   pre:{c1:'#0369a1',c2:'#7dd3fc',txt:'⏳ Ödemesini hâlâ yapmamış olanlar: '},
+  due:{c1:'#a16207',c2:'#fde68a',txt:'💳 Bugün ödeme günü olanlar: '},
   post:{c1:'#b91c1c',c2:'#fca5a5',txt:'🔴 Ödemesi gecikenler: '}
 };
 let payRemLog={};
 const payRemReady={p:false,l:false};
 let payRemSig='',payRemLastPhase='pre';
-const payFlashUntil={pre:0,post:0};
+const payFlashUntil={pre:0,due:0,post:0};
 try{payRemLog=JSON.parse(localStorage.getItem('payRemLogLocal')||'{}')||{};}catch(e){payRemLog={};}
 function payRemOk(){return payRemReady.p&&payRemReady.l&&Array.isArray(students)&&students.length>0;}
 function payRemTm(t){const p=t.split(':');return (+p[0])*60+(+p[1]);}
@@ -7474,12 +7492,18 @@ function payRemItems(){
       const dd=payDueDayIn(st,y,m),special=dd>PAY_MAX_DAY;
       const due=fmt(y,m,dd),off=lrDiff(due,today);      // -1 = bir gün önce, 1 = bir gün sonra ...
       let slot=null;
-      if(special)slot=(off>=1&&off<=PAY_REM_SPECIAL_DAYS)?'late1':null;       // özel durum: yalnızca gecikme günlerinde, "gecikenler" listesinde
-      else slot=off===-1?'pre':off===1?'late1':(off>=3&&k===0)?'late3':null;   // normal: ay sonuna kadar
+      const remMeta=((payRemLog[st.id]||{})[due]||{});
+      const dueMessageSent=!!remMeta.dueSent;
+      const preMessageSent=!!remMeta.preSent;
+      // D-1 ve D görevleri birbirinden bağımsızdır. Her biri mesaj gönderilene
+      // veya ödeme kaydedilene kadar kalır; D-1 onayı D günü hatırlatmasını kapatmaz.
+      if(off>=0&&!dueMessageSent)slot='due';
+      else if(special)slot=(off>=1&&off<=PAY_REM_SPECIAL_DAYS)?'late1':null; // özel durumda gecikme günleri
+      else slot=off===-1&&!preMessageSent?'pre':off===1?'late1':(off>=3&&k===0)?'late3':null; // normal takip
       if(!slot)continue;
       const r=lateCheck(st,y,m,true);                   // null = ödendi / muaf / henüz başlamadı
       if(!r)continue;
-      out.push({s:st,y,m,mk:mkey(y,m),due,off,slot,special,phase:off<0?'pre':'post',rem:r.rem,fee:r.fee,paid:r.paid,daysLate:Math.max(off,0)});
+      out.push({s:st,y,m,mk:mkey(y,m),due,off,slot,special,phase:slot==='due'?'due':(off<0?'pre':'post'),rem:r.rem,fee:r.fee,paid:r.paid,daysLate:Math.max(off,0)});
     }
   });
   return out.sort((a,b)=>(b.daysLate-a.daysLate)||String(a.s.name).localeCompare(String(b.s.name),'tr'));
@@ -7488,6 +7512,7 @@ function payRemMsg(it){
   const s=it.s,pn=s.momName||s.dadName||'Veli',ay=MONTHS[it.m]+' '+it.y,dl=repDL(it.due);
   const sign='\n\nSaygılarımla,\nRockJazz Müzik Aletleri ve Silifke Satranç Atölyesi';
   const kim='Öğrenciniz '+s.name+' '+s.surname+' adına '+ay+' ayı ders ücretinin ';
+  if(it.phase==='due')return 'Sayın '+pn+',\n\n'+kim+'ödeme günü bugün ('+dl+'). Ödemenizi bugün içerisinde gerçekleştirmenizi rica ederiz. Ödeme yaptıysanız bu mesajı dikkate almayabilirsiniz; dekontu paylaşmanız yeterlidir.'+sign;
   if(it.phase==='post')return 'Sayın '+pn+',\n\n'+kim+'ödeme günü ('+dl+') geçmiş olup ödeme henüz tarafımıza ulaşmamıştır'+(it.daysLate>=2?' (gecikme: '+it.daysLate+' gün)':'')+'.\n\nÖdemeyi yaptıysanız lütfen dekontu paylaşınız; yapmadıysanız en kısa sürede ödemenizi rica ederiz.'+sign;
   return 'Sayın '+pn+',\n\n'+kim+'son ödeme günü yarındır ('+dl+'). Henüz ödemeniz görünmüyor; hatırlatmak istedik, ödemenizi o güne kadar yapmanızı rica ederiz.'+sign;
 }
@@ -7498,11 +7523,33 @@ function payRemWa(sid,due,slot){
   if(!ph){alert('Bu öğrenci için kayıtlı telefon yok.');return;}
   const msg=it?payRemMsg(it):'';
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(msg),'_blank');
-  const ts=Date.now();
-  payRemLog[sid]=payRemLog[sid]||{};payRemLog[sid][due]=payRemLog[sid][due]||{};payRemLog[sid][due][slot]=ts;
-  try{localStorage.setItem('payRemLogLocal',JSON.stringify(payRemLog));}catch(e){}
-  try{fbSet('payRemind/'+sid+'/'+due+'/'+slot,ts).catch(()=>{});}catch(e){}
+  // WhatsApp penceresinin açılması, mesajın gerçekten gönderildiği anlamına gelmez.
+  // Özellikle ödeme günü görevini kullanıcı ayrıca gönderildi diye onaylayana kadar açık tut.
+  if(slot!=='due'){
+    const ts=Date.now();
+    payRemLog[sid]=payRemLog[sid]||{};payRemLog[sid][due]=payRemLog[sid][due]||{};payRemLog[sid][due][slot]=ts;
+    try{localStorage.setItem('payRemLogLocal',JSON.stringify(payRemLog));}catch(e){}
+    try{fbSet('payRemind/'+sid+'/'+due+'/'+slot,ts).catch(()=>{});}catch(e){}
+  }
   renderPayRemind();
+}
+async function payRemConfirmSent(sid,due){
+  const st=students.find(x=>x.id===sid);if(!st)return;
+  const ts=Date.now();
+  try{await fbSet('payRemind/'+sid+'/'+due+'/dueSent',ts);}catch(e){alert('Gönderim onayı Firebase’e kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');return;}
+  payRemLog[sid]=payRemLog[sid]||{};payRemLog[sid][due]=payRemLog[sid][due]||{};payRemLog[sid][due].dueSent=ts;
+  try{localStorage.setItem('payRemLogLocal',JSON.stringify(payRemLog));}catch(e){}
+  payRemSig='';renderPayRemind();
+  try{snack('✓ '+st.name+' '+st.surname+' için ödeme günü mesajı gönderildi olarak kaydedildi.',[]);}catch(e){}
+}
+async function payRemConfirmPreSent(sid,due){
+  const st=students.find(x=>x.id===sid);if(!st)return;
+  const ts=Date.now();
+  try{await fbSet('payRemind/'+sid+'/'+due+'/preSent',ts);}catch(e){alert('Bir gün önceki mesaj onayı Firebase’e kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.');return;}
+  payRemLog[sid]=payRemLog[sid]||{};payRemLog[sid][due]=payRemLog[sid][due]||{};payRemLog[sid][due].preSent=ts;
+  try{localStorage.setItem('payRemLogLocal',JSON.stringify(payRemLog));}catch(e){}
+  payRemSig='';renderPayRemind();
+  try{snack('✓ '+st.name+' '+st.surname+' için bir gün önceki ödeme hatırlatması gönderildi olarak kaydedildi.',[]);}catch(e){}
 }
 function payRemSent(sid,due,slot){
   const t=((payRemLog[sid]||{})[due]||{})[slot];if(!t)return '';
@@ -7516,9 +7563,10 @@ function payRemRow(it){
     '<span class="nm" style="color:'+col+'" onclick="openDetNewWin(\''+s.id+'\')">'+repEsc(s.name+' '+s.surname)+'</span>'+
     (it.special?'<span style="background:#ffedd5;color:#9a3412;border-radius:5px;padding:0 5px;font-size:9.5px;font-weight:800;flex:none">ÖZEL</span>':'')+
     '<span class="sb" style="color:'+col+'">'+sub+'</span>'+
-    payRemSent(s.id,it.due,it.slot)+
+    ((it.slot==='due'||it.slot==='pre')?'<span style="font-size:10px;font-weight:800;color:'+(it.slot==='due'?'#92400e':'#075985')+';white-space:nowrap">MESAJ BEKLİYOR</span>':payRemSent(s.id,it.due,it.slot))+
     (it.rem>0?'<span class="am" style="color:'+col+'">'+fmtTL(it.rem)+' ₺</span>':'')+
-    '<button class="payrem-btn" title="WhatsApp mesajı" style="background:linear-gradient(135deg,#25d366,#128c7e)" onclick="payRemWa(\''+s.id+'\',\''+it.due+'\',\''+it.slot+'\')">📲</button>'+
+    '<button class="payrem-btn" title="WhatsApp mesajını aç" style="background:linear-gradient(135deg,#25d366,#128c7e)" onclick="payRemWa(\''+s.id+'\',\''+it.due+'\',\''+it.slot+'\')">📲</button>'+ 
+    (it.slot==='due'?'<button class="payrem-btn" title="Ödeme günü mesajını gerçekten gönderdim" style="background:#16a34a;width:auto;padding:0 7px;font-size:11px" onclick="payRemConfirmSent(\''+s.id+'\',\''+it.due+'\')">✓ Gönderildi</button>':it.slot==='pre'?'<button class="payrem-btn" title="Bir gün önceki mesajı gerçekten gönderdim" style="background:#0284c7;width:auto;padding:0 7px;font-size:11px" onclick="payRemConfirmPreSent(\''+s.id+'\',\''+it.due+'\')">✓ Gönderildi</button>':'')+
     '<button class="payrem-btn" title="Ödendi" style="background:#16a34a" onclick="lateMarkPaid(\''+s.id+'\',\''+it.mk+'\')">✓</button></div>';
 }
 let payRemCollapsed={};try{payRemCollapsed=JSON.parse(localStorage.getItem('payRemCollapsed')||'{}')||{};}catch(e){}
@@ -7531,13 +7579,13 @@ const payRemLastCount={};
 function renderPayRemind(){
   const box=document.getElementById('pay-remind');if(!box)return;
   const w=payRemInWin();
-  const items=payRemItems().filter(x=>x.slot==='pre'||w);   // 'yarın son gün' listesi gün boyu; gecikme listeleri 11:30–18:30 arası
+  const items=payRemItems().filter(x=>x.slot==='pre'||x.slot==='due'||w);   // ön hatırlatma ve ödeme günü görevi gün boyu görünür
   if(!items.length){box.innerHTML='';payRemFit();return;}
   const sec=(ph,id,title,list)=>{
     if(!list.length)return '';
     payRemLastCount[id]=list.length;
-    const cur=payRemCollapsed[id],col=(cur===undefined)?list.length>3:cur;   // 3'ten uzun liste varsayılan kapalı (yer kaplamasın)
-    const c1=ph==='post'?'#991b1b':'#075985',bg=ph==='post'?'#dc2626':'#0284c7';
+    const cur=payRemCollapsed[id],col=(cur===undefined)?(ph==='due'?false:list.length>3):cur;   // ödeme günü görevleri varsayılan açık; diğer listeler yer tasarrufu için katlanabilir
+    const c1=ph==='post'?'#991b1b':(ph==='due'?'#92400e':'#075985'),bg=ph==='post'?'#dc2626':(ph==='due'?'#d97706':'#0284c7');
     const names=list.slice(0,4).map(x=>x.s.name+' '+x.s.surname).join(', ')+(list.length>4?' +'+(list.length-4):'');
     return '<div class="payrem-card payrem-'+ph+(Date.now()<payFlashUntil[ph]?' payrem-flash':'')+'" id="'+id+'">'+
       '<div class="payrem-hd" onclick="payRemToggle(\''+id+'\')" style="color:'+c1+'"><span class="ttl">'+title+'</span><span class="cnt" style="background:'+bg+'">'+list.length+'</span>'+(col?'<span class="pv">'+repEsc(names)+'</span>':'')+'<span class="chv">'+(col?'▸':'▾')+'</span></div>'+
@@ -7546,6 +7594,7 @@ function renderPayRemind(){
   box.innerHTML=
     sec('post','payrem-post3','🔴 Ödemesi hâlâ yapılmayanlar · yeniden hatırlatma',items.filter(x=>x.slot==='late3'))+
     sec('post','payrem-post','🔴 Ödemesi gecikenler',items.filter(x=>x.slot==='late1'))+
+    sec('due','payrem-due','💳 Bugün ödeme günü · mesaj gönderilmesi bekleniyor',items.filter(x=>x.slot==='due'))+
     sec('pre','payrem-pre','⏳ Ödemesini hâlâ yapmamış olanlar',items.filter(x=>x.slot==='pre'));
   payRemFit();
 }
@@ -7595,7 +7644,7 @@ function payRemTick(){
     let st={};try{st=JSON.parse(localStorage.getItem('payRemSlots')||'{}')||{};}catch(e){}
     if(st.date!==today)st={date:today,fired:{}};
     let changed=false;
-    ['pre','late1','late3'].forEach(slot=>{
+    ['pre','due','late1','late3'].forEach(slot=>{ 
       const list=items.filter(x=>x.slot===slot);if(!list.length||st.fired[slot])return;
       st.fired[slot]=1;changed=true;
       payRemBurst(list[0].phase,list);                 // pencere açıldığında (veya sonradan açılırsa) bir kez
@@ -12810,7 +12859,6 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     if(sched&&window.MutationObserver)new MutationObserver(()=>{syncPackageFromSchedule(prefix);setTimeout(()=>applyPrice(prefix),0)}).observe(sched,{childList:true,subtree:true});
     const startMonth=$(prefix+'-start'), benefitStart=$(prefix+'-program-start');
     if(startMonth&&benefitStart){const syncStart=()=>{if(startMonth.value)benefitStart.value=startMonth.value;syncBenefitFromPayday(prefix)};startMonth.addEventListener('change',syncStart);syncStart();}
-    const test=$(prefix+'-benefit-test-new');if(test&&test.parentElement)test.parentElement.style.display='none';
     const round=$(prefix+'-benefit-round-step');if(round){round.value='10';round.disabled=true;round.style.display='none';if(round.previousElementSibling)round.previousElementSibling.style.display='none';}
     const bstart=$(prefix+'-program-start');if(bstart){bstart.readOnly=true;bstart.style.display='none';if(bstart.previousElementSibling)bstart.previousElementSibling.style.display='none';}
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyPrice(prefix);});
