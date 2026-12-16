@@ -13182,5 +13182,16 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
 })();
 
 </script>
+
+<style id="rockjazz-registration-layout-overflow-fix">
+/* Keep the payment/acceptance area full width inside the registration card grid. */
+#s-reg .card > .benefit-pay-layout, #s-edit .card > .benefit-pay-layout{grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#s-reg .card > .benefit-pay-layout > .benefit-pay-panel, #s-edit .card > .benefit-pay-layout > .benefit-pay-panel{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#s-reg .card > .section-lbl, #s-edit .card > .section-lbl, #s-reg .card > .pg, #s-edit .card > .pg{grid-column:1/-1!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#s-reg .card > .pg, #s-edit .card > .pg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#s-reg .card > .pg > div, #s-edit .card > .pg > div{min-width:0!important;max-width:100%!important}
+#s-reg .card > .pg input, #s-edit .card > .pg input{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+@media(max-width:600px){#s-reg .card > .pg, #s-edit .card > .pg{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </body>
 </html>
