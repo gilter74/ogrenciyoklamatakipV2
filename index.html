@@ -2189,8 +2189,13 @@ body{
       <input id="r-accept-name" type="text" placeholder="Adı soyadı" style="margin-bottom:8px;background:#fff">
       <label class="lbl">Yakınlık / sıfat</label>
       <select id="r-accept-role" style="margin-bottom:8px;background:#fff"><option value="Veli">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select>
-      <label class="lbl">Kısa imza (ad soyadınızı imza alanına yazınız)</label>
-      <input id="r-accept-sign" type="text" placeholder="İmza yerine ad soyad" style="margin-bottom:8px;background:#fff;font-family:cursive;font-size:17px">
+      <label class="lbl">İmza (parmağınızla veya kalemle imzalayın)</label>
+      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px">
+        <canvas id="r-accept-sign-pad" width="600" height="48" aria-label="İmza alanı" style="display:block;width:100%;height:48px;touch-action:none;cursor:crosshair" onpointerdown="rjSigStart(event,this)" onpointermove="rjSigMove(event,this)" onpointerup="rjSigEnd(event,this)" onpointercancel="rjSigEnd(event,this)"></canvas>
+        <span id="r-accept-sign-hint" style="position:absolute;left:12px;top:13px;color:#94a3b8;font-size:13px;pointer-events:none">Parmağınızla veya kalemle imzalayın</span>
+      </div>
+      <input id="r-accept-sign" type="hidden" value="">
+      <button type="button" onclick="rjClearSignature('r')" style="margin:-3px 0 8px;padding:4px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:#475569;font-size:11px">İmzayı temizle</button>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.45;color:#1e293b;font-weight:700;cursor:pointer">
         <input id="r-accept-check" type="checkbox" style="width:18px;height:18px;flex:none;margin:1px 0 0">
         <span>Bilgilendirme metnini okudum, anladım. Koşulları kendi irademle kabul ediyorum ve verdiğim bilgilerin doğru olduğunu onaylıyorum.</span>
@@ -2404,8 +2409,13 @@ body{
       <input id="e-accept-name" type="text" placeholder="Adı soyadı" style="margin-bottom:8px;background:#fff">
       <label class="lbl">Yakınlık / sıfat</label>
       <select id="e-accept-role" style="margin-bottom:8px;background:#fff"><option value="Veli">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select>
-      <label class="lbl">Kısa imza (ad soyadınızı imza alanına yazınız)</label>
-      <input id="e-accept-sign" type="text" placeholder="İmza yerine ad soyad" style="margin-bottom:8px;background:#fff;font-family:cursive;font-size:17px">
+      <label class="lbl">İmza (parmağınızla veya kalemle imzalayın)</label>
+      <div style="position:relative;margin-bottom:8px;background:#fff;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;height:48px">
+        <canvas id="e-accept-sign-pad" width="600" height="48" aria-label="İmza alanı" style="display:block;width:100%;height:48px;touch-action:none;cursor:crosshair" onpointerdown="rjSigStart(event,this)" onpointermove="rjSigMove(event,this)" onpointerup="rjSigEnd(event,this)" onpointercancel="rjSigEnd(event,this)"></canvas>
+        <span id="e-accept-sign-hint" style="position:absolute;left:12px;top:13px;color:#94a3b8;font-size:13px;pointer-events:none">Parmağınızla veya kalemle imzalayın</span>
+      </div>
+      <input id="e-accept-sign" type="hidden" value="">
+      <button type="button" onclick="rjClearSignature('e')" style="margin:-3px 0 8px;padding:4px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:#475569;font-size:11px">İmzayı temizle</button>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.45;color:#1e293b;font-weight:700;cursor:pointer">
         <input id="e-accept-check" type="checkbox" style="width:18px;height:18px;flex:none;margin:1px 0 0">
         <span>Bilgilendirme metnini okudum, anladım. Koşulları kendi irademle kabul ediyorum ve verdiğim bilgilerin doğru olduğunu onaylıyorum.</span>
@@ -5222,6 +5232,17 @@ function renderStudentPolicyCard(student){
 
 const RJ_ACCEPTANCE_VERSION='2027-02-policy-v1';
 const RJ_ACCEPTANCE_TEXT='Ödeme taahhüt günü, erken ödeme indirimi ve hediye ders koşullarını okudum. Öğrenci kaynaklı tek bir normal ders devamsızlığının veya taahhüt edilen ödeme gününde ödeme yapılmamasının hediye ders kazanma şartını bozabileceğini; kurum kaynaklı ders iptallerinin devamsızlık sayılmayacağını anladım. Bu durum hediye ders hakkını etkiler.';
+function rjSignatureCanvas(prefix){return document.getElementById(prefix+'-accept-sign-pad');}
+function rjSignatureHasInk(canvas){
+  if(!canvas)return false;const c=canvas.getContext('2d'),d=c.getImageData(0,0,canvas.width,canvas.height).data;
+  for(let i=3;i<d.length;i+=4)if(d[i]>0)return true;return false;
+}
+function rjSigStart(ev,canvas){ev.preventDefault();canvas.setPointerCapture?.(ev.pointerId);canvas._drawing=true;const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height,c=canvas.getContext('2d');c.strokeStyle='#172554';c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+.1,y+.1);c.stroke();rjSigSave(canvas);}
+function rjSigMove(ev,canvas){if(!canvas._drawing)return;ev.preventDefault();const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*canvas.width/r.width,y=(ev.clientY-r.top)*canvas.height/r.height,c=canvas.getContext('2d');c.lineTo(x,y);c.stroke();rjSigSave(canvas);}
+function rjSigEnd(ev,canvas){if(canvas)canvas._drawing=false;if(canvas)rjSigSave(canvas);}
+function rjSigSave(canvas){const prefix=canvas.id.startsWith('r-')?'r':'e',hidden=document.getElementById(prefix+'-accept-sign'),hint=document.getElementById(prefix+'-accept-sign-hint');if(hidden)hidden.value=rjSignatureHasInk(canvas)?canvas.toDataURL('image/png'):'';if(hint)hint.style.display=hidden?.value?'none':'block';}
+function rjClearSignature(prefix){const c=rjSignatureCanvas(prefix);if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height);const h=document.getElementById(prefix+'-accept-sign');if(h)h.value='';const hint=document.getElementById(prefix+'-accept-sign-hint');if(hint)hint.style.display='block';}
+function rjRestoreSignature(prefix,data){rjClearSignature(prefix);if(!data||!String(data).startsWith('data:image/'))return;const c=rjSignatureCanvas(prefix);if(!c)return;const img=new Image();img.onload=()=>{c.getContext('2d').drawImage(img,0,0,c.width,c.height);rjSigSave(c);};img.src=data;}
 function rjAcceptanceData(prefix){
   const name=(document.getElementById(prefix+'-accept-name')?.value||'').trim();
   const sign=(document.getElementById(prefix+'-accept-sign')?.value||'').trim();
@@ -5229,14 +5250,14 @@ function rjAcceptanceData(prefix){
 }
 function rjValidateAcceptance(prefix){
   const a=rjAcceptanceData(prefix),err=document.getElementById(prefix+'-accept-error');
-  if(!a.name||!a.sign||!a.checked){if(err)err.textContent='Kaydı tamamlamak için ad soyad, imza alanı ve açık onay kutusu gereklidir.';return false;}
-  if(a.name.toLocaleLowerCase('tr-TR')!==a.sign.toLocaleLowerCase('tr-TR')){if(err)err.textContent='İmza alanına, onay veren kişinin adını ve soyadını aynı şekilde yazın.';return false;}
+  if(!a.name||!a.sign||!a.checked){if(err)err.textContent='Kaydı tamamlamak için ad soyad, imza ve açık onay kutusu gereklidir.';return false;}
+  if(!a.sign.startsWith('data:image/')){if(err)err.textContent='Lütfen imza alanına parmağınızla veya kalemle imza atın.';return false;}
   if(err)err.textContent='';return true;
 }
 function rjCreateAcceptance(prefix){
   const a=rjAcceptanceData(prefix);
   if(!a.name||!a.sign||!a.checked)return null;
-  return {version:RJ_ACCEPTANCE_VERSION,text:RJ_ACCEPTANCE_TEXT,signerName:a.name,signerRole:a.role,typedSignature:a.sign,accepted:true,acceptedAt:new Date().toISOString(),method:'typed-name-checkbox'};
+  return {version:RJ_ACCEPTANCE_VERSION,text:RJ_ACCEPTANCE_TEXT,signerName:a.name,signerRole:a.role,typedSignature:'El ile imza',signatureData:a.sign,accepted:true,acceptedAt:new Date().toISOString(),method:'drawn-signature-checkbox'};
 }
 
 function readForm(p){
@@ -5344,7 +5365,7 @@ function fillEdit(){
   const ebm=document.getElementById('e-billing-mode');if(ebm)ebm.value=(s.billingMode==='attended'?'attended':'monthly');
   billingUiChanged('e',s);
   fillBenefitCalc('e',s);
-  if(s.policyAcceptance?.accepted){document.getElementById('e-accept-name').value=s.policyAcceptance.signerName||'';document.getElementById('e-accept-sign').value=s.policyAcceptance.typedSignature||'';document.getElementById('e-accept-role').value=s.policyAcceptance.signerRole||'Veli';document.getElementById('e-accept-check').checked=true;}else{['e-accept-name','e-accept-sign'].forEach(id=>document.getElementById(id).value='');document.getElementById('e-accept-check').checked=false;}
+  if(s.policyAcceptance?.accepted){document.getElementById('e-accept-name').value=s.policyAcceptance.signerName||'';document.getElementById('e-accept-role').value=s.policyAcceptance.signerRole||'Veli';document.getElementById('e-accept-check').checked=true;rjRestoreSignature('e',s.policyAcceptance.signatureData||'');}else{document.getElementById('e-accept-name').value='';document.getElementById('e-accept-sign').value='';document.getElementById('e-accept-check').checked=false;rjClearSignature('e');}
   document.querySelectorAll('#e-kdv-btns .pr-btn').forEach(b=>b.classList.toggle('sel',b.dataset.v===(s.kdvDahil?'1':'0')));
   payUiSet('e',s);
   try{const lg=document.getElementById('e-pay-legacy');if(lg){lg.value=s.payLegacyDay||'';lg.placeholder=String(payLegacyDay(Object.assign({},s,{payLegacyDay:null})));}}catch(e){}
