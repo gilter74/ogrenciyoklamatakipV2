@@ -1902,6 +1902,12 @@ body{
 #payrem-workspace .prw-empty{padding:24px;text-align:center;color:#64748b;background:white;border:1px dashed #cbd5e1;border-radius:12px}
 @media(max-width:600px){#payrem-workspace{padding:7px}#payrem-workspace .prw-window{width:100%;height:94vh;min-height:0;border-radius:13px}#payrem-workspace .prw-body{padding:10px}#payrem-workspace .prw-grid{grid-template-columns:1fr}}
 </style>
+<style id="payrem-sidebar-badge-css">
+.sidebar-workspace{min-height:52px;box-sizing:border-box}
+#payrem-sidebar-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:34px;height:27px;padding:0 7px;border:1px solid #f3d08a;border-radius:8px;background:#fff7e6;color:#925b08;font:800 11px system-ui;cursor:pointer;white-space:nowrap}
+#payrem-sidebar-badge:hover{background:#ffedc2;border-color:#e8b75c}
+#payrem-sidebar-badge b{font-size:11px}
+</style>
 </head>
 <body>
 <div id="payrem-workspace" onclick="if(event.target===this)payRemClosePanel()"><div class="prw-window"><div class="prw-top"><div><h2>💳 Ödeme Hatırlatma Merkezi</h2><p>Alıcıyı seçin, numarayı gerekirse değiştirin ve işlemi bu ekrandan tamamlayın.</p></div><button class="prw-close" onclick="payRemClosePanel()">✕ Kapat</button></div><div class="prw-body" id="payrem-workspace-body"></div></div></div>
@@ -1918,7 +1924,7 @@ body{
     <div class="brand-mark">RJ</div>
     <div class="brand-copy"><strong>ROCKJAZZ</strong><span>PREMIUM YÖNETİM</span></div>
   </div>
-  <div class="sidebar-workspace"><span class="workspace-dot"></span><span><b>Silifke Eğitim Merkezi</b><small>Yönetim çalışma alanı</small></span><span class="workspace-chevron">⌄</span></div>
+  <div class="sidebar-workspace"><span class="workspace-dot"></span><span><b>Silifke Eğitim Merkezi</b><small>Yönetim çalışma alanı</small></span><button id="payrem-sidebar-badge" type="button" onclick="event.stopPropagation();payRemOpenPanel()" title="Ödeme hatırlatmalarını aç" aria-label="Ödeme hatırlatmalarını aç" style="display:none">💳 <b id="payrem-sidebar-count">0</b></button><span class="workspace-chevron">⌄</span></div>
   <div class="nav-caption">GENEL</div>
   <div class="bn-in">
     <button id="bn-home" class="on" onclick="go('s-list')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Ana Sayfa</span></button>
@@ -7813,7 +7819,22 @@ function payRemOpenPanel(phase){
   modal.classList.add('open');
 }
 function payRemClosePanel(){const m=document.getElementById('payrem-workspace');if(m)m.classList.remove('open');}
+
+function renderPayRemSidebarBadge(){
+  const btn=document.getElementById('payrem-sidebar-badge');
+  const count=document.getElementById('payrem-sidebar-count');
+  if(!btn||!count)return;
+  const items=payRemItems().filter(x=>x.slot==='due'||x.slot==='pre');
+  const due=items.filter(x=>x.slot==='due').length;
+  const pre=items.filter(x=>x.slot==='pre').length;
+  const total=due+pre;
+  btn.style.display=total?'inline-flex':'none';
+  count.textContent=String(total);
+  btn.title='Bugün ödeme günü: '+due+' · Yarın ödeme günü: '+pre+' — ayrıntıları aç';
+  btn.setAttribute('aria-label',btn.title);
+}
 function renderPayRemind(){
+  renderPayRemSidebarBadge();
   const box=document.getElementById('pay-remind');if(!box)return;
   const w=payRemInWin();
   const items=payRemItems().filter(x=>x.slot==='pre'||x.slot==='due'); // yalnızca yarın ve bugün; gecikenler kısıtlama alanında
