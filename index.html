@@ -10407,23 +10407,45 @@ function renderStudentCardArchive(){
 function viewStudentCardArchive(id){
   const r=studentCardArchiveRows.find(x=>x.id===id);if(!r)return;
   const st=r.student||{},pays=Object.values(r.payments||{}).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const fields=[['Ad Soyad',[st.name,st.surname].filter(Boolean).join(' ')],['Eğitim',st.education],['Program',st.program],['Paket',st.pkg],['Kayıt tarihi',st.registeredAt],['Öğrenci telefonu',st.phone],['Anne',st.momName],['Anne telefonu',st.momPhone],['Baba',st.dadName],['Baba telefonu',st.dadPhone],['Aylık ücret',st.fee?Number(st.fee).toLocaleString('tr-TR')+' ₺':''],['Ders günü',st.day],['Ders saati',st.time]];
+  const fields=[['Ad Soyad',[st.name,st.surname].filter(Boolean).join(' ')],['Eğitim',st.education],['Program',st.program],['Paket',st.pkg],['Kayıt tarihi',st.registeredAt],['Öğrenci telefonu',st.phone],['Anne',st.momName],['Anne telefonu',st.momPhone],['Baba',st.dadName],['Baba telefonu',st.dadPhone],['Aylık ücret',st.fee?Number(st.fee).toLocaleString('tr-TR')+' ₺':''],['Ders günü',st.day],['Ders saati',st.time],['Haftalık ders',st.programWeeklyLessons],['Program süresi',st.programMonths],['Ödeme taahhüt günü',st.payDay]];
   const rows=fields.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='').map(x=>`<div style="padding:7px;border-bottom:1px solid #eee"><b>${scaEsc(x[0])}:</b> ${scaEsc(x[1])}</div>`).join('');
-  const payRows=pays.map(p=>`<div style="display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #eee"><span>${scaEsc(p.date||'')} ${scaEsc(p.desc||'')}</span><b>${Number(p.amount||0).toLocaleString('tr-TR')} ₺</b></div>`).join('')||'<p>Ödeme kaydı bulunmuyor.</p>';
+  const payRows=pays.map(p=>`<div style="display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #eee"><span>${scaEsc(p.date||'')} ${scaEsc(p.desc||p.note||p.description||'')}</span><b>${Number(p.amount||0).toLocaleString('tr-TR')} ₺</b></div>`).join('')||'<p>Ödeme kaydı bulunmuyor.</p>';
+  const a=st.policyAcceptance||{};
+  const acceptance=a.accepted?`<h4 style="margin:12px 0 5px">Veli / Kursiyer Bilgilendirme ve Kabul Kaydı</h4>
+    <div style="border:1px solid #cbd5e1;background:#f8fafc;padding:10px;border-radius:8px">
+    <b>Onay veren:</b> ${scaEsc(a.signerName||'—')} &nbsp; <b>Yakınlık / sıfat:</b> ${scaEsc(a.signerRole||'—')}
+    <p style="margin:8px 0">${scaEsc(a.text||RJ_ACCEPTANCE_TEXT)}</p>
+    ${a.signatureData&&String(a.signatureData).startsWith('data:image/')?`<div><b>El ile atılan imza</b><br><img src="${a.signatureData}" alt="Veli imzası" style="width:180px;height:130px;object-fit:contain;border:1px solid #cbd5e1;background:#fff;border-radius:5px"></div>`:'<b>İmza görseli arşiv kaydında bulunmuyor.</b>'}
+    <p style="margin-top:8px"><b>Onay tarihi:</b> ${scaEsc(a.acceptedAt?new Date(a.acceptedAt).toLocaleString('tr-TR'):'—')}<br><b>Onay yöntemi:</b> ${scaEsc(a.method||'El ile imza ve açık onay')}<br><b>Kabul edilen koşul sürümü:</b> ${scaEsc(a.version||'—')}</p></div>`:
+    '<h4 style="margin:12px 0 5px">Veli / Kursiyer Bilgilendirme ve Kabul Kaydı</h4><p>Bu arşiv kaydında dijital imza ve kabul kaydı bulunmuyor.</p>';
   document.getElementById('conf-icon').textContent='🗃️';
-  document.getElementById('conf-msg').innerHTML=`<div style="text-align:left;max-height:55vh;overflow:auto"><b>${scaEsc(r.studentName)}</b><p style="font-size:11px;color:#64748b">Arşiv zamanı: ${scaEsc(scaDate(r.savedAt))} · Kayıt No: ${scaEsc(r.id)}</p><h4 style="margin:12px 0 5px">Öğrenci Bilgileri</h4>${rows}<h4 style="margin:12px 0 5px">Ödeme Geçmişi</h4>${payRows}</div>`;
+  document.getElementById('conf-msg').innerHTML=`<div style="text-align:left;max-height:65vh;overflow:auto"><b>${scaEsc(r.studentName)}</b><p style="font-size:11px;color:#64748b">Arşiv zamanı: ${scaEsc(scaDate(r.savedAt))} · Kayıt No: ${scaEsc(r.id)}</p><h4 style="margin:12px 0 5px">Öğrenci ve Program Bilgileri</h4>${rows}<h4 style="margin:12px 0 5px">Ödeme Geçmişi</h4>${payRows}${acceptance}</div>`;
   document.getElementById('conf-yes').textContent='Kapat';document.getElementById('conf-yes').style.background='#2f3f73';
   confCB=()=>{document.getElementById('conf-yes').style.background='#dc2626';};
   document.getElementById('conf-modal').classList.add('open');
 }
 function printStudentCardArchive(id){
   const r=studentCardArchiveRows.find(x=>x.id===id);if(!r)return;
-  const st=r.student||{},pays=Object.values(r.payments||{}).sort((a,b)=>(a.date||'').localeCompare(b.date||'')),esc=scaEsc;
-  const fields=[['Ad Soyad',[st.name,st.surname].filter(Boolean).join(' ')],['Eğitim',st.education],['Program',st.program],['Paket',st.pkg],['Kayıt tarihi',st.registeredAt],['Öğrenci telefonu',st.phone],['Anne',st.momName],['Anne telefonu',st.momPhone],['Baba',st.dadName],['Baba telefonu',st.dadPhone],['Aylık ücret',st.fee?Number(st.fee).toLocaleString('tr-TR')+' ₺':''],['Ders günü',st.day],['Ders saati',st.time]];
-  const detail=fields.filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=='').map(x=>`<tr><th>${esc(x[0])}</th><td>${esc(x[1])}</td></tr>`).join('');
-  const payment=pays.map(p=>`<tr><td>${esc(p.date||'')}</td><td>${esc(p.desc||'')}</td><td style="text-align:right">${Number(p.amount||0).toLocaleString('tr-TR')} ₺</td></tr>`).join('');
-  const html=`<!doctype html><html lang="tr"><meta charset="utf-8"><title>${esc(r.studentName)} - Arşiv Kaydı</title><style>body{font:14px Arial;color:#172033;margin:28px}h1{font-size:21px}h2{font-size:16px;margin-top:24px}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #d8dee8;padding:8px;text-align:left}th{width:30%;background:#f3f5f8}.meta{color:#555;font-size:12px}.foot{margin-top:28px;border-top:1px solid #aaa;padding-top:8px;font-size:11px;color:#555}</style><h1>ROCKJAZZ · ÖĞRENCİ BİLGİ VE ÖDEME KARTI</h1><div class="meta">Arşiv zamanı: ${esc(scaDate(r.savedAt))}<br>Arşiv kayıt numarası: ${esc(r.id)}</div><h2>Öğrenci Bilgileri</h2><table>${detail}</table><h2>Ödeme Geçmişi</h2><table><tr><th>Tarih</th><th>Açıklama</th><th>Tutar</th></tr>${payment||'<tr><td colspan="3">Ödeme kaydı bulunmuyor.</td></tr>'}</table><div class="foot">Bu belge, belirtilen arşiv tarihinde sistemde bulunan öğrenci ve ödeme verilerinin kayıt kopyasıdır. Arşiv zamanı tek başına veli onayı veya ödeme makbuzu yerine geçmez.</div><script>window.onload=()=>window.print()<\/script></html>`;
-  const w=window.open('','_blank');if(!w){showConf('Açılır pencere engellendi. Tarayıcıda bu site için açılır pencerelere izin verin.','⚠️','Tamam',()=>{});return;}w.document.write(html);w.document.close();
+  const st=r.student||{};
+  const pays=Object.values(r.payments||{}).map(p=>({
+    date:p.date||'',note:p.note||p.desc||p.description||'Aylık ödeme',
+    amount:Number(p.amount||0),method:p.method||p.paymentMethod||''
+  }));
+  const recipient={label:(st.momName?'Anne — '+st.momName:(st.dadName?'Baba — '+st.dadName:'Veli')),phone:st.momPhone||st.dadPhone||st.otherContactPhone||''};
+  let html='';
+  try{
+    const oldPayData=payData;
+    payData=pays;
+    html=makePdfHtml(st,recipient);
+    payData=oldPayData;
+  }catch(e){
+    try{payData=oldPayData;}catch(_){}
+    showConf('Tam PDF oluşturulurken hata oluştu: '+(e.message||e),'⚠️','Kapat',()=>{});return;
+  }
+  const meta=`<div style="font-size:10px;color:#64748b;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #cbd5e1">ARŞİV ZAMANI: ${scaEsc(scaDate(r.savedAt))} · ARŞİV KAYIT NO: ${scaEsc(r.id)}<br>Bu çıktı, arşiv tarihinde kaydedilmiş öğrenci, ödeme ve kabul verilerinden oluşturulmuştur.</div>`;
+  html=html.replace('<body>','<body>'+meta);
+  const w=window.open('','_blank');if(!w){showConf('Açılır pencere engellendi. Tarayıcıda bu site için açılır pencerelere izin verin.','⚠️','Tamam',()=>{});return;}
+  w.document.write(html);w.document.close();
 }
 async function deleteStudentCardArchive(id){
   showConf('Bu arşiv kopyası kalıcı olarak silinsin mi?','⚠️','Evet, Sil',async()=>{await fbDel('studentCardArchive/'+id);studentCardArchiveRows=studentCardArchiveRows.filter(x=>x.id!==id);renderStudentCardArchive();});
