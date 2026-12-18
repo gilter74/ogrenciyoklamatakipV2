@@ -7626,13 +7626,10 @@ function payRemItems(){
       const due=fmt(y,m,dd),off=lrDiff(due,today);      // -1 = bir gün önce, 1 = bir gün sonra ...
       let slot=null;
       const remMeta=((payRemLog[st.id]||{})[due]||{});
-      const dueMessageSent=!!remMeta.dueSent;
-      const preMessageSent=!!remMeta.preSent;
-      // D-1 ve D görevleri birbirinden bağımsızdır. Her biri mesaj gönderilene
-      // veya ödeme kaydedilene kadar kalır; D-1 onayı D günü hatırlatmasını kapatmaz.
-      if(off>=0&&!dueMessageSent)slot='due';
-      else if(special)slot=(off>=1&&off<=PAY_REM_SPECIAL_DAYS)?'late1':null; // özel durumda gecikme günleri
-      else slot=off===-1&&!preMessageSent?'pre':off===1?'late1':(off>=3&&k===0)?'late3':null; // normal takip
+      // Ödeme hatırlatması mesaj gönderildi diye listeden kalkmaz.
+      // D-1'de görünür; ödeme günü ve sonrasında ödeme kaydı oluşana kadar listede kalır.
+      if(off===-1)slot='pre';
+      else if(off>=0)slot='due';
       if(!slot)continue;
       const r=lateCheck(st,y,m,true);                   // null = ödendi / muaf / henüz başlamadı
       if(!r)continue;
@@ -7759,7 +7756,7 @@ function renderPayRemind(){
   box.innerHTML=
     sec('post','payrem-post3','🔴 Ödemesi hâlâ yapılmayanlar · yeniden hatırlatma',items.filter(x=>x.slot==='late3'))+
     sec('post','payrem-post','🔴 Ödemesi gecikenler',items.filter(x=>x.slot==='late1'))+
-    sec('due','payrem-due','💳 Bugün ödeme günü · mesaj gönderilmesi bekleniyor',items.filter(x=>x.slot==='due'))+
+    sec('due','payrem-due','💳 Ödemesi beklenen öğrenciler · ödeme yapılana kadar',items.filter(x=>x.slot==='due'))+
     sec('pre','payrem-pre','⏳ Ödemesini hâlâ yapmamış olanlar',items.filter(x=>x.slot==='pre'));
   payRemFit();
 }
