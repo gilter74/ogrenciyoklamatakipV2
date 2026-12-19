@@ -1935,6 +1935,7 @@ body{
   </div>
   <div id="home-pay-reminder"></div>
   <div id="pay-remind" class="payrem-home" aria-live="polite"></div>
+  <div id="frozen-banner"></div>
   <div class="kpi-row" id="home-sum"></div>
   <div class="mini-row" id="mini-row">
     <button class="mini-t mt-wa" onclick="go('s-wa-bulk')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 9c1 3 3 5 6 6"/></svg><span>Toplu<br>WhatsApp</span></button>
@@ -2018,7 +2019,7 @@ body{
     <div id="list-el"></div>
     <div class="tot" id="tot-el"></div>
   </div>
-  <div id="frozen-banner"></div>
+
   <div hidden><button id="stu-toggle" type="button"><span id="stu-arrow"></span></button></div>
 </div>
 
@@ -3834,7 +3835,7 @@ function frozenNotifyDue(list){
   fresh.forEach(s=>{seen[s.id]=s.frozen.date;});
   try{localStorage.setItem('frzNotified',JSON.stringify(seen));}catch(e){}
 }
-let frzOpen=false;
+let frzOpen=true;
 function frzToggle(){frzOpen=!frzOpen;renderFrozenBanner();}
 function renderFrozenBanner(){
   const box=document.getElementById('frozen-banner');if(!box)return;
