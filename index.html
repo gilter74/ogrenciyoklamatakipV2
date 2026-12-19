@@ -3690,11 +3690,15 @@ function brkOpenDlg(s){
    +'<select id="brk-u" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;font-weight:700"><option value="week">Hafta</option><option value="month">Ay</option></select></div>'
    +'<label style="font-size:12px;font-weight:700;color:#64748b">Başlangıç tarihi</label>'
    +'<input id="brk-from" type="date" value="'+todays()+'" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;margin:4px 0 12px">'
+   +'<label style="font-size:12px;font-weight:700;color:#64748b">Ödeme için söz verilen tarih</label>'
+   +'<input id="brk-paydate" type="date" value="'+brkAdd(todays(),1,'week')+'" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;margin:4px 0 10px">'
    +'<div id="brk-prev" style="font-size:13px;font-weight:700;color:#6b21a8;background:#f3e8ff;border-radius:9px;padding:8px 10px;margin-bottom:12px"></div>'
    +'<div style="display:flex;gap:8px"><button class="btn" style="flex:1;justify-content:center;background:#e2e8f0;color:#334155" onclick="document.getElementById(\'brk-dlg\').remove()">İptal</button>'
    +'<button class="btn" style="flex:1;justify-content:center;background:#a855f7;color:#fff;font-weight:800" onclick="brkSave()">Kaydet</button></div></div>';
   document.body.appendChild(m);
   ['brk-n','brk-u','brk-from'].forEach(id=>document.getElementById(id).addEventListener('input',brkPrev));
+  document.getElementById('brk-paydate').value=brkAdd(todays(),1,'week');
+  document.getElementById('brk-paydate').addEventListener('input',e=>e.target.dataset.touched='1');
   brkPrev();
 }
 function brkVals(){
@@ -3704,13 +3708,14 @@ function brkVals(){
 }
 function brkPrev(){
   const v=brkVals(),e=document.getElementById('brk-prev');if(!e)return;
-  e.textContent='⏸ '+brkLabel(v)+' ara · '+brkDateTr(v.from)+' → '+brkDateTr(v.until)+' tarihinde derse döner';
+  const pd=document.getElementById('brk-paydate');if(pd&&!pd.dataset.touched){pd.value=v.until;}
+  e.textContent='⏸ '+brkLabel(v)+' ara · '+brkDateTr(v.from)+' → '+brkDateTr(v.until)+' tarihinde derse döner · ödeme takibi: '+(pd&&pd.value?brkDateTr(pd.value):brkDateTr(v.until));
 }
 async function brkSave(){
   const s=students.find(x=>x.id===curId);if(!s)return;
   const raw=parseInt(document.getElementById('brk-n').value,10);
   if(!raw||raw<1){showConf('Hafta / ay sayısı girin.','⚠️','Tamam',()=>{});return;}
-  s.onBreak=brkVals();
+  s.onBreak={...brkVals(),payDate:(document.getElementById('brk-paydate').value||brkVals().until)};
   document.getElementById('brk-dlg').remove();
   try{await fbSet('students/'+s.id,s);}catch(e){console.warn('break',e);}
   brkRefresh();
@@ -3725,6 +3730,34 @@ function brkRefresh(){
 }
 const FREEZE_DAYS=7;
 function isFrozen(s){return !!(s&&s.frozen&&s.frozen.date);}
+// Dondurma / ara verme süresince ödeme listelerinden çıkar; verilen ödeme tarihi gelince takip yeniden başlar.
+function pausePayDate(s){
+  if(!s)return '';
+  if(isFrozen(s))return s.frozen.payDate||lrAdd(s.frozen.date,30);
+  if(s.onBreak&&s.onBreak.from&&s.onBreak.until)return s.onBreak.payDate||s.onBreak.until;
+  return '';
+}
+function paymentPauseActive(s,ds){
+  ds=ds||todays();
+  const pd=pausePayDate(s);
+  return !!pd&&ds<pd&&(isFrozen(s)||!!(s.onBreak&&s.onBreak.from&&s.onBreak.until));
+}
+function paymentPauseOverlapsMonth(s,mk){
+  if(!s||!mk)return false;
+  const start=isFrozen(s)?s.frozen.date:(s.onBreak&&s.onBreak.from);
+  const end=pausePayDate(s);
+  if(!start||!end)return false;
+  const y=Number(mk.slice(0,4)),m=Number(mk.slice(5,7));
+  const next=m===12?(y+1)+'-01-01':y+'-'+String(m+1).padStart(2,'0')+'-01';
+  const overlaps=start<next&&end>mk+'-01';
+  // Geçmiş aylar için ara/dondurma dönemini koru; ödeme sözü bugün geldiyse bu ay yeniden takibe girsin.
+  return overlaps&&(mk!==todays().slice(0,7)||paymentPauseActive(s));
+}
+function paymentPauseLabel(s){
+  if(isFrozen(s))return '❄️ Donduruldu';
+  if(s&&s.onBreak)return '⏸️ Ara verdi';
+  return '';
+}
 function frozenDaysPassed(s){
   if(!isFrozen(s))return 0;
   const a=new Date(s.frozen.date+'T00:00:00'),b=new Date(todays()+'T00:00:00');
@@ -3746,10 +3779,14 @@ function freezeToggle(){
 function freezeStudent(id){
   const s=students.find(x=>x.id===id);if(!s||isFrozen(s))return;
   const n=(s.schedule||[]).filter(x=>x&&x.time).length;
-  showConf(s.name+' '+s.surname+' için kayıt DONDURULACAK. Ders saatleri ('+n+' saat) yoklama ve programdan düşülür, saat boşalır; ana ekranda "Donduruldu" olarak '+FREEZE_DAYS+' gün kalır, sonra arşive alma uyarısı verilir.','❄️','Evet, Dondur',async()=>{
+  showConf(s.name+' '+s.surname+' için kayıt DONDURULACAK. Ders saatleri ('+n+' saat) yoklama ve programdan düşülür, saat boşalır; ana ekranda dondurulmuş olarak izlenir. Ödeme için söz verilen tarih de kaydedilecek.','❄️','Evet, Dondur',async()=>{
+    const def=lrAdd(todays(),30);
+    const promised=prompt('Öğrencinin ödeme için söz verdiği tarih (YYYY-AA-GG):',def);
+    if(promised===null)return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(promised)){showConf('Lütfen tarihi YYYY-AA-GG biçiminde girin.','⚠️','Tamam',()=>{});return;}
     showLoad('Donduruluyor…');
     try{
-      s.frozen={date:todays(),schedule:(s.schedule||[]).map(x=>({day:x.day,time:x.time}))};
+      s.frozen={date:todays(),payDate:promised,schedule:(s.schedule||[]).map(x=>({day:x.day,time:x.time}))};
       s.schedule=[];
       await fbSet('students/'+id,s);
     }catch(e){console.warn('freeze',e);}
@@ -3787,7 +3824,7 @@ function unfreezeStudent(id){
 function freezeArchive(id){delStudent(id);}
 function frozenNotifyDue(list){
   let seen={};try{seen=JSON.parse(localStorage.getItem('frzNotified')||'{}');}catch(e){}
-  const fresh=list.filter(s=>seen[s.id]!==s.frozen.date);
+  const fresh=(list||[]).filter(s=>s&&s.frozen&&seen[s.id]!==s.frozen.date);
   if(!fresh.length)return;
   const body=fresh.map(s=>s.name+' '+s.surname).join(', ')+' — dondurma süresi doldu, arşive alınsın mı?';
   if('Notification' in window&&Notification.permission==='granted'){
@@ -3801,21 +3838,25 @@ let frzOpen=false;
 function frzToggle(){frzOpen=!frzOpen;renderFrozenBanner();}
 function renderFrozenBanner(){
   const box=document.getElementById('frozen-banner');if(!box)return;
-  const list=students.filter(isFrozen).sort((a,b)=>a.frozen.date.localeCompare(b.frozen.date));
+  const frozen=students.filter(isFrozen);
+  const breaks=students.filter(s=>s&&s.onBreak&&s.onBreak.from&&s.onBreak.until&&todays()<s.onBreak.until);
+  const list=[...frozen.map(s=>({s,kind:'frozen'})),...breaks.filter(s=>!isFrozen(s)).map(s=>({s,kind:'break'}))]
+    .sort((a,b)=>String(pausePayDate(a.s)||'').localeCompare(String(pausePayDate(b.s)||'')));
   if(!list.length){box.innerHTML='';return;}
-  const due=list.filter(frozenDue);
-  const hot=due.length>0;
-  const rows=frzOpen?list.map(s=>{
-    const d=frozenDaysPassed(s),isDue=d>=FREEZE_DAYS,left=Math.max(0,FREEZE_DAYS-d);
-    return '<div onclick="openDetNewWin(\''+s.id+'\')" style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;padding:6px 2px;border-top:1px dashed '+(isDue?'#fca5a5':'#bae6fd')+';font-size:12px">'+
-      '<span style="font-weight:700;color:'+(isDue?'#991b1b':'#0c4a6e')+';min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+repEsc(s.name+' '+s.surname)+'</span>'+
-      '<span style="flex-shrink:0;font-weight:700;color:'+(isDue?'#dc2626':'#0369a1')+'">'+(isDue?'⏰ süre doldu':left+' gün kaldı')+'</span></div>';
+  const due=list.filter(x=>pausePayDate(x.s)&&todays()>=pausePayDate(x.s));
+  const rows=frzOpen?list.map(({s,kind})=>{
+    const pd=pausePayDate(s),past=!!(pd&&todays()>=pd),label=kind==='frozen'?'❄️ Donduruldu':'⏸️ Ara verdi';
+    const detail=kind==='frozen'?'Dondurma: '+(s.frozen.date||'—'):'Ara: '+(s.onBreak.from||'—')+' → '+(s.onBreak.until||'—');
+    return '<div onclick="openDetNewWin(\''+s.id+'\')" style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;padding:7px 2px;border-top:1px dashed '+(past?'#fca5a5':'#bae6fd')+';font-size:12px">'+
+      '<span style="font-weight:700;color:'+(past?'#991b1b':'#0c4a6e')+';min-width:0"><span>'+repEsc(s.name+' '+s.surname)+'</span><small style="display:block;font-weight:600;color:#64748b;margin-top:2px">'+label+' · '+detail+'</small></span>'+
+      '<span style="flex-shrink:0;text-align:right;font-weight:800;color:'+(past?'#dc2626':'#0369a1')+'">'+(past?'🔔 ödeme tarihi geldi':'💳 '+(pd||'Tarih girilmedi'))+'</span></div>';
   }).join(''):'';
-  box.innerHTML='<div style="margin-top:14px;background:'+(hot?'#fff1f2':'#f0f9ff')+';border:1px dashed '+(hot?'#f87171':'#7dd3fc')+';border-radius:12px;padding:6px 12px">'+
-    '<div onclick="frzToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px;font-weight:700;color:'+(hot?'#991b1b':'#0c4a6e')+'">'+
-    '<span>❄️ Dondurulanlar ('+list.length+')'+(hot?' · '+due.length+' süre doldu':'')+'</span><span>'+(frzOpen?'▴':'▾')+'</span></div>'+rows+'</div>';
-  if(hot)frozenNotifyDue(due);
+  box.innerHTML='<div style="margin-top:14px;background:'+(due.length?'#fff7ed':'#f0f9ff')+';border:1px dashed '+(due.length?'#fdba74':'#7dd3fc')+';border-radius:12px;padding:7px 12px">'+
+    '<div onclick="frzToggle()" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px;font-weight:800;color:'+(due.length?'#9a3412':'#0c4a6e')+'">'+
+    '<span>⏸️ Dondurulan / Ara Veren Öğrenciler ('+list.length+')'+(due.length?' · '+due.length+' ödeme tarihi geldi':'')+'</span><span>'+(frzOpen?'▴':'▾')+'</span></div>'+rows+'</div>';
+  const archiveDue=frozen.filter(frozenDue);if(archiveDue.length)frozenNotifyDue(archiveDue);
 }
+
 setInterval(()=>{const a=document.querySelector('.screen.active');if(a&&a.id==='s-list'){try{renderFrozenBanner();}catch(e){}}},3600000);
 
 // ══ LIST ══════════════════════════════════════════════════════════════
@@ -6868,7 +6909,7 @@ function lrHasCustom(s){const o=s&&lrStu[s.id];return !!(o&&(o.per||o.fixedEnd||
 
 function lrCalc(s,pays){
   try{
-    if(!s||isFrozen(s))return null;
+    if(!s||paymentPauseActive(s))return null;
     if(!(parseFloat(String(s.fee||'').replace(',','.'))>0||parseFloat(String(s.lessonFee||'').replace(',','.'))>0))return null; // ücreti tanımsız öğrenciye uygulanmaz
     const per=lrPerFor(s);
     const today=todays(),now=new Date();
@@ -7343,7 +7384,7 @@ function rcNext(){
 const LATE_DAY=20;
 function lateCheck(st,y,m,keepNoFee){
   const mk=mkey(y,m);
-  if(isFrozen(st))return null;
+  if(paymentPauseOverlapsMonth(st,mk))return null;
   if(payStart(st)&&payStart(st).slice(0,7)>mk)return null;
   if((latePaid[st.id]||{})[mk])return null;        // elle "ödedi" işaretlendi
   const pays=Object.values(lateAllPay[st.id]||{}).filter(x=>x&&x.date&&String(x.date).startsWith(mk)&&!x.recId);
@@ -7618,7 +7659,7 @@ function payRemItems(){
   if(!payRemOk())return [];
   const now=new Date(),today=todays(),out=[];
   students.forEach(st=>{
-    if(!st||isFrozen(st))return;
+    if(!st||paymentPauseActive(st))return;
     if(!(parseFloat(String(st.fee||'').replace(',','.'))>0||parseFloat(String(st.lessonFee||'').replace(',','.'))>0))return;
     for(let k=-1;k<=1;k++){
       const d0=new Date(now.getFullYear(),now.getMonth()+k,1),y=d0.getFullYear(),m=d0.getMonth();
@@ -7739,6 +7780,7 @@ function payRemToggle(id){
 }
 const payRemLastCount={};
 function renderPayRemind(){
+  try{renderFrozenBanner();}catch(e){}
   const box=document.getElementById('pay-remind');if(!box)return;
   const w=payRemInWin();
   const items=payRemItems().filter(x=>x.slot==='pre'||x.slot==='due'||w);   // ön hatırlatma ve ödeme günü görevi gün boyu görünür
@@ -8166,7 +8208,7 @@ function renderOverduePayments(mk,targetId){
   if(!box)return;
   const parts=String(mk).split('-').map(Number),y=parts[0],m=parts[1]-1;
   const now=new Date();
-  const rows=analysisStudents().map(st=>{
+  const rows=analysisStudents().filter(st=>!paymentPauseOverlapsMonth(st,mk)).map(st=>{
     const d=stuMonthDue(st,mk);
     const carry=Math.max(0,Number(d.carry||0));
     const currentFee=Math.max(0,Number(d.fee||0));
