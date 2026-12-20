@@ -1935,7 +1935,6 @@ body{
   </div>
   <div id="home-pay-reminder"></div>
   <div id="pay-remind" class="payrem-home" aria-live="polite"></div>
-  <div id="frozen-banner"></div>
   <div class="kpi-row" id="home-sum"></div>
   <div class="mini-row" id="mini-row">
     <button class="mini-t mt-wa" onclick="go('s-wa-bulk')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 9c1 3 3 5 6 6"/></svg><span>Toplu<br>WhatsApp</span></button>
@@ -2019,7 +2018,7 @@ body{
     <div id="list-el"></div>
     <div class="tot" id="tot-el"></div>
   </div>
-
+  <div id="frozen-banner"></div>
   <div hidden><button id="stu-toggle" type="button"><span id="stu-arrow"></span></button></div>
 </div>
 
@@ -3835,7 +3834,7 @@ function frozenNotifyDue(list){
   fresh.forEach(s=>{seen[s.id]=s.frozen.date;});
   try{localStorage.setItem('frzNotified',JSON.stringify(seen));}catch(e){}
 }
-let frzOpen=true;
+let frzOpen=false;
 function frzToggle(){frzOpen=!frzOpen;renderFrozenBanner();}
 function renderFrozenBanner(){
   const box=document.getElementById('frozen-banner');if(!box)return;
@@ -8083,10 +8082,6 @@ function stuMonthDue(s,mk){
     const all0=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
     return{fee:0,due:0,rec:all0.reduce((a,p)=>a+parseFloat(p.amount||0),0),exPay:false,hasEx:false,notStarted:true};
   }
-  if(s._archived&&s.deletedAt&&s.deletedAt.slice(0,7)<mk){ // kaydı silindikten sonraki aylarda hiçbir listede/beklentide yok
-    const all1=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
-    return{fee:0,due:0,rec:all1.reduce((a,p)=>a+parseFloat(p.amount||0),0),exPay:false,hasEx:false,ended:true};
-  }
   const ex=stuExFor(s,mk);
   const dd=allDiscCache[s.id]||null;
   const refPct=ex?0:refPctFor(dd,mk);
@@ -8094,6 +8089,15 @@ function stuMonthDue(s,mk){
   const all=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
   const rec=all.reduce((a,p)=>a+parseFloat(p.amount||0),0);
   const exPay=all.some(p=>p.exception);
+
+  // Silinmiş kayıtlar ile seçili ayda dondurulan/ara verenler aktif tahsilat
+  // beklentisinden çıkarılır. Gerçekleşmiş tahsilatlar gelir toplamında korunur.
+  if(s._archived){
+    return{fee:0,due:0,rec,carry:0,exPay:false,hasEx:false,ended:true,archived:true};
+  }
+  if(paymentPauseOverlapsMonth(s,mk)){
+    return{fee:0,due:0,rec,carry:0,exPay:false,hasEx:!!ex,paused:true};
+  }
 
   // Önceki aylardan kalan ders borcu bu aya devredilir.
   let carry=0;
@@ -8355,6 +8359,7 @@ function renderAnalysis(){
     const paymentPriority=periodExp>0?(periodPays<=0?0:(outstanding>0?1:2)):3;
     let statusTxt,statusColor;
     if(cm.ended){statusTxt='🗂️ Devam etmiyor';statusColor='#7a8399';}
+    else if(cm.paused){statusTxt=paymentPauseLabel(s)||'⏸️ Ara verdi';statusColor='#0369a1';}
     else if(cm.notStarted){const es=payStart(s);statusTxt='🗓️ '+MONTHS[+es.slice(5,7)-1]+' başlar';statusColor='#1d4ed8';}
     else if(cm.fee===0){statusTxt='—';statusColor='#7a8399';}
     else if(cm.rec===0){statusTxt='❌ Yok';statusColor='#dc2626';}
@@ -8362,7 +8367,8 @@ function renderAnalysis(){
     else if(diff===0){statusTxt='✅ Tam';statusColor='#059669';}
     else if(diff<0){statusTxt='⚠ Eksik '+fmtN(-diff)+' ₺';statusColor='#dc2626';}
     else{statusTxt='➕ Fazla '+fmtN(diff)+' ₺';statusColor='#2563eb';}
-    return{s,discInfo,periodPays,periodExp,pct2,outstanding,paymentPriority,statusTxt,statusColor,kdvDahil:!!s.kdvDahil,grp:eduGroup(s.education),archived:!!s._archived};
+    const paused=!!cm.paused;
+    return{s,discInfo,periodPays,periodExp,pct2,outstanding,paymentPriority,statusTxt,statusColor,kdvDahil:!!s.kdvDahil,grp:eduGroup(s.education),archived:!!s._archived,paused};
   }).filter(r=>!r.archived||r.periodPays>0||r.periodExp>0).sort((a,b)=>
     a.paymentPriority-b.paymentPriority ||
     b.outstanding-a.outstanding ||
@@ -8434,8 +8440,8 @@ function renderAnalysis(){
       <div style="font-weight:700;font-size:12px;color:${statusColor};flex-shrink:0;text-align:right">${statusTxt}</div>
     </div>`;
 
-  const arcRows=stuRows.filter(r=>r.archived);
-  const kdvRows=stuRows.filter(r=>!r.archived&&r.kdvDahil),nonKdvRows=stuRows.filter(r=>!r.archived&&!r.kdvDahil);
+  const arcRows=stuRows.filter(r=>r.archived||r.paused);
+  const kdvRows=stuRows.filter(r=>!r.archived&&!r.paused&&r.kdvDahil),nonKdvRows=stuRows.filter(r=>!r.archived&&!r.paused&&!r.kdvDahil);
   document.getElementById('ana-students').innerHTML=`
     <section class="ana-stu-group ana-stu-kdv">
       <div class="ana-stu-group-head"><span>✅ KDV Dahil</span><b>${kdvRows.length}</b></div>
@@ -8445,7 +8451,7 @@ function renderAnalysis(){
       <div class="ana-stu-group-head"><span>🚫 KDV Hariç</span><b>${nonKdvRows.length}</b></div>
       <div class="ana-stu-list">${nonKdvRows.length?nonKdvRows.map(stuRowHtml).join(''):'<div class="ana-empty">KDV hariç öğrenci yok.</div>'}</div>
     </section>
-    ${arcRows.length?`<section class="ana-stu-archive"><div class="ana-stu-group-head"><span>🗂️ Kaydı Silinenler / Devam Etmeyenler</span><b>${arcRows.length}</b></div><p>Seçili dönemde ödemesi alınan veya ücreti beklenen öğrenciler. Kayıt silindikten sonraki aylarda listede ve beklenen tutarda yer almazlar.</p><div class="ana-stu-archive-list">${arcRows.map(stuRowHtml).join('')}</div></section>`:''}`;
+    ${arcRows.length?`<section class="ana-stu-archive"><div class="ana-stu-group-head"><span>🗂️ Kaydı Silinenler / Dondurulanlar / Ara Verenler</span><b>${arcRows.length}</b></div><p>Bu öğrenciler aktif ayın eksik tahsilat hesabına dahil edilmez. Daha önce alınmış ödemeleri gelir toplamında korunur; devam eden öğrencilerin borcuna eklenmez.</p><div class="ana-stu-archive-list">${arcRows.map(stuRowHtml).join('')}</div></section>`:''}`;
 }
 
 function exportAnalysisExcel(){
