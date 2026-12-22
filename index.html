@@ -2189,6 +2189,10 @@ body{
 </div>
 <div class="benefit-pay-panel">
 <div class="section-lbl">💳 Ödeme Taahhüdü</div>
+     <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 11px;margin:8px 0 10px;background:#f0fdf4;border:1px solid #86efac;border-radius:9px;color:#166534;font-size:12px;font-weight:700;line-height:1.45">
+       <input type="checkbox" id="r-discount-commitment" style="width:17px;height:17px;flex:0 0 auto;margin-top:1px">
+       <span>Veli yüz yüze görüşmede ödeme taahhüdü verdi. (1 Şubat 2027 itibarıyla erken ödeme indirimi hakkı tanımlansın.)<small style="display:block;font-weight:500;color:#475569;margin-top:3px">İşaretlenmezse ödeme günü ayın 20'si olur ve erken ödeme indirimi uygulanmaz.</small></span>
+     </label>
     <div id="r-pay-commitment-wrap" style="background:#fefce8;border:1px solid #fde047;border-radius:11px;padding:12px 13px;margin-bottom:16px">
       <div style="font-size:13px;font-weight:600;color:#713f12;margin-bottom:9px">💳 Ödeme Taahhüdü — Veli her ay hangi gün ödeme yapacak? <span style="font-weight:600;font-size:12px">(net gün · en geç ayın 20'si)</span></div>
       <div class="pay-grid" id="r-pr-btns"></div>
@@ -2406,6 +2410,10 @@ body{
     
 </div><div class="benefit-pay-panel">
 <div class="section-lbl">💳 Ödeme Taahhüdü</div>
+     <label style="display:flex;align-items:flex-start;gap:9px;padding:10px 11px;margin:8px 0 10px;background:#f0fdf4;border:1px solid #86efac;border-radius:9px;color:#166534;font-size:12px;font-weight:700;line-height:1.45">
+       <input type="checkbox" id="e-discount-commitment" style="width:17px;height:17px;flex:0 0 auto;margin-top:1px">
+       <span>Veli yüz yüze görüşmede ödeme taahhüdü verdi. (1 Şubat 2027 itibarıyla erken ödeme indirimi hakkı tanımlansın.)<small style="display:block;font-weight:500;color:#475569;margin-top:3px">İşaretlenmezse ödeme günü ayın 20'si olur ve erken ödeme indirimi uygulanmaz.</small></span>
+     </label>
     <div id="e-pay-commitment-wrap" style="background:#fefce8;border:1px solid #fde047;border-radius:11px;padding:12px 13px;margin-bottom:16px">
       <div class="pay-grid" id="e-pr-btns"></div>
       <button type="button" class="pr-btn pay-exc-btn" id="e-pr-exc" onclick="togglePayExc('e')">⚠️ Özel durum — ayın 20'sinden sonra</button>
@@ -4707,6 +4715,7 @@ function resetReg(){
     const el=document.getElementById(id);if(el)el.textContent='';
   });
   payUiReset('r');
+  const dc=document.getElementById('r-discount-commitment');if(dc)dc.checked=false;
   const ps=document.getElementById('r-program-start');if(ps)ps.value=curYM();
   const bm=document.getElementById('r-billing-mode');if(bm)bm.value='monthly';const ad=document.getElementById('r-attended-duration');if(ad)ad.value='10';billingSetVisibility('r');
   selPkg('r','');
@@ -5044,8 +5053,9 @@ function rjFormUsesNewPolicy(prefix,ignorePreview){
   return choice==='now'||(choice==='defer'&&current>='2027-02-01');
 }
 function rjRateForCommitment(prefix,ignorePreview){
+  const committed=!!document.getElementById(prefix+'-discount-commitment')?.checked;
   const day=Number(document.getElementById(prefix+'-payday')?.value||0);
-  if(!day||!rjFormUsesNewPolicy(prefix,ignorePreview))return 0;
+  if(!committed||!day||!rjFormUsesNewPolicy(prefix,ignorePreview))return 0;
   if(day>=1&&day<=5)return 7;
   if(day>=6&&day<=10)return 4;
   return 0;
@@ -5359,7 +5369,8 @@ function readForm(p){
     attendedDuration:document.getElementById(p+'-attended-duration')?.value||'',
     kdvDahil:document.getElementById(p+'-kdv').value==='1',
     ...readBillingModel(p),
-    payDay:document.getElementById(p+'-payday').value||'',
+    discountCommitment:!!document.getElementById(p+'-discount-commitment')?.checked,
+    payDay:(document.getElementById(p+'-discount-commitment')?.checked?(document.getElementById(p+'-payday').value||'20'):'20'),
     eduStart:(document.getElementById(p+'-since')||{}).value||'',
     payDayNote:document.getElementById(p+'-payday-note').value||'',
     payLegacyDay:(()=>{const el=document.getElementById(p+'-pay-legacy');const v=el?parseInt(el.value,10):NaN;return (v>=1&&v<=31)?v:null;})(),
@@ -5449,6 +5460,7 @@ function fillEdit(){
   if(s.policyAcceptance?.accepted){document.getElementById('e-accept-name').value=s.policyAcceptance.signerName||'';document.getElementById('e-accept-role').value=s.policyAcceptance.signerRole||'Veli';document.getElementById('e-accept-check').checked=true;rjRestoreSignature('e',s.policyAcceptance.signatureData||'');}else{document.getElementById('e-accept-name').value='';document.getElementById('e-accept-sign').value='';document.getElementById('e-accept-check').checked=false;rjClearSignature('e');}
   document.querySelectorAll('#e-kdv-btns .pr-btn').forEach(b=>b.classList.toggle('sel',b.dataset.v===(s.kdvDahil?'1':'0')));
   payUiSet('e',s);
+  const dc=document.getElementById('e-discount-commitment');if(dc)dc.checked=!!s.discountCommitment;
   try{const lg=document.getElementById('e-pay-legacy');if(lg){lg.value=s.payLegacyDay||'';lg.placeholder=String(payLegacyDay(Object.assign({},s,{payLegacyDay:null})));}}catch(e){}
   document.getElementById('e-mom-name').value=s.momName||'';
   document.getElementById('e-mom-phone').value=s.momPhone||'';
@@ -5704,6 +5716,7 @@ function earlyPctFor(pays,y,m,st,dd){
   if(st&&st.billingMode==='attended')return 0; // Erken ödeme indirimi yalnızca aylık sabit model içindir.
   const r=earlyRaw(pays,y,m);
   if(!st||r.first===99||r.mk<EARLY_NEW_START.slice(0,7))return r.best;   // öğrenci yok / eski kural dönemi
+  if(!st.discountCommitment)return 0; // 1 Şubat 2027 sonrası yeni indirim için yüz yüze taahhüt şartı
   const g=graceActiveFor(dd,r.mk);
   if(g&&r.first<=(parseInt(g.day,10)||20))return Math.max(r.best,parseInt(g.pct,10)||0);
   const D=payDueDayIn(st,y,m);
