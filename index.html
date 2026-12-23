@@ -13608,19 +13608,41 @@ async function publicPage(t){
          msg.style.color='#b91c1c';msg.textContent='Bu bağlantının süresi dolmuş. Kurumdan yeni bağlantı isteyin.';
          btn.disabled=true;btn.textContent='BAĞLANTI SÜRESİ DOLDU';return;
        }
+       // Bazı RTDB istemci durumlarında transaction updater ilk çağrıda null
+       // alabiliyor. Sunucudan az önce okunan doğrulanmış snapshot'ı yedek
+       // başlangıç olarak kullan; sunucudaki gerçek değer değişmişse RTDB
+       // transaction mekanizması updater'ı güncel değerle yeniden çalıştırır.
        const result=await ref.transaction(cur=>{
-         if(!cur||cur.status!=='pending'||cur.response)return;
-         return {...cur,response,status:'completed',completedAt:response.acceptedAt};
-       });
+         const base=(cur===null||typeof cur==='undefined')?latest:cur;
+         if(!base||base.status!=='pending'||base.response)return;
+         if(Date.now()>Number(base.expiresAt||0))return;
+         return {...base,response,status:'completed',completedAt:response.acceptedAt};
+       }, null, false);
        if(!result.committed){
          const after=(await ref.once('value')).val();
          msg.style.color='#b91c1c';
-         msg.textContent=after?.status==='completed'?'Bu bağlantı başka bir işlemde zaten tamamlanmış.':'Onay şu anda kaydedilemedi. Sayfayı yenileyip tekrar deneyin veya kurumdan yeni bağlantı isteyin.';
+         if(!after){
+           msg.textContent='Bağlantı kaydı Firebase üzerinde artık bulunamıyor. Yönetim ekranından yeni bağlantı oluşturun.';
+         }else if(after.status==='completed'||after.response?.accepted){
+           msg.textContent='Bu bağlantı daha önce tamamlanmış. Yeni dönem için yönetim ekranından yeni bağlantı oluşturun.';
+         }else if(Date.now()>Number(after.expiresAt||0)){
+           msg.textContent='Bu bağlantının süresi dolmuş. Yönetim ekranından yeni bağlantı oluşturun.';
+         }else{
+           msg.textContent='Firebase işlemi tamamlamadı. Bağlantı hâlâ beklemede. Lütfen tekrar deneyin. Teknik durum: '+String(after.status||'durum belirtilmemiş')+'.';
+         }
          btn.disabled=false;btn.textContent='ONAYI TEKRAR DENE';return;
        }
        host.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:42px">✓</div><h2 style="color:#166534;margin:8px 0">Onayınız kaydedildi</h2><p style="font-size:13px;line-height:1.6;color:#475569">İmzanız ve kabul ettiğiniz bilgilendirme metni RockJazz sistemine iletildi. Belge kopyanız için kurumla iletişime geçebilirsiniz.</p><button id="rj-public-pdf" style="margin-top:15px;padding:12px 18px;border:0;border-radius:9px;background:#1e3a8a;color:#fff;font-weight:700">Onay belgesini yazdır / PDF kaydet</button></div>';
        $('rj-public-pdf').onclick=()=>printAcceptance(snap,response);
-     }catch(e){msg.style.color='#b91c1c';msg.textContent='Kayıt yapılamadı. Lütfen bağlantıyı gönderen kurumla iletişime geçin. ('+(e.message||e)+')';btn.disabled=false;btn.textContent='ONAYLIYORUM VE İMZALIYORUM';}
+     }catch(e){
+       console.error('RockJazz remote acceptance save failed:',e);
+       msg.style.color='#b91c1c';
+       const code=String(e.code||'');
+       msg.textContent=(code.includes('permission-denied')||String(e.message||'').toLowerCase().includes('permission'))
+         ?'Firebase güvenlik kuralları bu bağlantının güncellenmesine izin vermedi. Yönetici Firebase Realtime Database yazma izinlerini kontrol etmelidir. ('+(e.message||code)+')'
+         :'Onay kaydedilemedi. İnternet bağlantısını kontrol edip tekrar deneyin. Teknik bilgi: '+(e.message||code||'Bilinmeyen Firebase hatası');
+       btn.disabled=false;btn.textContent='ONAYI TEKRAR DENE';
+     }
    };
  }catch(e){host.innerHTML='<b>Bağlantı yüklenemedi.</b><p>İnternet bağlantınızı kontrol edip yeniden deneyin.</p><small>'+esc(e.message||e)+'</small>';}
 }
