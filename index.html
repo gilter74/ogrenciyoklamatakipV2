@@ -2032,7 +2032,7 @@ body{
       <div><label class="lbl">Ad *</label><input id="r-name" placeholder="Adı" oninput="ce('r-name','r-err-name')"><div class="err-msg" id="r-err-name"></div></div>
       <div><label class="lbl">Soyad *</label><input id="r-surname" placeholder="Soyadı" oninput="ce('r-surname','r-err-surname')"><div class="err-msg" id="r-err-surname"></div></div>
     </div>
-    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="r-phone" type="tel" placeholder="0500 000 00 00"></div>
+    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="r-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
     <div class="mb14">
       <label class="lbl">Eğitim Türü *</label>
       <select id="r-edu" onchange="ce('r-edu','r-err-edu')">
@@ -2261,19 +2261,20 @@ body{
     <div class="section-lbl">👩 Anne Bilgileri</div>
     <div class="pg mb14">
       <div><label class="lbl">Anne Adı Soyadı</label><input id="r-mom-name" placeholder="Anne adı soyadı"></div>
-      <div><label class="lbl">Anne Telefonu</label><input id="r-mom-phone" type="tel" placeholder="0500 000 00 00"></div>
+      <div><label class="lbl">Anne Telefonu</label><input id="r-mom-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">👨 Baba Bilgileri</div>
     <div class="pg mb24">
       <div><label class="lbl">Baba Adı Soyadı</label><input id="r-dad-name" placeholder="Baba adı soyadı"></div>
-      <div><label class="lbl">Baba Telefonu</label><input id="r-dad-phone" type="tel" placeholder="0500 000 00 00"></div>
+      <div><label class="lbl">Baba Telefonu</label><input id="r-dad-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">📞 Acil Durumda Ulaşılabilecek Yakın</div>
     <div class="pg mb14">
       <div><label class="lbl">Yakının Adı Soyadı</label><input id="r-other-contact-name" placeholder="Adı soyadı"></div>
       <div><label class="lbl">Yakınlık Derecesi</label><input id="r-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
-      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="r-other-contact-phone" type="tel" placeholder="0500 000 00 00"></div>
+      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="r-other-contact-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
+    <div id="r-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-purple" style="width:100%;padding:14px;font-size:16px" onclick="saveReg()">✅ Kaydı Tamamla</button>
   </div>
 </div>
@@ -2288,7 +2289,7 @@ body{
       <div><label class="lbl">Ad *</label><input id="e-name" oninput="ce('e-name','e-err-name')"><div class="err-msg" id="e-err-name"></div></div>
       <div><label class="lbl">Soyad *</label><input id="e-surname" oninput="ce('e-surname','e-err-surname')"><div class="err-msg" id="e-err-surname"></div></div>
     </div>
-    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="e-phone" type="tel"></div>
+    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="e-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
     <div class="mb14"><label class="lbl">🗓️ Başlangıç Ayı</label><input id="e-start" type="month" style="font-weight:700"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Kayıt Tarihi'nden bağımsızdır (ekimde kayıt, kasımda başlangıç olabilir). Başlangıç ayı kayıt ayından sonraysa ödeme/yoklama o aydan başlar, ders saatleri programdan çıkar ve o ay gelince otomatik eklenir. Kayıt ayında başlıyorsa kayıt tarihindeki istisna kuralları geçerlidir.</div></div>
     <div class="mb14"><label class="lbl">🎓 Eğitime Başlama Tarihi</label><input id="e-since" type="date" style="font-weight:700"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Gerçek ilk eğitim tarihi (isteğe bağlı). Öğrenci kartında geçen süre yıl/ay/gün olarak görünür; kayıt tarihinden bağımsızdır.</div></div>
     <div class="mb14"><label class="lbl">📅 Kayıt Tarihi</label><input id="e-reg" type="date"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Gerçek kayıt tarihi. Başlangıç ayı kayıt ayıyla aynıysa (ya da boşsa) ödeme takvimi ve yoklama bu tarihe göre başlar.</div></div>
@@ -2512,19 +2513,20 @@ body{
     <div class="section-lbl">👩 Anne Bilgileri</div>
     <div class="pg mb14">
       <div><label class="lbl">Anne Adı Soyadı</label><input id="e-mom-name"></div>
-      <div><label class="lbl">Anne Telefonu</label><input id="e-mom-phone" type="tel"></div>
+      <div><label class="lbl">Anne Telefonu</label><input id="e-mom-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">👨 Baba Bilgileri</div>
     <div class="pg mb24">
       <div><label class="lbl">Baba Adı Soyadı</label><input id="e-dad-name"></div>
-      <div><label class="lbl">Baba Telefonu</label><input id="e-dad-phone" type="tel"></div>
+      <div><label class="lbl">Baba Telefonu</label><input id="e-dad-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">📞 Acil Durumda Ulaşılabilecek Yakın</div>
     <div class="pg mb14">
       <div><label class="lbl">Yakının Adı Soyadı</label><input id="e-other-contact-name" placeholder="Adı soyadı"></div>
       <div><label class="lbl">Yakınlık Derecesi</label><input id="e-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
-      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="e-other-contact-phone" type="tel" placeholder="0500 000 00 00"></div>
+      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="e-other-contact-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
     </div>
+    <div id="e-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-orange" style="width:100%;padding:14px;font-size:16px" onclick="saveEdit()">💾 Değişiklikleri Kaydet</button>
   </div>
 </div>
@@ -5451,6 +5453,25 @@ function rjCreateAcceptance(prefix){
   return {version:RJ_ACCEPTANCE_VERSION,text:RJ_ACCEPTANCE_TEXT,signerName:a.name,signerRole:a.role,typedSignature:'El ile imza',signatureData:a.sign,accepted:true,acceptedAt:new Date().toISOString(),method:'drawn-signature-checkbox'};
 }
 
+function rjPhonePrefix(el){
+  if(!el)return;
+  let v=String(el.value||'').replace(/[^0-9+]/g,'');
+  if(v && !v.startsWith('0') && !v.startsWith('+'))v='0'+v;
+  if(v.length>16)v=v.slice(0,16);
+  if(el.value!==v)el.value=v;
+}
+function rjPhoneValue(id){
+  const v=String(document.getElementById(id)?.value||'').trim();
+  return v==='0'?'':v;
+}
+function rjShowValidationSummary(prefix,items){
+  const box=document.getElementById(prefix+'-validation-summary');
+  if(!box)return;
+  if(!items||!items.length){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  box.innerHTML='<div style="font-size:16px;margin-bottom:6px">⚠️ KAYIT TAMAMLANAMADI — EKSİKLERİ KONTROL EDİN</div><ul style="margin:0;padding-left:22px">'+items.map(x=>'<li>'+String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</li>').join('')+'</ul><div style="margin-top:7px;font-weight:600">Eksik alanları tamamladıktan sonra yeniden kaydedin.</div>';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+}
 function readForm(p){
   return{
     ...((window.RockJazzPriceIntegration?.tariffData(p))||{}),
@@ -5460,7 +5481,7 @@ function readForm(p){
     programStartMonth:((document.getElementById(p+'-program-start')||{}).value||'').trim()||((document.getElementById(p+'-start')||{}).value||'').trim()||new Date().toISOString().slice(0,7),
     name:document.getElementById(p+'-name').value.trim(),
     surname:document.getElementById(p+'-surname').value.trim(),
-    phone:document.getElementById(p+'-phone').value.trim(),
+    phone:rjPhoneValue(p+'-phone'),
     education:document.getElementById(p+'-edu').value,
     program:document.getElementById(p+'-prog').value,
     pkg:document.getElementById(p+'-pkg').value||'',
@@ -5476,11 +5497,11 @@ function readForm(p){
     payDayNote:document.getElementById(p+'-payday-note').value||'',
     payLegacyDay:(()=>{const el=document.getElementById(p+'-pay-legacy');const v=el?parseInt(el.value,10):NaN;return (v>=1&&v<=31)?v:null;})(),
     momName:document.getElementById(p+'-mom-name').value.trim(),
-    momPhone:document.getElementById(p+'-mom-phone').value.trim(),
+    momPhone:rjPhoneValue(p+'-mom-phone'),
     dadName:document.getElementById(p+'-dad-name').value.trim(),
-    dadPhone:document.getElementById(p+'-dad-phone').value.trim(),
+    dadPhone:rjPhoneValue(p+'-dad-phone'),
     otherContactName:document.getElementById(p+'-other-contact-name')?.value.trim()||'',
-    otherContactPhone:document.getElementById(p+'-other-contact-phone')?.value.trim()||'',
+    otherContactPhone:rjPhoneValue(p+'-other-contact-phone'),
     otherContactRelation:document.getElementById(p+'-other-contact-relation')?.value.trim()||'',
     schedule:collectSched(p),
   };
@@ -5488,30 +5509,35 @@ function readForm(p){
 
 function validate(d,p){
   let ok=true;
+  const errors=[];
+  rjShowValidationSummary(p,[]);
   const existingForEdit=p==='e'?students.find(x=>String(x.id)===String(curId))?.policyAcceptance:null;
   const hasNewAcceptance=!!rjCreateAcceptance(p);
   const remoteToken=(document.getElementById(p+'-remote-token')?.value||'').trim();
-  if(!existingForEdit&&!hasNewAcceptance&&!remoteToken&&!rjValidateAcceptance(p))ok=false;
-  if(hasNewAcceptance&&!rjValidateAcceptance(p))ok=false;
+  // Uzaktan bağlantı oluşturulduysa kurum personelinden isim/imza istenmez.
+  // Veli kendi cihazında bağlantıyı açıp adını, imzasını ve onayını tamamlar.
+  if(!existingForEdit&&!hasNewAcceptance&&!remoteToken&&!rjValidateAcceptance(p)){ok=false;errors.push('Veli/kursiyer adı, yerel imza ve onay eksik. Uzaktan onay alacaksanız önce “Veli onay bağlantısı oluştur” düğmesine basın.');}
+  if(hasNewAcceptance&&!rjValidateAcceptance(p)){ok=false;errors.push('Veli/kursiyer kabul kaydındaki ad, imza veya onay kutusu eksik. Uzaktan onay alacaksanız bağlantı oluşturun.');}
   if(d.exMonth&&(!d.exMonth.ym||!(d.exMonth.amount>=0)||isNaN(d.exMonth.amount)||!d.exMonth.note)){showConf('İstisna için ay, ücret tutarı ve açıklama girin.','⚠️','Tamam',()=>{});return false;}
   const ep=p==='r'?'r-err-':'e-err-';
-  const chk=(v,iid,eid,msg)=>{if(!v){document.getElementById(iid).classList.add('err');document.getElementById(eid).textContent='⚠ '+msg;ok=false;}};
+  const chk=(v,iid,eid,msg)=>{if(!v){const el=document.getElementById(iid);if(el)el.classList.add('err');const em=document.getElementById(eid);if(em)em.textContent='⚠ '+msg;errors.push(msg);ok=false;}else{const el=document.getElementById(iid);if(el)el.classList.remove('err');const em=document.getElementById(eid);if(em)em.textContent='';}};
   chk(d.name,    p+'-name',    ep+'name',    'Ad zorunludur');
   chk(d.surname, p+'-surname',ep+'surname','Soyad zorunludur');
   chk(d.education,p+'-edu',   ep+'edu',     'Eğitim türü seçin');
   chk(d.program, p+'-prog',   ep+'prog',    'Program seçin');
-  if(p==='r'&&!d.pkg){const el=document.getElementById('r-err-pkg');if(el)el.textContent='⚠ Paket / ödeme şekli seçin';ok=false;}
-  if(d.billingMode==='monthly'&&!d.newTariffEffectiveFrom){showConf('1 Şubat 2027 yeni tarifesi eşleşmedi. Fiyat Güncelleyici verisini bekleyin veya 1 Şubat için manuel yeni fiyat girin; yeni tarife kaydedilmeden işlem tamamlanamaz.','⚠️','Tamam',()=>{});return false;}
+  if(p==='r'&&!d.pkg){const el=document.getElementById('r-err-pkg');if(el)el.textContent='⚠ Paket / ödeme şekli seçin';errors.push('Paket / ödeme şekli seçin.');ok=false;}
+  if(d.billingMode==='monthly'&&!d.newTariffEffectiveFrom){errors.push('1 Şubat 2027 yeni tarifesi eşleşmedi. Fiyat Güncelleyici verisini veya manuel yeni fiyatı tamamlayın.');ok=false;}
   if(p==='r'&&d.billingMode==='monthly'){
     const slots=d.schedule||[],uniqueDays=new Set(slots.map(x=>x.day));
-    if(!slots.length){showConf('Program ödül ve ders sayısını doğru hesaplayabilmek için haftalık ders günlerini ekleyin.','⚠️','Tamam',()=>{});return false;}
-    if(slots.length>3||uniqueDays.size!==slots.length){showConf('Haftalık ders programında 1, 2 veya 3 farklı ders günü seçilmelidir. Aynı gün için birden fazla satır eklemeyin.','⚠️','Tamam',()=>{});return false;}
+    if(!slots.length){errors.push('Haftalık ders günü ve saatlerini ekleyin.');ok=false;}
+    if(slots.length>3||uniqueDays.size!==slots.length){errors.push('Haftalık ders programında 1, 2 veya 3 farklı gün seçin; aynı günü iki kez eklemeyin.');ok=false;}
   }
   const _eb=document.getElementById(p+'-pr-exc-box');
   if(_eb&&_eb.style.display!=='none'){
-    if(!(parseInt(d.payDay,10)>=PAY_MAX_DAY+1)){showConf('Özel durum için ayın 21–31. günlerinden birini yazın.','⚠️','Tamam',()=>{});return false;}
-    if(!String(d.payDayNote||'').trim()){showConf('Özel durum için açıklama yazın.','⚠️','Tamam',()=>{});return false;}
-  }else if(p==='r'&&d.billingMode==='monthly'&&!d.payDay){showConf('Ödeme taahhüdü için ayın hangi günü olacağını seçin (1–20).','⚠️','Tamam',()=>{});return false;}
+    if(!(parseInt(d.payDay,10)>=PAY_MAX_DAY+1)){errors.push('Özel ödeme günü için 21–31 arasında bir gün seçin.');ok=false;}
+    if(!String(d.payDayNote||'').trim()){errors.push('Özel ödeme durumu için açıklama yazın.');ok=false;}
+  }else if(p==='r'&&d.billingMode==='monthly'&&!d.payDay){errors.push('Ödeme taahhüt gününü 1–20 arasında seçin.');ok=false;}
+  if(!ok)rjShowValidationSummary(p,errors);
   return ok;
 }
 
@@ -5548,7 +5574,7 @@ function fillEdit(){
   const s=students.find(x=>x.id===curId);if(!s)return;
   document.getElementById('e-name').value=s.name||'';
   document.getElementById('e-surname').value=s.surname||'';
-  document.getElementById('e-phone').value=s.phone||'';
+  document.getElementById('e-phone').value=s.phone||'0';
   const keepOpt=(id,v)=>{const el=document.getElementById(id);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.textContent=v;el.appendChild(o);}el.value=v||'';};
   const editEducation=/satranc/i.test(String(s.education||''))?'♟ Satranç':s.education;
   keepOpt('e-edu',editEducation);
@@ -5570,11 +5596,11 @@ function fillEdit(){
   const dc=document.getElementById('e-discount-commitment');if(dc)dc.checked=!!s.discountCommitment;
   try{const lg=document.getElementById('e-pay-legacy');if(lg){lg.value=s.payLegacyDay||'';lg.placeholder=String(payLegacyDay(Object.assign({},s,{payLegacyDay:null})));}}catch(e){}
   document.getElementById('e-mom-name').value=s.momName||'';
-  document.getElementById('e-mom-phone').value=s.momPhone||'';
+  document.getElementById('e-mom-phone').value=s.momPhone||'0';
   document.getElementById('e-dad-name').value=s.dadName||'';
-  document.getElementById('e-dad-phone').value=s.dadPhone||'';
+  document.getElementById('e-dad-phone').value=s.dadPhone||'0';
   document.getElementById('e-other-contact-name').value=s.otherContactName||'';
-  document.getElementById('e-other-contact-phone').value=s.otherContactPhone||'';
+  document.getElementById('e-other-contact-phone').value=s.otherContactPhone||'0';
   document.getElementById('e-other-contact-relation').value=s.otherContactRelation||'';
   renderSchedRows('e',s.pendingSchedule||s.schedule||[]);
   window.RockJazzPriceIntegration?.apply('e');
@@ -13548,7 +13574,7 @@ function addAdminControls(){
    const panel=$(p+'-accept-panel');if(!panel||$(p+'-remote-tools'))return;
    const h=document.createElement('input');h.type='hidden';h.id=p+'-remote-token';h.value='';panel.appendChild(h);
    const box=document.createElement('div');box.id=p+'-remote-tools';box.style.cssText='margin-top:12px;padding:12px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff';
-   box.innerHTML='<div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:5px">🌐 Uzaktan veli onayı ve imza</div><p style="font-size:11px;line-height:1.5;color:#475569;margin-bottom:9px">Veliye özel bağlantı oluşturun. Veli metni okuyup onaylayarak imza atar. Bağlantıyı alan kişi işlem yapabilir; link yöntemi tek başına kişinin kimliğini doğrulamaz.</p><button type="button" class="btn btn-blue btn-sm" style="width:100%;justify-content:center" id="'+p+'-remote-create">🔗 Veli onay bağlantısı oluştur</button><div id="'+p+'-remote-result" style="font-size:11px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere"></div>';
+   box.innerHTML='<div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:5px">🌐 Uzaktan veli onayı ve imza</div><p style="font-size:11px;line-height:1.5;color:#475569;margin-bottom:9px">Veliye özel bağlantı oluşturun. Bağlantı oluşturulduktan sonra bu ekranda sizin ad/imza girmeniz gerekmez; veli kendi telefonundan adını yazar, imza atar ve onaylar. Onay tamamlandığında belge öğrenci kartına aktarılır. Link yöntemi tek başına kişinin kimliğini doğrulamaz.</p><button type="button" class="btn btn-blue btn-sm" style="width:100%;justify-content:center" id="'+p+'-remote-create">🔗 Veli onay bağlantısı oluştur</button><div id="'+p+'-remote-result" style="font-size:11px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere"></div>';
    panel.appendChild(box);
    $(p+'-remote-create').addEventListener('click',()=>createLink(p));
  });
@@ -13582,7 +13608,7 @@ async function publicPage(t){
    if(snap.status==='completed'||snap.response?.accepted){host.innerHTML='<b style="color:#166534">Bu onay işlemi daha önce tamamlanmış.</b><p>Yeni bir imza gönderilemez.</p>';return;}
    if(Date.now()>Number(snap.expiresAt||0)){host.innerHTML='<b style="color:#b91c1c">Bu bağlantının süresi dolmuş. Lütfen kurumla iletişime geçin.</b>';return;}
    const st=snap.student||{};
-   host.innerHTML='<section style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:13px;line-height:1.8;font-size:13px"><b>Öğrenci:</b> '+esc((st.name||'')+' '+(st.surname||''))+'<br><b>Eğitim:</b> '+esc(st.education||'—')+'<br><b>Ders programı:</b> '+esc(st.program||'—')+'<br><b>Program süresi:</b> '+esc(st.programMonths||1)+' ay<br><b>Program başlangıcı:</b> '+esc(st.programStartMonth||'—')+'<br><b>Ödeme taahhüt günü:</b> Ayın '+esc(st.payDay||20)+'’si</section><h2 style="font-size:16px;margin:18px 0 8px">Bilgilendirme ve kabul koşulları</h2><div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px">'+esc(snap.policyText||'')+'</div><p style="font-size:12px;line-height:1.6;color:#475569;margin:12px 0">Bu bağlantı, bağlantıya erişen kişinin beyanını ve imza işlemini kaydeder. Tek başına kimlik doğrulaması veya 5070 sayılı Kanun kapsamındaki güvenli elektronik imza yerine geçmez.</p><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 6px">Onay veren kişinin adı soyadı</label><input id="rj-public-name" autocomplete="name" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px" placeholder="Adı soyadı"><label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">Yakınlık / sıfat</label><select id="rj-public-role" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"><option value="Veli / yasal temsilci">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 7px">İmzanız (parmak veya kalem ile)</label>'+signatureCanvasMarkup()+'<label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;margin:15px 0"><input id="rj-public-check" type="checkbox" style="width:19px;height:19px;flex:none"><span>Bilgilendirme metnini okudum, anladım. Koşulları kendi irademle kabul ediyorum ve verdiğim bilgilerin doğru olduğunu onaylıyorum.</span></label><button id="rj-public-submit" style="width:100%;padding:14px;border:0;border-radius:10px;background:#176b45;color:#fff;font-size:14px;font-weight:800">ONAYLIYORUM VE İMZALIYORUM</button><div id="rj-public-msg" role="status" style="font-size:12px;margin-top:10px"></div>';
+   host.innerHTML='<section style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:13px;line-height:1.8;font-size:13px"><b>Öğrenci:</b> '+esc((st.name||'')+' '+(st.surname||''))+'<br><b>Eğitim:</b> '+esc(st.education||'—')+'<br><b>Ders programı:</b> '+esc(st.program||'—')+'<br><b>Program süresi:</b> '+esc(st.programMonths||1)+' ay<br><b>Program başlangıcı:</b> '+esc(st.programStartMonth||'—')+'<br><b>Ödeme taahhüt günü:</b> Ayın '+esc(st.payDay||20)+'’si</section><h2 style="font-size:16px;margin:18px 0 8px">Bilgilendirme ve kabul koşulları</h2><div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px">'+esc(snap.policyText||'')+'</div><p style="font-size:12px;line-height:1.6;color:#475569;margin:12px 0">Bu bağlantı, bağlantıya erişen kişinin beyanını ve imza işlemini kaydeder. Tek başına kimlik doğrulaması veya 5070 sayılı Kanun kapsamındaki güvenli elektronik imza yerine geçmez.</p><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 6px">Onay veren kişinin adı soyadı</label><input id="rj-public-name" autocomplete="name" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px" placeholder="Adı soyadı"><label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">Yakınlık / sıfat</label><select id="rj-public-role" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"><option value="Veli / yasal temsilci">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 7px">İmzanız (parmak veya kalem ile)</label>'+signatureCanvasMarkup()+'<label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;margin:15px 0"><input id="rj-public-check" type="checkbox" style="width:19px;height:19px;flex:none"><span>Bilgilendirme metnini okudum, anladım. Koşulları kendi irademle kabul ediyorum ve verdiğim bilgilerin doğru olduğunu onaylıyorum.</span></label><button id="rj-public-submit" style="width:100%;padding:14px;border:0;border-radius:10px;background:#176b45;color:#fff;font-size:14px;font-weight:800">ONAYLIYORUM VE İMZALIYORUM</button><div id="rj-public-msg" role="alert" aria-live="assertive" style="display:none;margin-top:12px;padding:14px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>';
    const c=$('rj-public-sign'),ctx=c.getContext('2d');let drawing=false,ink=false;
    const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
    c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1);ctx.strokeStyle='#172554';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();ink=true;});
@@ -13591,7 +13617,20 @@ async function publicPage(t){
    $('rj-public-clear').onclick=()=>{ctx.clearRect(0,0,c.width,c.height);ink=false;};
    $('rj-public-submit').onclick=async()=>{
      const name=$('rj-public-name').value.trim(),role=$('rj-public-role').value,checked=$('rj-public-check').checked,msg=$('rj-public-msg'),btn=$('rj-public-submit');
-     if(!name||!checked||!ink){msg.style.color='#b91c1c';msg.textContent='Ad soyad, imza ve onay kutusu zorunludur.';return;}
+     if(!name||!checked||!ink){
+       const missing=[];
+       if(!name){missing.push('Adı soyadı yazın.');$('rj-public-name').style.border='2px solid #dc2626';}
+       else $('rj-public-name').style.border='1px solid #cbd5e1';
+       if(!ink)missing.push('İmza alanına parmağınızla veya kalemle imza atın.');
+       if(!checked)missing.push('“Okudum ve kabul ediyorum” kutusunu işaretleyin.');
+       msg.style.display='block';
+       msg.innerHTML='<div style="font-size:16px;margin-bottom:6px">⚠️ ONAY GÖNDERİLEMEDİ — EKSİK BİLGİ VAR</div><ul style="margin:0;padding-left:22px">'+missing.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+       msg.scrollIntoView({behavior:'smooth',block:'center'});
+       if(!name)$('rj-public-name').focus();
+       return;
+     }
+     $('rj-public-name').style.border='1px solid #cbd5e1';
+     msg.style.display='none';
      btn.disabled=true;btn.textContent='Onay kaydediliyor…';
      const response={accepted:true,signerName:name,signerRole:role,signatureData:c.toDataURL('image/png'),acceptedAt:new Date().toISOString(),method:'remote-link-drawn-signature-checkbox',version:snap.policyVersion,text:snap.policyText,linkToken:t};
      try{
