@@ -2032,7 +2032,7 @@ body{
       <div><label class="lbl">Ad *</label><input id="r-name" placeholder="Adı" oninput="ce('r-name','r-err-name')"><div class="err-msg" id="r-err-name"></div></div>
       <div><label class="lbl">Soyad *</label><input id="r-surname" placeholder="Soyadı" oninput="ce('r-surname','r-err-surname')"><div class="err-msg" id="r-err-surname"></div></div>
     </div>
-    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="r-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
+    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="r-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     <div class="mb14">
       <label class="lbl">Eğitim Türü *</label>
       <select id="r-edu" onchange="ce('r-edu','r-err-edu')">
@@ -2261,18 +2261,18 @@ body{
     <div class="section-lbl">👩 Anne Bilgileri</div>
     <div class="pg mb14">
       <div><label class="lbl">Anne Adı Soyadı</label><input id="r-mom-name" placeholder="Anne adı soyadı"></div>
-      <div><label class="lbl">Anne Telefonu</label><input id="r-mom-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div><label class="lbl">Anne Telefonu</label><input id="r-mom-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">👨 Baba Bilgileri</div>
     <div class="pg mb24">
       <div><label class="lbl">Baba Adı Soyadı</label><input id="r-dad-name" placeholder="Baba adı soyadı"></div>
-      <div><label class="lbl">Baba Telefonu</label><input id="r-dad-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div><label class="lbl">Baba Telefonu</label><input id="r-dad-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">📞 Acil Durumda Ulaşılabilecek Yakın</div>
     <div class="pg mb14">
       <div><label class="lbl">Yakının Adı Soyadı</label><input id="r-other-contact-name" placeholder="Adı soyadı"></div>
       <div><label class="lbl">Yakınlık Derecesi</label><input id="r-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
-      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="r-other-contact-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="r-other-contact-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div id="r-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-purple" style="width:100%;padding:14px;font-size:16px" onclick="saveReg()">✅ Kaydı Tamamla</button>
@@ -2289,7 +2289,7 @@ body{
       <div><label class="lbl">Ad *</label><input id="e-name" oninput="ce('e-name','e-err-name')"><div class="err-msg" id="e-err-name"></div></div>
       <div><label class="lbl">Soyad *</label><input id="e-surname" oninput="ce('e-surname','e-err-surname')"><div class="err-msg" id="e-err-surname"></div></div>
     </div>
-    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="e-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
+    <div class="mb14"><label class="lbl">Öğrenci Telefonu</label><input id="e-phone" type="tel" value="+90 " oninput="rjPhonePrefix(this)"></div>
     <div class="mb14"><label class="lbl">🗓️ Başlangıç Ayı</label><input id="e-start" type="month" style="font-weight:700"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Kayıt Tarihi'nden bağımsızdır (ekimde kayıt, kasımda başlangıç olabilir). Başlangıç ayı kayıt ayından sonraysa ödeme/yoklama o aydan başlar, ders saatleri programdan çıkar ve o ay gelince otomatik eklenir. Kayıt ayında başlıyorsa kayıt tarihindeki istisna kuralları geçerlidir.</div></div>
     <div class="mb14"><label class="lbl">🎓 Eğitime Başlama Tarihi</label><input id="e-since" type="date" style="font-weight:700"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Gerçek ilk eğitim tarihi (isteğe bağlı). Öğrenci kartında geçen süre yıl/ay/gün olarak görünür; kayıt tarihinden bağımsızdır.</div></div>
     <div class="mb14"><label class="lbl">📅 Kayıt Tarihi</label><input id="e-reg" type="date"><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">Gerçek kayıt tarihi. Başlangıç ayı kayıt ayıyla aynıysa (ya da boşsa) ödeme takvimi ve yoklama bu tarihe göre başlar.</div></div>
@@ -2513,18 +2513,18 @@ body{
     <div class="section-lbl">👩 Anne Bilgileri</div>
     <div class="pg mb14">
       <div><label class="lbl">Anne Adı Soyadı</label><input id="e-mom-name"></div>
-      <div><label class="lbl">Anne Telefonu</label><input id="e-mom-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div><label class="lbl">Anne Telefonu</label><input id="e-mom-phone" type="tel" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">👨 Baba Bilgileri</div>
     <div class="pg mb24">
       <div><label class="lbl">Baba Adı Soyadı</label><input id="e-dad-name"></div>
-      <div><label class="lbl">Baba Telefonu</label><input id="e-dad-phone" type="tel" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div><label class="lbl">Baba Telefonu</label><input id="e-dad-phone" type="tel" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div class="section-lbl">📞 Acil Durumda Ulaşılabilecek Yakın</div>
     <div class="pg mb14">
       <div><label class="lbl">Yakının Adı Soyadı</label><input id="e-other-contact-name" placeholder="Adı soyadı"></div>
       <div><label class="lbl">Yakınlık Derecesi</label><input id="e-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
-      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="e-other-contact-phone" type="tel" placeholder="0500 000 00 00" value="0" oninput="rjPhonePrefix(this)"></div>
+      <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="e-other-contact-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
     <div id="e-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-orange" style="width:100%;padding:14px;font-size:16px" onclick="saveEdit()">💾 Değişiklikleri Kaydet</button>
@@ -5453,16 +5453,34 @@ function rjCreateAcceptance(prefix){
   return {version:RJ_ACCEPTANCE_VERSION,text:RJ_ACCEPTANCE_TEXT,signerName:a.name,signerRole:a.role,typedSignature:'El ile imza',signatureData:a.sign,accepted:true,acceptedAt:new Date().toISOString(),method:'drawn-signature-checkbox'};
 }
 
+function rjPhoneDigits(value){
+  let d=String(value||'').replace(/\D/g,'');
+  if(d.startsWith('0090'))d=d.slice(4);
+  else if(d.startsWith('90'))d=d.slice(2);
+  if(d.startsWith('0'))d=d.slice(1);
+  return d.slice(0,10);
+}
+function rjPhoneFormatDigits(d){
+  d=String(d||'').slice(0,10);
+  let out='+90';
+  if(d.length)out+=' '+d.slice(0,3);
+  if(d.length>3)out+=' '+d.slice(3,6);
+  if(d.length>6)out+=' '+d.slice(6,8);
+  if(d.length>8)out+=' '+d.slice(8,10);
+  return out;
+}
 function rjPhonePrefix(el){
   if(!el)return;
-  let v=String(el.value||'').replace(/[^0-9+]/g,'');
-  if(v && !v.startsWith('0') && !v.startsWith('+'))v='0'+v;
-  if(v.length>16)v=v.slice(0,16);
-  if(el.value!==v)el.value=v;
+  el.value=rjPhoneFormatDigits(rjPhoneDigits(el.value));
+}
+function rjPhoneDisplay(value){
+  const digits=rjPhoneDigits(value);
+  return digits ? rjPhoneFormatDigits(digits) : '+90 ';
 }
 function rjPhoneValue(id){
-  const v=String(document.getElementById(id)?.value||'').trim();
-  return v==='0'?'':v;
+  const el=document.getElementById(id);
+  const digits=rjPhoneDigits(el?.value||'');
+  return digits ? rjPhoneFormatDigits(digits) : '';
 }
 function rjShowValidationSummary(prefix,items){
   const box=document.getElementById(prefix+'-validation-summary');
@@ -5574,7 +5592,7 @@ function fillEdit(){
   const s=students.find(x=>x.id===curId);if(!s)return;
   document.getElementById('e-name').value=s.name||'';
   document.getElementById('e-surname').value=s.surname||'';
-  document.getElementById('e-phone').value=s.phone||'0';
+  document.getElementById('e-phone').value=rjPhoneDisplay(s.phone);
   const keepOpt=(id,v)=>{const el=document.getElementById(id);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.textContent=v;el.appendChild(o);}el.value=v||'';};
   const editEducation=/satranc/i.test(String(s.education||''))?'♟ Satranç':s.education;
   keepOpt('e-edu',editEducation);
@@ -5596,11 +5614,11 @@ function fillEdit(){
   const dc=document.getElementById('e-discount-commitment');if(dc)dc.checked=!!s.discountCommitment;
   try{const lg=document.getElementById('e-pay-legacy');if(lg){lg.value=s.payLegacyDay||'';lg.placeholder=String(payLegacyDay(Object.assign({},s,{payLegacyDay:null})));}}catch(e){}
   document.getElementById('e-mom-name').value=s.momName||'';
-  document.getElementById('e-mom-phone').value=s.momPhone||'0';
+  document.getElementById('e-mom-phone').value=rjPhoneDisplay(s.momPhone);
   document.getElementById('e-dad-name').value=s.dadName||'';
-  document.getElementById('e-dad-phone').value=s.dadPhone||'0';
+  document.getElementById('e-dad-phone').value=rjPhoneDisplay(s.dadPhone);
   document.getElementById('e-other-contact-name').value=s.otherContactName||'';
-  document.getElementById('e-other-contact-phone').value=s.otherContactPhone||'0';
+  document.getElementById('e-other-contact-phone').value=rjPhoneDisplay(s.otherContactPhone);
   document.getElementById('e-other-contact-relation').value=s.otherContactRelation||'';
   renderSchedRows('e',s.pendingSchedule||s.schedule||[]);
   window.RockJazzPriceIntegration?.apply('e');
@@ -9746,7 +9764,7 @@ function prosOpen(id){
     '<div style="font-weight:800;font-size:17px;margin-bottom:4px">🗓 '+(p?'Randevuyu Düzenle':'Yeni Ön Görüşme Randevusu')+'</div>'+
     '<label style="'+L+'">Aday (öğrenci) adı soyadı *</label><input id="pf-name" value="'+g('name')+'" style="'+IST_INP+'">'+
     '<label style="'+L+'">Veli adı</label><input id="pf-parent" value="'+g('parent')+'" style="'+IST_INP+'">'+
-    '<label style="'+L+'">Veli telefonu * (WhatsApp)</label><input id="pf-phone" type="tel" value="'+g('phone')+'" placeholder="0500 000 00 00" style="'+IST_INP+'">'+
+    '<label style="'+L+'">Veli telefonu * (WhatsApp)</label><input id="pf-phone" type="tel" value="'+g('phone')+'" placeholder="+90 5XX XXX XX XX" style="'+IST_INP+'">'+
     '<label style="'+L+'">İlgilendiği branş</label><select id="pf-edu" style="'+IST_INP+'">'+eduOpts+'</select>'+
     '<div style="display:flex;gap:8px"><div style="flex:1"><label style="'+L+'">Görüşme tarihi *</label><input id="pf-date" type="date" value="'+g('date',todays())+'" style="'+IST_INP+'"></div>'+
     '<div style="flex:1"><label style="'+L+'">Saat *</label><input id="pf-time" type="time" value="'+g('time')+'" style="'+IST_INP+'"></div></div>'+
