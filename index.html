@@ -2039,8 +2039,11 @@ body{
         <option value="">— Seçin —</option>
         <option>🎸 Gitar</option><option>🪕 Bağlama</option><option>🎹 Piyano</option><option>🎹 Org</option>
         <option>🎵 Ukulele</option><option>🎤 Şan</option><option>🎼 Müzik Okullarına Hazırlık</option>
-        <option>♟ Satranç – Başlangıç</option><option>♟ Satranç – 1. Seviye</option>
-        <option>♟ Satranç – 2. Seviye</option><option>♟ Satranç – 3. ve Üzeri Seviye</option>
+        <option value="♟ Satranç">♟ Satranç</option>
+        <option value="♟ Satranç – Başlangıç" hidden>♟ Satranç – Başlangıç</option>
+        <option value="♟ Satranç – 1. Seviye" hidden>♟ Satranç – 1. Seviye</option>
+        <option value="♟ Satranç – 2. Seviye" hidden>♟ Satranç – 2. Seviye</option>
+        <option value="♟ Satranç – 3. ve Üzeri Seviye" hidden>♟ Satranç – 3. ve Üzeri Seviye</option>
         <option>🤖 Yapay Zeka – YZ-1 (7–9 yaş)</option><option>🤖 Yapay Zeka – YZ-2 (10–13 yaş)</option>
       </select>
       <div class="err-msg" id="r-err-edu"></div>
@@ -2055,6 +2058,7 @@ body{
         <option>Aylık 30 dk × 2</option><option>Aylık 40 dk</option><option>Aylık 40 dk × 2</option>
       </select>
       <div class="err-msg" id="r-err-prog"></div>
+
     </div>
     <div class="mb20">
       <label class="lbl">📦 Katılım Paketi / Ödeme Şekli *</label>
@@ -2085,11 +2089,12 @@ body{
     </div>
     <div class="section-lbl">💰 Ödeme Bilgileri</div>
     <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:11px;padding:14px 15px;margin-bottom:16px">
-      <div id="r-monthly-fee-wrap"><label class="lbl" style="color:#166534">Aylık Sabit Ders Bedeli (₺)</label>
+      <div id="r-monthly-fee-wrap"><label class="lbl" style="color:#166534">Aylık Sabit Ders Bedeli (KDV Dâhil) (₺)</label>
       <div style="display:flex;align-items:center;gap:10px;margin-top:4px;margin-bottom:14px">
         <input id="r-fee" type="number" placeholder="Örn: 800" oninput="refreshBenefitCalc('r')" style="font-size:20px;font-weight:700;color:#059669;border-color:#86efac;background:#fff;flex:1">
         <span style="font-size:22px;font-weight:700;color:#059669;flex-shrink:0">₺</span>
       </div></div>
+      
       <div id="r-lesson-fee-wrap"><label class="lbl" style="color:#166534">Ders Başı Ücret (₺) <span style="font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:#4ade80">— geldiği ders × bu ücret = hesaplama</span></label>
       <div style="display:flex;align-items:center;gap:10px;margin-top:4px;margin-bottom:14px">
         <input id="r-lesson-fee" type="number" placeholder="Örn: 150" style="font-size:20px;font-weight:700;color:#059669;border-color:#86efac;background:#fff;flex:1">
@@ -2136,6 +2141,20 @@ body{
         </div>
       </div>
     </div>
+<div class="rj-tariff-box" style="display:block;box-sizing:border-box;width:100%;max-width:100%;clear:both;grid-column:1/-1;margin:12px 0 16px;padding:16px;background:#fff;border:1px solid #dbe4ee;border-radius:12px;overflow:hidden">
+        <div id="r-price-status" aria-live="polite" style="display:none;margin-bottom:9px;padding:10px 12px;border:1px solid #b7e4c7;border-radius:9px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:700;line-height:1.5"></div>
+        <div id="r-tariff-transition" style="display:none;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:12px;line-height:1.55">
+          <div style="font-weight:800;color:#334155;margin-bottom:6px">🗓️ 1 Şubat 2027 TARİFE GEÇİŞİ</div>
+          <div id="r-tariff-transition-body"></div>
+        </div>
+        <label class="lbl" style="display:block;margin-top:12px">✍️ 1 Şubat 2027 için manuel yeni fiyat (KDV dâhil)</label>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%">
+          <input id="r-tariff-manual" type="number" min="0" step="0.01" placeholder="Otomatik eşleşme yoksa yeni fiyatı buraya yaz" style="box-sizing:border-box;width:100%;max-width:100%;flex:0 0 auto;background:#fff">
+          <button type="button" class="btn-ghost" onclick="window.RockJazzPriceIntegration?.apply('r')" style="width:100%;justify-content:center;white-space:nowrap">Uygula</button>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:5px">Manuel fiyat girilirse 1 Şubat 2027 sonrası için bu tutar kullanılır. Mevcut ücret ve geçmiş tahsilatlar değişmez.</div>
+      </div>
+
     <div class="benefit-pay-layout"><div class="benefit-pay-panel">
 <div class="section-lbl">⭐ Erken Ödeme ve Ek Ders Avantajı Hesaplayıcı</div>
     <div id="r-benefit-calc" style="background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #e7c77d;border-radius:12px;padding:13px 14px;margin:-5px 0 16px">
@@ -2181,6 +2200,14 @@ body{
       </div>
       <div id="r-benefit-result" aria-live="polite" style="margin-top:10px;background:#fff;border:1px solid #f0dfb7;border-radius:9px;padding:10px 11px;font-size:12px;line-height:1.6;color:#34465c">
         Aylık ders bedeli girildiğinde indirim ve taksit tutarları burada hesaplanır.
+      </div>
+      <div style="margin-top:10px;padding:10px 11px;border:1px dashed #94a3b8;border-radius:9px;background:#f8fafc">
+        <label style="display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;color:#334155;cursor:pointer">
+          <input id="r-show-private-net" type="checkbox" style="width:17px;height:17px;accent-color:#0f766e">
+          🔒 Yönetici görünümü: KDV ve indirimler sonrası kuruma kalan net tutarı göster
+        </label>
+        <div id="r-private-net" style="display:none;margin-top:9px;padding:10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#14532d;font-size:12px;line-height:1.6" aria-live="polite"></div>
+        <div style="font-size:10px;color:#64748b;margin-top:5px">Yalnızca bu kayıt ekranında görünür. Öğrenci kaydına yazılmaz; PDF, Excel, sözleşme ve veli/WhatsApp paylaşımlarına aktarılmaz.</div>
       </div>
       <div style="margin-top:10px;padding:10px;background:#fff;border:1px solid #f0dfb7;border-radius:9px;font-size:11px;line-height:1.5;color:#64748b">Program ödülü; seçilen süre, haftalık ders programı, yoklama ve ödeme taahhüt kayıtlarına göre takip edilir. Hediye derslerin telafisi yoktur.</div>
 
@@ -2271,8 +2298,11 @@ body{
         <option value="">— Seçin —</option>
         <option>🎸 Gitar</option><option>🪕 Bağlama</option><option>🎹 Piyano</option><option>🎹 Org</option>
         <option>🎵 Ukulele</option><option>🎤 Şan</option><option>🎼 Müzik Okullarına Hazırlık</option>
-        <option>♟ Satranç – Başlangıç</option><option>♟ Satranç – 1. Seviye</option>
-        <option>♟ Satranç – 2. Seviye</option><option>♟ Satranç – 3. ve Üzeri Seviye</option>
+        <option value="♟ Satranç">♟ Satranç</option>
+        <option value="♟ Satranç – Başlangıç" hidden>♟ Satranç – Başlangıç</option>
+        <option value="♟ Satranç – 1. Seviye" hidden>♟ Satranç – 1. Seviye</option>
+        <option value="♟ Satranç – 2. Seviye" hidden>♟ Satranç – 2. Seviye</option>
+        <option value="♟ Satranç – 3. ve Üzeri Seviye" hidden>♟ Satranç – 3. ve Üzeri Seviye</option>
         <option>🤖 Yapay Zeka – YZ-1 (7–9 yaş)</option><option>🤖 Yapay Zeka – YZ-2 (10–13 yaş)</option>
       </select>
       <div class="err-msg" id="e-err-edu"></div>
@@ -2287,6 +2317,7 @@ body{
         <option>Aylık 30 dk × 2</option><option>Aylık 40 dk</option><option>Aylık 40 dk × 2</option>
       </select>
       <div class="err-msg" id="e-err-prog"></div>
+
     </div>
     <div class="mb20">
       <label class="lbl">📦 Katılım Paketi / Ödeme Şekli</label>
@@ -2307,11 +2338,12 @@ body{
     </div>
     <div class="section-lbl">💰 Ödeme Bilgileri</div>
     <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:11px;padding:14px 15px;margin-bottom:16px">
-      <div id="e-monthly-fee-wrap"><label class="lbl" style="color:#166534">Aylık Sabit Ders Bedeli (₺)</label>
+      <div id="e-monthly-fee-wrap"><label class="lbl" style="color:#166534">Aylık Sabit Ders Bedeli (KDV Dâhil) (₺)</label>
       <div style="display:flex;align-items:center;gap:10px;margin-top:4px;margin-bottom:14px">
         <input id="e-fee" type="number" placeholder="Örn: 800" oninput="refreshBenefitCalc('e')" style="font-size:20px;font-weight:700;color:#059669;border-color:#86efac;background:#fff;flex:1">
         <span style="font-size:22px;font-weight:700;color:#059669;flex-shrink:0">₺</span>
       </div></div>
+      
       <div id="e-lesson-fee-wrap"><label class="lbl" style="color:#166534">Ders Başı Ücret (₺)</label>
       <div style="display:flex;align-items:center;gap:10px;margin-top:4px;margin-bottom:14px">
         <input id="e-lesson-fee" type="number" placeholder="Örn: 150" style="font-size:20px;font-weight:700;color:#059669;border-color:#86efac;background:#fff;flex:1">
@@ -2358,6 +2390,20 @@ body{
         </div>
       </div>
     </div>
+<div class="rj-tariff-box" style="display:block;box-sizing:border-box;width:100%;max-width:100%;clear:both;grid-column:1/-1;margin:12px 0 16px;padding:16px;background:#fff;border:1px solid #dbe4ee;border-radius:12px;overflow:hidden">
+        <div id="e-price-status" aria-live="polite" style="display:none;margin-bottom:9px;padding:10px 12px;border:1px solid #b7e4c7;border-radius:9px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:700;line-height:1.5"></div>
+        <div id="e-tariff-transition" style="display:none;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-size:12px;line-height:1.55">
+          <div style="font-weight:800;color:#334155;margin-bottom:6px">🗓️ 1 Şubat 2027 TARİFE GEÇİŞİ</div>
+          <div id="e-tariff-transition-body"></div>
+        </div>
+        <label class="lbl" style="display:block;margin-top:12px">✍️ 1 Şubat 2027 için manuel yeni fiyat (KDV dâhil)</label>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%">
+          <input id="e-tariff-manual" type="number" min="0" step="0.01" placeholder="Otomatik eşleşme yoksa yeni fiyatı buraya yaz" style="box-sizing:border-box;width:100%;max-width:100%;flex:0 0 auto;background:#fff">
+          <button type="button" class="btn-ghost" onclick="window.RockJazzPriceIntegration?.apply('e')" style="width:100%;justify-content:center;white-space:nowrap">Uygula</button>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:5px">Manuel fiyat girilirse 1 Şubat 2027 sonrası için bu tutar kullanılır. Mevcut ücret ve geçmiş tahsilatlar değişmez.</div>
+      </div>
+
     <div class="benefit-pay-layout"><div class="benefit-pay-panel">
 <div class="section-lbl">⭐ Erken Ödeme ve Ek Ders Avantajı Hesaplayıcı</div>
     <div id="e-benefit-calc" style="background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #e7c77d;border-radius:12px;padding:13px 14px;margin:-5px 0 16px">
@@ -2403,6 +2449,14 @@ body{
       </div>
       <div id="e-benefit-result" aria-live="polite" style="margin-top:10px;background:#fff;border:1px solid #f0dfb7;border-radius:9px;padding:10px 11px;font-size:12px;line-height:1.6;color:#34465c">
         Aylık ders bedeli girildiğinde indirim ve taksit tutarları burada hesaplanır.
+      </div>
+      <div style="margin-top:10px;padding:10px 11px;border:1px dashed #94a3b8;border-radius:9px;background:#f8fafc">
+        <label style="display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;color:#334155;cursor:pointer">
+          <input id="e-show-private-net" type="checkbox" style="width:17px;height:17px;accent-color:#0f766e">
+          🔒 Yönetici görünümü: KDV ve indirimler sonrası kuruma kalan net tutarı göster
+        </label>
+        <div id="e-private-net" style="display:none;margin-top:9px;padding:10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#14532d;font-size:12px;line-height:1.6" aria-live="polite"></div>
+        <div style="font-size:10px;color:#64748b;margin-top:5px">Yalnızca bu kayıt ekranında görünür. Öğrenci kaydına yazılmaz; PDF, Excel, sözleşme ve veli/WhatsApp paylaşımlarına aktarılmaz.</div>
       </div>
       <div style="margin-top:10px;padding:10px;background:#fff;border:1px solid #f0dfb7;border-radius:9px;font-size:11px;line-height:1.5;color:#64748b">Program ödülü; seçilen süre, haftalık ders programı, yoklama ve ödeme taahhüt kayıtlarına göre takip edilir. Hediye derslerin telafisi yoktur.</div>
 
@@ -4920,6 +4974,7 @@ function pkgBadge(v,big){
 }
 function selPkg(p,v){
   const h=document.getElementById(p+'-pkg');if(h)h.value=v||'';
+  if(window.RockJazzPriceIntegration)setTimeout(()=>window.RockJazzPriceIntegration.apply(p),0);
   document.querySelectorAll('#'+p+'-pkg-btns .pr-btn').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
   const er=document.getElementById(p+'-err-pkg');if(er)er.textContent='';
   if(v==='saat'){const lf=document.getElementById(p+'-lesson-fee');if(lf)lf.style.boxShadow='0 0 0 3px #fdba74';}
@@ -4966,6 +5021,11 @@ function fillExForm(p,s){
 function stuExFor(s,mk){return(s&&s.exMonth&&s.exMonth.ym===mk&&s.exMonth.amount>=0)?s.exMonth:null;}
 function rjLockedProgramFee(s,mk){
   if(!s)return 0;
+  // Tarih bazlı tarife geçişi: eski aylar eski ücrette kalır, 2027-02 ve sonrası
+  // yalnızca ayrı newTariffFee alanını kullanır. Geçmiş ödeme kayıtları değiştirilmez.
+  const effective=String(s.newTariffEffectiveFrom||'2027-02').slice(0,7);
+  const nextFee=Number(s.newTariffFee||0);
+  if(nextFee>0&&s.newTariffEffectiveFrom&&mk>=effective)return nextFee;
   const start=String(s.programStartMonth||'').slice(0,7),months=Number(s.programMonths)||0,snapshot=Number(s.programFeeSnapshot||0);
   if(!start||![1,3,6].includes(months)||!(snapshot>0))return Number(s.fee||0);
   const parts=start.split('-').map(Number),endDate=new Date(parts[0],parts[1]-1+months,1),end=endDate.getFullYear()+'-'+String(endDate.getMonth()+1).padStart(2,'0');
@@ -5098,6 +5158,43 @@ function syncBenefitFromPayday(prefix){
   win.value=String(rate);
   refreshBenefitCalc(prefix);
 }
+
+// Yöneticiye özel net tutar önizlemesi: yalnızca form DOM'unda tutulur, öğrenci kaydına yazılmaz.
+function rjUpdatePrivateNet(prefix){
+  const toggle=document.getElementById(prefix+'-show-private-net');
+  const box=document.getElementById(prefix+'-private-net');
+  if(!toggle||!box)return;
+  if(!toggle.checked){box.style.display='none';box.innerHTML='';return;}
+  const mode=document.getElementById(prefix+'-billing-mode')?.value||'monthly';
+  const fee=Number(document.getElementById(prefix+'-fee')?.value||0);
+  const months=rjProgramMonthsFromForm(prefix);
+  const rate=rjRateForCommitment(prefix);
+  const roundStep=Math.max(1,Number(document.getElementById(prefix+'-benefit-round-step')?.value||10));
+  const kdvRate=Number(document.getElementById(prefix+'-fee')?.dataset?.priceKdvRate||20);
+  const fmt=n=>Number(n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+  box.style.display='block';
+  if(mode==='attended'){
+    box.innerHTML='<b>🔒 Yöneticiye özel net tutar</b><br>Saat ücretli modelde aylık sabit tutar ve taahhüt indirimi hesaplanmaz. Ders başı ücret üzerinden ayrıca değerlendirilir.';
+    return;
+  }
+  if(!(fee>0)){
+    box.innerHTML='<b>🔒 Yöneticiye özel net tutar</b><br>Önce Fiyat Güncelleyici üzerinden aylık KDV dâhil ücretin gelmesi gerekiyor.';
+    return;
+  }
+  const discount=rate?Math.round((fee*rate/100+Number.EPSILON)/roundStep)*roundStep:0;
+  const discountedGross=Math.max(0,fee-discount);
+  const vat=discountedGross*kdvRate/(100+kdvRate);
+  const netMonthly=discountedGross-vat;
+  const netProgram=netMonthly*months;
+  box.innerHTML='<b>🔒 Yöneticiye özel net tutar (yalnızca yönetici ekranı)</b>'+
+    '<div>Normal aylık ücret (KDV dâhil): <b>'+fmt(fee)+'</b></div>'+
+    '<div>Taahhüt indirimi: <b>%'+rate+'</b> · −'+fmt(discount)+'</div>'+
+    '<div>İndirim sonrası tahsilat (KDV dâhil): <b>'+fmt(discountedGross)+'</b></div>'+
+    '<div>İçindeki KDV (%'+kdvRate+'): <b>−'+fmt(vat)+'</b></div>'+
+    '<div style="margin-top:5px;padding-top:6px;border-top:1px solid #a7f3d0;font-size:14px"><b>Aylık kuruma kalan net: '+fmt(netMonthly)+'</b></div>'+
+    '<div><b>'+months+' aylık program net toplamı: '+fmt(netProgram)+'</b></div>'+
+    '<div style="font-size:10px;color:#166534;margin-top:4px">Hesap, seçili ödeme taahhüdüne göre kazanılması öngörülen erken ödeme indirimi ve KDV dâhil fiyat üzerinden yapılır. Gerçek tahsilat ve diğer olası indirimler değişirse tutar da değişir.</div>';
+}
 function refreshBenefitCalc(prefix){
   const el=id=>document.getElementById(id);
   const result=el(prefix+'-benefit-result');if(!result)return;
@@ -5113,7 +5210,7 @@ function refreshBenefitCalc(prefix){
   rjUpdateBenefitPolicyNote(prefix);
   if(mode==='attended'){
     result.innerHTML='<b style="color:#9a3412">Katıldığın Kadar Öde seçili.</b><br>Bu modelde aylık sabit program indirimi hesaplanmaz.';
-    return;
+    rjUpdatePrivateNet(prefix);return;
   }
   const tier=day?('Ödeme taahhüt günü: <b>'+day+'</b> · '):'Önce ödeme taahhüt gününü seçin. ';
   const rateText=earlyRate?('%'+earlyRate+' taahhüt günü indirimi'):'taahhüt gününe bağlı indirim yok';
@@ -5121,7 +5218,7 @@ function refreshBenefitCalc(prefix){
   const preview='';
   if(!(fee>0)){
     result.innerHTML='<div>'+tier+rateText+'</div><div style="font-size:11px;color:#64748b;margin-top:4px">'+policy+'. Aylık ders bedeli fiyat kaynağından geldiğinde indirim tutarları otomatik hesaplanır.</div><div><b>Program:</b> '+months+' ay · <b>Haftalık ders:</b> '+(weekly||'Seçilmedi')+' · <b>Aylık normal ders:</b> '+monthlyLessons+' · <b>Paket normal ders:</b> '+normalLessons+' · <b>Hediye:</b> '+reward+' · <b>Toplam:</b> '+totalLessons+' ders</div>'+preview;
-    return;
+    rjUpdatePrivateNet(prefix);return;
   }
   const roundStep=Math.max(1,Number(el(prefix+'-benefit-round-step')?.value||10));
   const rawMonthlyDiscount=fee*earlyRate/100;
@@ -5139,6 +5236,7 @@ function refreshBenefitCalc(prefix){
     '<div><b>Paket normal ders hakkı:</b> '+normalLessons+' ders</div>'+
     '<div style="font-weight:800;color:'+(reward?'#14734f':'#64748b')+';margin-top:5px">🎁 Hediye ders: '+reward+' · <b>Toplam planlanan ders: '+totalLessons+'</b></div>'+
     '<div style="font-size:11px;color:#64748b;margin-top:6px">'+policy+'. Paket indirimi yoktur. İndirim yalnızca taahhüt edilen ödeme gününe uyulan her ay için kazanılır; geç ödeme yapılan ayın indirimi kazanılmaz. Aylık indirim '+roundStep+' TL yuvarlama adımıyla hesaplanır. Hediye dersler fiyat indirimi değildir.</div>'+preview;
+  rjUpdatePrivateNet(prefix);
 }
 function readBenefitCalc(prefix){
   const months=rjProgramMonthsFromForm(prefix),weekly=rjWeeklyLessonsFromForm(prefix);
@@ -5157,6 +5255,8 @@ function readBenefitCalc(prefix){
   };
 }
 ['r','e'].forEach(prefix=>{
+  const privateToggle=document.getElementById(prefix+'-show-private-net');
+  if(privateToggle)privateToggle.addEventListener('change',()=>rjUpdatePrivateNet(prefix));
   const fee=document.getElementById(prefix+'-fee');
   if(fee)fee.addEventListener('input',()=>refreshBenefitCalc(prefix));
   const start=document.getElementById(prefix+'-program-start');
@@ -5353,6 +5453,7 @@ function rjCreateAcceptance(prefix){
 
 function readForm(p){
   return{
+    ...((window.RockJazzPriceIntegration?.tariffData(p))||{}),
     exMonth:exFromForm(p),
     ...readBenefitCalc(p),
     policyAcceptance:rjCreateAcceptance(p),
@@ -5399,6 +5500,7 @@ function validate(d,p){
   chk(d.education,p+'-edu',   ep+'edu',     'Eğitim türü seçin');
   chk(d.program, p+'-prog',   ep+'prog',    'Program seçin');
   if(p==='r'&&!d.pkg){const el=document.getElementById('r-err-pkg');if(el)el.textContent='⚠ Paket / ödeme şekli seçin';ok=false;}
+  if(d.billingMode==='monthly'&&!d.newTariffEffectiveFrom){showConf('1 Şubat 2027 yeni tarifesi eşleşmedi. Fiyat Güncelleyici verisini bekleyin veya 1 Şubat için manuel yeni fiyat girin; yeni tarife kaydedilmeden işlem tamamlanamaz.','⚠️','Tamam',()=>{});return false;}
   if(p==='r'&&d.billingMode==='monthly'){
     const slots=d.schedule||[],uniqueDays=new Set(slots.map(x=>x.day));
     if(!slots.length){showConf('Program ödül ve ders sayısını doğru hesaplayabilmek için haftalık ders günlerini ekleyin.','⚠️','Tamam',()=>{});return false;}
@@ -5444,14 +5546,15 @@ function fillEdit(){
   document.getElementById('e-surname').value=s.surname||'';
   document.getElementById('e-phone').value=s.phone||'';
   const keepOpt=(id,v)=>{const el=document.getElementById(id);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.textContent=v;el.appendChild(o);}el.value=v||'';};
-  keepOpt('e-edu',s.education);
+  const editEducation=/satranc/i.test(String(s.education||''))?'♟ Satranç':s.education;
+  keepOpt('e-edu',editEducation);
   keepOpt('e-prog',s.program);
   document.getElementById('e-reg').value=s.registeredAt||'';
   document.getElementById('e-since').value=s.eduStart||'';
   document.getElementById('e-start').value=effStart(s).slice(0,7);
   document.getElementById('e-program-start').value=s.programStartMonth||s.startMonth||new Date().toISOString().slice(0,7);
   selPkg('e',s.pkg||'');
-  document.getElementById('e-fee').value=s.fee||'';
+  document.getElementById('e-fee').value=(s.newTariffEffectiveFrom&&new Date().toISOString().slice(0,7)>=s.newTariffEffectiveFrom)?(s.newTariffFee||s.fee||''):(s.fee||''); document.getElementById('e-fee').dataset.legacyFee=String(s.fee||''); const eManual=document.getElementById('e-tariff-manual');if(eManual)eManual.value=s.newTariffSource==='manual'?(s.newTariffFee||''):'';
   document.getElementById('e-lesson-fee').value=s.lessonFee||'';
   document.getElementById('e-kdv').value=s.kdvDahil?'1':'0';
   const ebm=document.getElementById('e-billing-mode');if(ebm)ebm.value=(s.billingMode==='attended'?'attended':'monthly');
@@ -5470,6 +5573,7 @@ function fillEdit(){
   document.getElementById('e-other-contact-phone').value=s.otherContactPhone||'';
   document.getElementById('e-other-contact-relation').value=s.otherContactRelation||'';
   renderSchedRows('e',s.pendingSchedule||s.schedule||[]);
+  window.RockJazzPriceIntegration?.apply('e');
   refreshBenefitCalc('e');
   fillExForm('e',s);
   ['e-err-name','e-err-surname','e-err-edu','e-err-prog'].forEach(id=>{
@@ -5488,7 +5592,7 @@ async function saveEdit(){
     const programChanged=Number(oldStudent.programMonths||1)!==Number(d.programMonths||1)||String(oldStudent.programStartMonth||'')!==String(d.programStartMonth||'');
     const sameAcceptance=oldStudent.policyAcceptance&&d.policyAcceptance&&oldStudent.policyAcceptance.signerName===d.policyAcceptance.signerName&&oldStudent.policyAcceptance.signerRole===d.policyAcceptance.signerRole&&oldStudent.policyAcceptance.typedSignature===d.policyAcceptance.typedSignature;
     const acceptance=sameAcceptance?oldStudent.policyAcceptance:(d.policyAcceptance||oldStudent.policyAcceptance||null);
-    students[i]={...oldStudent,...d,policyAcceptance:acceptance,programFeeSnapshot:programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0)};
+    students[i]={...oldStudent,...d,policyAcceptance:acceptance,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
     if(!d.eduStart)delete students[i].eduStart;
     if(!d.payLegacyDay)delete students[i].payLegacyDay;
     if(!d.payDayNote)delete students[i].payDayNote;
@@ -5605,7 +5709,7 @@ function renderDetail(){
           <span class="student-overview-label">KATILIM PAKETİ</span>
           <div class="student-overview-value">${pkgBadge(s.pkg)||'<strong>Belirtilmedi</strong>'}</div>
         </div>
-        ${s.fee?`<div class="student-overview-item student-overview-fee"><span class="student-overview-label">AYLIK ÜCRET</span><strong class="student-fee-value">${parseFloat(s.fee).toLocaleString('tr-TR')} ₺ <small>/ ay</small></strong></div>`:''}
+        ${s.fee?`<div class="student-overview-item student-overview-fee"><span class="student-overview-label">${s.newTariffEffectiveFrom&&new Date().toISOString().slice(0,7)>=s.newTariffEffectiveFrom?'YENİ TARİFE AYLIK ÜCRET':'MEVCUT AYLIK ÜCRET'}</span><strong class="student-fee-value">${parseFloat((s.newTariffEffectiveFrom&&new Date().toISOString().slice(0,7)>=s.newTariffEffectiveFrom&&s.newTariffFee)?s.newTariffFee:s.fee).toLocaleString('tr-TR')} ₺ <small>/ ay</small></strong>${s.newTariffFee&&new Date().toISOString().slice(0,7)<(s.newTariffEffectiveFrom||'9999-99')?`<div style="font-size:11px;color:#047857;font-weight:700;margin-top:4px">🗓️ 1 Şubat 2027 yeni tarife: ${parseFloat(s.newTariffFee).toLocaleString('tr-TR')} ₺ / ay (KDV dâhil)</div>`:''}</div>`:''}
         ${s.lessonFee?`<div class="student-overview-item"><span class="student-overview-label">DERS BAŞI ÜCRET</span><strong>${parseFloat(s.lessonFee).toLocaleString('tr-TR')} ₺</strong></div>`:''}
         ${s.fee?`<div class="student-overview-item"><span class="student-overview-label">KDV DURUMU</span><strong class="student-vat-value ${s.kdvDahil?'is-included':'is-excluded'}">${s.kdvDahil?'KDV Dahil':'KDV Hariç'}</strong></div>`:''}
         <div class="student-overview-item student-overview-payment"><span class="student-overview-label">ÖDEME MODELİ / GÜNÜ</span><div class="student-overview-value">${payBadge(s)||'<strong>Belirtilmedi</strong>'}</div></div>
@@ -13072,14 +13176,15 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
 
 <script>
 
-/* ROCKJAZZ PRODUCTION PRICE INTEGRATION
-   Reads the live Fiyat Güncelleyici state and connects it to registration/edit forms.
-   Student and payment writes continue through the original application save functions. */
+/* ROCKJAZZ DATE-BASED PRICE INTEGRATION — PRODUCTION
+   Existing fees remain historical through 2027-01. New tariff fields are stored separately
+   and applied by billing from 2027-02. The price source is fiyatGuncelleyici/state. */
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
   const norm=v=>String(v||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
-  let priceState=null, lastKey={r:'',e:''};
+  let priceState=null, started=false, migrationRunning=false, migrationCompleted=false;
+  const EFFECTIVE='2027-02';
   const aliases=[
     {test:/gitar/,names:['gitar']},{test:/baglama/,names:['baglama']},{test:/piyano/,names:['piyano']},
     {test:/org/,names:['org']},{test:/ukulele/,names:['ukulele']},{test:/san/,names:['san egitimi','san']},
@@ -13088,173 +13193,158 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     {test:/yapay zeka.*yz 2|yz 2/,names:['ai 2 seviye','ai 2']}
   ];
   function branchFor(label){
-    const n=norm(label); const a=aliases.find(x=>x.test.test(n));
+    const n=norm(label),a=aliases.find(x=>x.test.test(n)),branches=priceState?.branches||[];
     if(!a)return null;
-    return (priceState?.branches||[]).find(b=>a.names.some(v=>norm(b.ad)===norm(v)||norm(b.ad).includes(norm(v))))||null;
+    return branches.find(b=>a.names.some(v=>norm(b.ad)===norm(v)))||
+      branches.find(b=>a.names.some(v=>norm(b.ad).includes(norm(v))))||null;
   }
-  function getSelection(prefix){
-    const edu=$(prefix+'-edu')?.value||'';
-    const prog=$(prefix+'-prog')?.value||'';
-    const pkg=$(prefix+'-pkg')?.value||'';
-    const br=branchFor(edu);
-    const durationMatch=prog.match(/(\d+)\s*dk/i);
+  function roundValue(v,step){step=Number(step||0);return step>0?Math.round(v/step)*step:v;}
+  function priceFor(edu,prog,pkg,weeklyCount){
+    const br=branchFor(edu),p=String(prog||''),durationMatch=p.match(/(\d+)\s*dk/i),repeatMatch=p.match(/[×x]\s*(\d+)/i);
     const duration=durationMatch?Number(durationMatch[1]):null;
-    const repeatMatch=prog.match(/[×x]\s*(\d+)/i);
+    // Programdaki açık ×2/×3 değeri haftalık sıklığı belirtir; yoksa haftalık ders satırları kullanılır.
+    const weekly=repeatMatch?Number(repeatMatch[1]):Number(weeklyCount||0);
     let monthly=Number(pkg)||0;
-    if(br&&br.kategori==='ai') monthly=24;
-    else if(repeatMatch) monthly=Number(repeatMatch[1])*4;
-    if(!monthly){
-      const count=($(prefix+'-sched-rows')?.querySelectorAll('.sched-row')||[]).length;
-      monthly=({1:4,2:8,3:12}[count]||0);
-    }
-    return {br,duration,monthly,edu,prog,pkg};
+    if(br&&br.kategori==='ai')monthly=24;
+    if(!br||!monthly||!Array.isArray(br.categories))return {br,duration,weekly,monthly,cat:null,value:0};
+    let candidates=br.categories.filter(c=>Number(c.ders)===monthly);
+    if(duration!==null)candidates=candidates.filter(c=>Number(c.sure)===duration);
+    if(br.kategori==='ai')candidates=candidates.filter(c=>(c.tekrar==null||c.tekrar==='')&&(c.sure==null||c.sure===''));
+    else if(weekly>0)candidates=candidates.filter(c=>Number(c.tekrar)===weekly);
+    const cat=candidates.find(c=>c.fiyat!==null&&c.fiyat!==undefined&&Number.isFinite(Number(c.fiyat)))||null;
+    if(!cat)return {br,duration,weekly,monthly,cat:null,value:0};
+    const meta=priceState.meta||{},rate=Number(meta.kdvOrani??20),sourceIncludes=meta.kdvDahil===true;
+    let value=Number(cat.fiyat);
+    if(!sourceIncludes)value*=1+rate/100;
+    value=roundValue(value,meta.yuvarlama);
+    return {br,duration,weekly,monthly,cat,value:Math.round(value*100)/100,rate};
   }
-  function priceMatch(sel){
-    if(!sel.br||!Array.isArray(sel.br.categories))return null;
-    let candidates=sel.br.categories.filter(c=>Number(c.ders)===Number(sel.monthly));
-    if(sel.duration!==null)candidates=candidates.filter(c=>Number(c.sure)===sel.duration);
-    else if(sel.br.kategori==='ai')candidates=candidates.filter(c=>c.sure==null||c.sure==='');
-    return candidates.find(c=>c.fiyat!==null&&c.fiyat!==undefined&&Number.isFinite(Number(c.fiyat)))||null;
+  function formSelection(prefix){
+    const rows=$(prefix+'-sched-rows'),count=rows?.querySelectorAll('.sched-row').length||0;
+    return priceFor($(prefix+'-edu')?.value||'',$(prefix+'-prog')?.value||'',$(prefix+'-pkg')?.value||'',count);
   }
-  function money(v){return Number(v||0).toLocaleString('tr-TR',{minimumFractionDigits:0,maximumFractionDigits:2})+' TL';}
+  function studentSelection(s){
+    const slots=(Array.isArray(s.schedule)&&s.schedule.length)?s.schedule:(Array.isArray(s.pendingSchedule)?s.pendingSchedule:[]);
+    const weekly=Number(s.programWeeklyLessons)||slots.length||({'4':1,'8':2,'12':3}[String(s.pkg)]||0);
+    return priceFor(s.education||s.edu||'',s.program||'',s.pkg||'',weekly);
+  }
+  const money=v=>Number(v||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+  function active(){const d=new Date(),current=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');return current>=EFFECTIVE;}
+  function transitionMonths(prefix){const v=Number($(prefix+'-program-months')?.value||1);return [1,3,6].includes(v)?v:1;}
+  function manualValue(prefix){return Number($(prefix+'-tariff-manual')?.value||0);}
+  function showTransition(prefix,price,oldFee,student){
+    const panel=$(prefix+'-tariff-transition'),body=$(prefix+'-tariff-transition-body');if(!panel||!body)return;
+    panel.style.display='block';
+    const old=Number(oldFee||0),manual=manualValue(prefix),valid=price&&price.cat&&price.value>0,manualValid=manual>0;
+    const months=transitionMonths(prefix),freq=price?.monthly?price.monthly+' ders/ay':'Ders sıklığı seçilmedi';
+    if(!valid&&!manualValid){body.innerHTML='<div>Mevcut ücret: <b>'+money(old)+'</b></div><div style="color:#a16207">Otomatik fiyat eşleşmesi bulunamadı. 1 Şubat tarifesini aşağıdaki manuel alana girebilirsiniz.</div>';return;}
+    const next=manualValid?manual:price.value,mode=active()?'<b style="color:#047857">Yeni tarife yürürlükte</b>':'<b style="color:#92400e">Yeni tarife 1 Şubat 2027’de başlayacak</b>';
+    body.innerHTML='<div style="font-weight:700;color:#334155">'+(student?'Mevcut kursiyer':'Kayıt')+' · '+mode+'</div>'+ 
+      '<div style="margin-top:5px"><b>Eski düzen (31 Ocak 2027’ye kadar):</b> '+money(old)+'</div>'+ 
+      '<div>Seçim: '+freq+' · '+(price.duration?price.duration+' dk':'özel program')+'</div>'+ 
+      '<div style="margin-top:5px;padding-top:6px;border-top:1px solid #cbd5e1"><b>Yeni düzen (1 Şubat 2027’den itibaren):</b> <b style="color:#047857">'+money(next)+'</b> · KDV dâhil</div>'+ 
+      '<div>Yeni paket süresi: <b>'+months+' ay</b> · haftalık seçim korunur</div>'+ 
+      '<div style="font-size:11px;color:#64748b;margin-top:5px">Geçmiş ayların ücretleri ve tahsilatları değişmez. Yeni tarife 2027-02 ve sonraki hizmet aylarında uygulanır.</div>';
+  }
   function setStatus(prefix,msg,ok){
-    const el=$(prefix+'-price-status'); if(!el)return;
-    el.textContent=msg;el.style.color=ok?'#047857':'#b45309';el.style.background=ok?'#ecfdf5':'#fffbeb';
-  }
-  function priceAutomationActive(){
-    // Manuel fiyat dönemi 31 Ocak 2027 gün sonuna kadar sürer.
-    // Yerel takvim 1 Şubat 2027 olduğunda fiyat otomasyonu devreye girer.
-    const now=new Date();
-    const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-    return today>='2027-02-01';
+    const el=$(prefix+'-price-status');if(!el)return;el.style.display='block';el.textContent=msg;
+    el.style.color=ok?'#047857':'#b45309';el.style.background=ok?'#ecfdf5':'#fffbeb';el.style.borderColor=ok?'#b7e4c7':'#f3d28a';
   }
   function applyPrice(prefix){
-    const fee=$(prefix+'-fee'); if(!fee)return;
-    if(!priceAutomationActive()){
-      fee.readOnly=false;
-      fee.style.background='';
-      fee.style.cursor='';
-      fee.title='31 Ocak 2027 gün sonuna kadar fiyatı manuel girin. 1 Şubat 2027 itibarıyla Fiyat Güncelleyici otomatik dolduracaktır.';
-      ['priceBranchId','priceCategoryId','priceDuration','priceMonthlyLessons','priceRaw','priceKdvRate','priceSourceIncludes','priceTargetIncludes','priceSource'].forEach(k=>delete fee.dataset[k]);
-      setStatus(prefix,'Manuel fiyat dönemi: Ücreti şimdi elle girin. Fiyat Güncelleyici bağlantısı 1 Şubat 2027’de otomatik devreye girecek.',false);
-      return;
+    const fee=$(prefix+'-fee');if(!fee)return;
+    if(!priceState){setStatus(prefix,'Fiyat Güncelleyici verisi yükleniyor…',false);return;}
+    const sel=formSelection(prefix),manual=manualValue(prefix),autoValid=!!(sel.br&&sel.cat&&sel.value>0);
+    if(!autoValid&&manual<=0){
+      setStatus(prefix,'Otomatik eşleşme bulunamadı. Branş, ders süresi ve haftalık sıklığı kontrol edin veya yeni fiyatı manuel girin.',false);
+      showTransition(prefix,sel,fee.dataset.legacyFee||fee.value,false);return;
     }
-    if(!priceState){setStatus(prefix,'1 Şubat 2027 fiyat otomasyonu aktif; Fiyat Güncelleyici verisi bekleniyor…',false);return;}
-    const sel=getSelection(prefix);
-    if(!sel.edu||!sel.prog||!sel.monthly){setStatus(prefix,'Branş, ders süresi ve aylık ders paketi seçildiğinde fiyat otomatik bulunur.',false);return;}
-    if(!sel.br){setStatus(prefix,'Bu branş Fiyat Güncelleyici listesinde eşleştirilemedi. Branş adını kontrol edin.',false);return;}
-    const cat=priceMatch(sel);
-    if(!cat){setStatus(prefix,sel.br.ad+' için '+(sel.duration??'')+' dk / aylık '+sel.monthly+' ders fiyatı bulunamadı. Fiyat Güncelleyici kategorisini kontrol edin.',false);return;}
-    const meta=priceState.meta||{}, rate=Number(meta.kdvOrani??20), sourceIncludes=meta.kdvDahil!==false;
-    const targetIncludes=$(prefix+'-kdv')?.value==='1';
-    let value=Number(cat.fiyat);
-    if(sourceIncludes&&!targetIncludes)value=value/(1+rate/100);
-    else if(!sourceIncludes&&targetIncludes)value=value*(1+rate/100);
-    const step=Number(meta.yuvarlama||0); if(step>0)value=Math.round(value/step)*step;
-    fee.value=String(Math.round(value*100)/100);
-    fee.readOnly=true;fee.style.background='#f8fafc';fee.style.cursor='not-allowed';
-    fee.dataset.priceBranchId=sel.br.id;fee.dataset.priceCategoryId=cat.id;
-    fee.dataset.priceDuration=String(cat.sure??'');fee.dataset.priceMonthlyLessons=String(cat.ders??'');
-    fee.dataset.priceRaw=String(cat.fiyat);fee.dataset.priceKdvRate=String(rate);
-    fee.dataset.priceSourceIncludes=String(sourceIncludes);fee.dataset.priceTargetIncludes=String(targetIncludes);
-    fee.dataset.priceSource='fiyatGuncelleyici/state';
-    setStatus(prefix,'✓ '+sel.br.ad+' · '+(cat.sure?cat.sure+' dk':'özel program')+' · aylık '+cat.ders+' ders · '+money(value)+' (otomatik fiyat)',true);
+    const future=manual>0?manual:sel.value,nowActive=active(),legacyFee=fee.dataset.legacyFee||fee.value;
+    const displaySel=manual>0?{...sel,value:manual,cat:sel.cat||{id:'manual',ders:sel.monthly,sure:sel.duration,fiyat:manual}}:sel;
+    if(!nowActive){
+      fee.readOnly=false;fee.style.background='';fee.style.cursor='';
+      fee.title='31 Ocak 2027 sonuna kadar mevcut ücret geçerlidir. Yeni tarife 1 Şubat 2027’de devreye girer.';
+      showTransition(prefix,displaySel,legacyFee,false);
+      setStatus(prefix,'Mevcut ücret korunuyor. 1 Şubat 2027 yeni tarife: '+money(future)+' (KDV dâhil).',true);
+      refreshBenefitCalc(prefix);return;
+    }
+    fee.value=String(future);fee.readOnly=true;fee.style.background='#f8fafc';fee.style.cursor='not-allowed';
+    fee.dataset.legacyFee=String(legacyFee||'');
+    fee.dataset.priceBranchId=sel.br?.id||'';fee.dataset.priceCategoryId=sel.cat?.id||'manual';
+    fee.dataset.priceDuration=String(sel.duration??'');fee.dataset.priceWeekly=String(sel.weekly??'');fee.dataset.priceMonthlyLessons=String(sel.monthly??'');
+    fee.dataset.priceRaw=String(sel.cat?.fiyat??manual);fee.dataset.priceKdvRate=String(sel.rate??priceState.meta?.kdvOrani??20);
+    fee.dataset.priceSourceIncludes=String(priceState.meta?.kdvDahil===true);fee.dataset.priceTargetIncludes='true';
+    fee.dataset.priceSource=manual>0?'manual':'fiyatGuncelleyici/state';
+    const kd=$(prefix+'-kdv');if(kd)kd.value='1';const kb=$(prefix+'-kdv-btns');if(kb)kb.style.display='none';
+    showTransition(prefix,displaySel,legacyFee,false);
+    setStatus(prefix,'✓ '+(sel.br?.ad||'Manuel tarife')+' · '+(sel.duration?sel.duration+' dk':'özel program')+' · haftada '+(sel.weekly||'—')+' · aylık '+(sel.monthly||'—')+' ders · '+money(future)+' · KDV dâhil',true);
     refreshBenefitCalc(prefix);
   }
-  function syncPackageFromSchedule(prefix){
-    const count=$(prefix+'-sched-rows')?.querySelectorAll('.sched-row').length||0;
-    if(count>=1&&count<=3){const pkg=String(count*4);const current=$(prefix+'-pkg')?.value;
-      if(!current||current==='4'||current==='8'||current==='12')selPkg(prefix,pkg);
-    }
+  function tariffData(prefix){
+    const mode=$(prefix+'-billing-mode')?.value||'monthly';
+    if(mode==='attended')return {};
+    const sel=formSelection(prefix),manual=manualValue(prefix),valid=!!(sel.br&&sel.cat&&sel.value>0),fee=Number($(prefix+'-fee')?.value||0);
+    const next=manual>0?manual:(valid?sel.value:0);
+    if(!(next>0))return {};
+    return {
+      newTariffFee:Math.round(next*100)/100,newTariffEffectiveFrom:EFFECTIVE,
+      newTariffBranchId:sel.br?.id||null,newTariffCategoryId:sel.cat?.id||(manual>0?'manual':null),
+      newTariffDuration:sel.duration||null,newTariffWeeklyLessons:sel.weekly||null,
+      newTariffMonthlyLessons:sel.monthly||null,newTariffSource:manual>0?'manual':'fiyatGuncelleyici/state',
+      newTariffKdvIncluded:true,newTariffNeedsReview:false
+    };
+  }
+  async function migrateExistingStudents(){
+    if(!active()||migrationRunning||migrationCompleted||typeof db==='undefined'||!db?.ref)return;
+    migrationRunning=true;
+    try{
+      const snap=await db.ref('students').once('value'),all=snap.val()||{};
+      for(const [id,s] of Object.entries(all)){
+        if(!s||s.billingMode==='attended'||s.newTariffEffectiveFrom)continue;
+        const p=studentSelection(s);
+        if(p.cat&&p.value>0){
+          const update={newTariffFee:p.value,newTariffEffectiveFrom:EFFECTIVE,newTariffBranchId:p.br.id,
+            newTariffCategoryId:p.cat.id,newTariffDuration:p.duration||null,newTariffWeeklyLessons:p.weekly||null,
+            newTariffMonthlyLessons:p.monthly,newTariffSource:'fiyatGuncelleyici/state',newTariffKdvIncluded:true,newTariffNeedsReview:false};
+          await db.ref('students/'+id).update(update);
+          const local=Array.isArray(window.students)?window.students.find(x=>String(x.id)===String(id)):null;if(local)Object.assign(local,update);
+        }else{
+          const review={newTariffNeedsReview:true,newTariffReviewReason:'Branş / süre / haftalık sıklık / aylık ders sayısı için Fiyat Güncelleyici eşleşmesi bulunamadı.'};
+          await db.ref('students/'+id).update(review);
+          const local=Array.isArray(window.students)?window.students.find(x=>String(x.id)===String(id)):null;if(local)Object.assign(local,review);
+        }
+      }
+      migrationCompleted=true;
+    }catch(err){console.error('RockJazz 2027 tariff migration:',err);}
+    finally{migrationRunning=false;}
   }
   function attach(prefix){
-    ['-edu','-prog','-kdv'].forEach(s=>$(prefix+s)?.addEventListener('change',()=>applyPrice(prefix)));
-    $(prefix+'-kdv-btns')?.addEventListener('click',()=>setTimeout(()=>applyPrice(prefix),0));
-    $(prefix+'-pkg-btns')?.addEventListener('click',()=>setTimeout(()=>applyPrice(prefix),0));
+    ['-edu','-prog','-pkg','-program-months'].forEach(s=>$(prefix+s)?.addEventListener('change',()=>applyPrice(prefix)));
+    $(prefix+'-tariff-manual')?.addEventListener('input',()=>applyPrice(prefix));
     const sched=$(prefix+'-sched-rows');
-    sched?.addEventListener('change',()=>{syncPackageFromSchedule(prefix);applyPrice(prefix)});
-    if(sched&&window.MutationObserver)new MutationObserver(()=>{syncPackageFromSchedule(prefix);setTimeout(()=>applyPrice(prefix),0)}).observe(sched,{childList:true,subtree:true});
-    const startMonth=$(prefix+'-start'), benefitStart=$(prefix+'-program-start');
-    if(startMonth&&benefitStart){const syncStart=()=>{if(startMonth.value)benefitStart.value=startMonth.value;syncBenefitFromPayday(prefix)};startMonth.addEventListener('change',syncStart);syncStart();}
-    const round=$(prefix+'-benefit-round-step');if(round){round.value='10';round.disabled=true;round.style.display='none';if(round.previousElementSibling)round.previousElementSibling.style.display='none';}
-    const bstart=$(prefix+'-program-start');if(bstart){bstart.readOnly=true;bstart.style.display='none';if(bstart.previousElementSibling)bstart.previousElementSibling.style.display='none';}
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyPrice(prefix);});
+    sched?.addEventListener('change',()=>applyPrice(prefix));
+    if(sched&&window.MutationObserver)new MutationObserver(()=>setTimeout(()=>applyPrice(prefix),0)).observe(sched,{childList:true,subtree:true});
     window.addEventListener('focus',()=>applyPrice(prefix));
-    const fee=$(prefix+'-fee');
-    if(fee){fee.addEventListener('focus',()=>{if(fee.readOnly)fee.title='Fiyat Güncelleyici bağlantılıdır. Manuel fiyat değişikliği yönetici onayı gerektirir.';});
-      fee.addEventListener('keydown',e=>{if(fee.readOnly){e.preventDefault();setStatus(prefix,'Manuel fiyat değişikliği için yönetici onayı gerekir.',false);}});
-    }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyPrice(prefix);});
     applyPrice(prefix);
-  }
-  let priceListenerStarted=false;
-  function readStateFromFrame(){
-    // Fallback only: the iframe may expose its local state after it finishes loading.
-    try{
-      const frame=$('fiyat-frame'); const w=frame&&frame.contentWindow;
-      const st=w&&w.state;
-      if(st&&Array.isArray(st.branches)&&st.meta&&!priceState){priceState=st;['r','e'].forEach(applyPrice);}
-    }catch(e){/* iframe henüz yüklenmedi */}
-  }
-  function startDirectPriceListener(){
-    if(priceListenerStarted)return;
-    priceListenerStarted=true;
-    if(typeof db==='undefined'||!db||typeof db.ref!=='function'){
-      ['r','e'].forEach(p=>setStatus(p,'Firebase bağlantısı başlatılamadı. Ana uygulamanın Firebase başlatmasını kontrol edin.',false));
-      return;
-    }
-    // Read the exact same node used by the embedded Fiyat Güncelleyici.
-    // No writes are performed by this listener.
-    try{
-      db.ref('fiyatGuncelleyici/state').on('value',snap=>{
-        const st=snap&&typeof snap.val==='function'?snap.val():null;
-        if(st&&Array.isArray(st.branches)&&st.meta){
-          priceState=st;
-          ['r','e'].forEach(applyPrice);
-        }else{
-          priceState=null;
-          ['r','e'].forEach(p=>setStatus(p,'Firebase bağlantısı kuruldu ancak fiyatGüncelleyici/state içinde geçerli fiyat listesi bulunamadı.',false));
-        }
-      },err=>{
-        priceState=null;
-        const msg=err&&err.message?err.message:String(err||'Bilinmeyen Firebase hatası');
-        ['r','e'].forEach(p=>setStatus(p,'Fiyat verisi okunamadı: '+msg,false));
-      });
-    }catch(err){
-      priceState=null;
-      const msg=err&&err.message?err.message:String(err);
-      ['r','e'].forEach(p=>setStatus(p,'Fiyat bağlantısı başlatılamadı: '+msg,false));
-    }
   }
   function boot(){
     ['r','e'].forEach(attach);
-    const frame=$('fiyat-frame');
-    if(frame)frame.addEventListener('load',()=>setTimeout(readStateFromFrame,250));
-    // Fiyat kaynağını kayıt ekranında da otomatik hazırla; kullanıcı Fiyat menüsünü açmak zorunda kalmasın.
+    const frame=$('fiyat-frame');if(frame)frame.addEventListener('load',()=>setTimeout(readFrame,250));
+    function readFrame(){try{const st=frame?.contentWindow?.state;if(st&&Array.isArray(st.branches)&&st.meta){priceState=st;['r','e'].forEach(applyPrice);if(active())migrateExistingStudents();}}catch(e){}}
     if(typeof loadFiyatApp==='function')loadFiyatApp();
-    // Öncelikli kaynak: ana uygulamanın Firebase bağlantısından doğrudan canlı okuma.
-    startDirectPriceListener();
-    // Iframe yerel state'i sadece yardımcı/fallback kaynak olarak kontrol edilir.
-    setTimeout(readStateFromFrame,1200);
-    // Formdan alınan fiyatın kaynağını öğrenci kaydında izlenebilir tut.
-    const originalReadForm=window.readForm;
-    if(typeof originalReadForm==='function'){
-      window.readForm=function(prefix){
-        const d=originalReadForm(prefix),f=$(prefix+'-fee');
-        if(f&&f.dataset.priceSource){
-          d.priceSource=f.dataset.priceSource;d.priceBranchId=f.dataset.priceBranchId||'';
-          d.priceCategoryId=f.dataset.priceCategoryId||'';d.priceDuration=f.dataset.priceDuration||'';
-          d.priceMonthlyLessons=Number(f.dataset.priceMonthlyLessons||0);d.priceRaw=Number(f.dataset.priceRaw||0);
-          d.priceKdvRate=Number(f.dataset.priceKdvRate||20);d.priceSourceIncludesKdv=f.dataset.priceSourceIncludes==='true';
-        }
-        return d;
-      };
+    if(!started&&typeof db!=='undefined'&&db?.ref){
+      started=true;
+      db.ref('fiyatGuncelleyici/state').on('value',snap=>{
+        const st=snap?.val?.();
+        if(st&&Array.isArray(st.branches)&&st.meta){priceState=st;['r','e'].forEach(applyPrice);if(active())migrateExistingStudents();}
+        else{priceState=null;['r','e'].forEach(p=>setStatus(p,'Geçerli fiyat listesi bulunamadı.',false));}
+      },err=>{['r','e'].forEach(p=>setStatus(p,'Fiyat verisi okunamadı: '+(err?.message||err),false));});
     }
+    setTimeout(readFrame,1200);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-  window.RockJazzPriceIntegration={refresh:readStateFromFrame,apply:applyPrice};
-})();
-
-</script>
+  window.RockJazzPriceIntegration={refresh:()=>{try{const st=$('fiyat-frame')?.contentWindow?.state;if(st)priceState=st;}catch(e){}['r','e'].forEach(applyPrice);},apply:applyPrice,tariffData};
+})();</script>
 <script>
 
 /* ROCKJAZZ PROGRAM TAKVİMİ + VELİ PDF ÖZETİ — production integration */
