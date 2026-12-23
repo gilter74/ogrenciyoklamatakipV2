@@ -5594,10 +5594,24 @@ async function saveEdit(){
   if(i>=0){
     const oldStudent=students[i];
     const programChanged=Number(oldStudent.programMonths||1)!==Number(d.programMonths||1)||String(oldStudent.programStartMonth||'')!==String(d.programStartMonth||'');
-    const sameAcceptance=oldStudent.policyAcceptance&&d.policyAcceptance&&oldStudent.policyAcceptance.signerName===d.policyAcceptance.signerName&&oldStudent.policyAcceptance.signerRole===d.policyAcceptance.signerRole&&oldStudent.policyAcceptance.typedSignature===d.policyAcceptance.typedSignature;
-    const acceptance=sameAcceptance?oldStudent.policyAcceptance:(d.policyAcceptance||oldStudent.policyAcceptance||null);
     const remoteToken=(document.getElementById('e-remote-token')?.value||'').trim();
-    students[i]={...oldStudent,...d,policyAcceptance:acceptance,remoteAcceptanceToken:remoteToken||oldStudent.remoteAcceptanceToken||null,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
+    const sameAcceptance=oldStudent.policyAcceptance&&d.policyAcceptance&&oldStudent.policyAcceptance.signerName===d.policyAcceptance.signerName&&oldStudent.policyAcceptance.signerRole===d.policyAcceptance.signerRole&&oldStudent.policyAcceptance.signatureData===d.policyAcceptance.signatureData;
+    const acceptanceHistory=Array.isArray(oldStudent.policyAcceptanceHistory)?[...oldStudent.policyAcceptanceHistory]:[];
+    let acceptance=null;
+    if(d.policyAcceptance){
+      acceptance=sameAcceptance?oldStudent.policyAcceptance:d.policyAcceptance;
+    }else if(remoteToken){
+      // A new remote signature is pending: keep the previous accepted record until the new one arrives.
+      acceptance=oldStudent.policyAcceptance||null;
+    }else{
+      // Explicitly cleared in the edit form: preserve the old evidence in history, clear the active acceptance.
+      if(oldStudent.policyAcceptance?.accepted){
+        const alreadyArchived=acceptanceHistory.some(a=>a&&a.acceptedAt===oldStudent.policyAcceptance.acceptedAt);
+        if(!alreadyArchived)acceptanceHistory.push({...oldStudent.policyAcceptance,archivedAt:new Date().toISOString(),archiveReason:'Yeni dönem onayı için sıfırlandı'});
+      }
+      acceptance=null;
+    }
+    students[i]={...oldStudent,...d,policyAcceptance:acceptance,policyAcceptanceHistory:acceptanceHistory,remoteAcceptanceToken:remoteToken||oldStudent.remoteAcceptanceToken||null,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
     if(!d.eduStart)delete students[i].eduStart;
     if(!d.payLegacyDay)delete students[i].payLegacyDay;
     if(!d.payDayNote)delete students[i].payDayNote;
@@ -13553,7 +13567,7 @@ async function createLink(p){
    await db.ref(ROOT+'/'+t).set(snap);
    $(p+'-remote-token').value=t;
    const url=location.origin+location.pathname+'?rjaccept='+encodeURIComponent(t);
-   out.innerHTML='<b style="color:#166534">Bağlantı hazırlandı.</b><br><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a><br><button type="button" style="margin-top:7px;padding:7px 10px;border:0;border-radius:7px;background:#16a34a;color:white;font-weight:700" id="'+p+'-remote-copy">Bağlantıyı kopyala</button><div style="margin-top:5px;color:#64748b">Öğrenci kaydını tamamladığınızda bu istek öğrenci kartına bağlanır. Bağlantı 14 gün geçerlidir.</div>';
+   out.innerHTML='<b style="color:#166534">Bağlantı hazırlandı.</b><br><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a><br><button type="button" style="margin-top:7px;padding:7px 10px;border:0;border-radius:7px;background:#16a34a;color:white;font-weight:700" id="'+p+'-remote-copy">Bağlantıyı kopyala</button><div style="margin-top:5px;color:#64748b">Öğrenci kaydını tamamlayıp kaydettiğinizde bu istek öğrenci kartına bağlanır. Veli onayı tamamlandığında kart açıldığında otomatik aktarılır. Bağlantı 14 gün geçerlidir.</div>';
    $(p+'-remote-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);out.querySelector('button').textContent='Kopyalandı ✓';}catch(e){prompt('Bağlantıyı kopyalayın:',url);}};
  }catch(e){console.error(e);out.textContent='Bağlantı oluşturulamadı. Firebase veritabanı kurallarını ve bağlantıyı kontrol edin: '+(e.message||e);}
  finally{b.disabled=false;b.textContent='🔗 Veli onay bağlantısı oluştur';}
@@ -13581,8 +13595,29 @@ async function publicPage(t){
      btn.disabled=true;btn.textContent='Onay kaydediliyor…';
      const response={accepted:true,signerName:name,signerRole:role,signatureData:c.toDataURL('image/png'),acceptedAt:new Date().toISOString(),method:'remote-link-drawn-signature-checkbox',version:snap.policyVersion,text:snap.policyText,linkToken:t};
      try{
-       const result=await db.ref(ROOT+'/'+t).transaction(cur=>{if(!cur||cur.status!=='pending'||cur.response)return;cur.response=response;cur.status='completed';cur.completedAt=response.acceptedAt;return cur;});
-       if(!result.committed){msg.style.color='#b91c1c';msg.textContent='Bu bağlantı daha önce kullanılmış veya artık geçerli değil.';btn.disabled=true;return;}
+       const ref=db.ref(ROOT+'/'+t);
+       // Prime the Realtime Database local cache before starting a transaction.
+       // A transaction updater returning undefined on an initial null cache aborts immediately.
+       const latest=(await ref.once('value')).val();
+       if(!latest){throw new Error('Bağlantı kaydı Firebase üzerinde bulunamadı.');}
+       if(latest.status!=='pending'||latest.response){
+         msg.style.color='#b91c1c';msg.textContent='Bu bağlantı daha önce tamamlanmış veya geçerlilik süresi dolmuş. Kurumdan yeni bağlantı isteyin.';
+         btn.disabled=true;btn.textContent='ONAY TAMAMLANDI / BAĞLANTI KAPALI';return;
+       }
+       if(Date.now()>Number(latest.expiresAt||0)){
+         msg.style.color='#b91c1c';msg.textContent='Bu bağlantının süresi dolmuş. Kurumdan yeni bağlantı isteyin.';
+         btn.disabled=true;btn.textContent='BAĞLANTI SÜRESİ DOLDU';return;
+       }
+       const result=await ref.transaction(cur=>{
+         if(!cur||cur.status!=='pending'||cur.response)return;
+         return {...cur,response,status:'completed',completedAt:response.acceptedAt};
+       });
+       if(!result.committed){
+         const after=(await ref.once('value')).val();
+         msg.style.color='#b91c1c';
+         msg.textContent=after?.status==='completed'?'Bu bağlantı başka bir işlemde zaten tamamlanmış.':'Onay şu anda kaydedilemedi. Sayfayı yenileyip tekrar deneyin veya kurumdan yeni bağlantı isteyin.';
+         btn.disabled=false;btn.textContent='ONAYI TEKRAR DENE';return;
+       }
        host.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:42px">✓</div><h2 style="color:#166534;margin:8px 0">Onayınız kaydedildi</h2><p style="font-size:13px;line-height:1.6;color:#475569">İmzanız ve kabul ettiğiniz bilgilendirme metni RockJazz sistemine iletildi. Belge kopyanız için kurumla iletişime geçebilirsiniz.</p><button id="rj-public-pdf" style="margin-top:15px;padding:12px 18px;border:0;border-radius:9px;background:#1e3a8a;color:#fff;font-weight:700">Onay belgesini yazdır / PDF kaydet</button></div>';
        $('rj-public-pdf').onclick=()=>printAcceptance(snap,response);
      }catch(e){msg.style.color='#b91c1c';msg.textContent='Kayıt yapılamadı. Lütfen bağlantıyı gönderen kurumla iletişime geçin. ('+(e.message||e)+')';btn.disabled=false;btn.textContent='ONAYLIYORUM VE İMZALIYORUM';}
@@ -13596,6 +13631,14 @@ function printAcceptance(snap,a){
 async function syncStudentAcceptance(id){
  const st=(students||[]).find(x=>String(x.id)===String(id));if(!st?.remoteAcceptanceToken)return false;
  try{const v=(await db.ref(ROOT+'/'+st.remoteAcceptanceToken).once('value')).val();if(!v?.response?.accepted)return false;
+   const previous=st.policyAcceptance;
+   if(previous?.accepted&&previous.acceptedAt!==v.response.acceptedAt){
+     const history=Array.isArray(st.policyAcceptanceHistory)?st.policyAcceptanceHistory:[];
+     if(!history.some(a=>a&&a.acceptedAt===previous.acceptedAt)){
+       history.push({...previous,archivedAt:new Date().toISOString(),archiveReason:'Uzaktan yeni dönem onayı tamamlandı'});
+     }
+     st.policyAcceptanceHistory=history;
+   }
    st.policyAcceptance={...v.response,accepted:true,signatureData:v.response.signatureData,version:v.response.version||v.policyVersion,text:v.response.text||v.policyText,method:v.response.method||'remote-link-drawn-signature-checkbox'};
    st.remoteAcceptanceCompletedAt=v.completedAt||v.response.acceptedAt;delete st.remoteAcceptanceToken;
    await fbSet('students/'+st.id,st);return true;
