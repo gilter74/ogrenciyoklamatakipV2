@@ -5490,7 +5490,8 @@ function validate(d,p){
   let ok=true;
   const existingForEdit=p==='e'?students.find(x=>String(x.id)===String(curId))?.policyAcceptance:null;
   const hasNewAcceptance=!!rjCreateAcceptance(p);
-  if(!existingForEdit&&!hasNewAcceptance&&!rjValidateAcceptance(p))ok=false;
+  const remoteToken=(document.getElementById(p+'-remote-token')?.value||'').trim();
+  if(!existingForEdit&&!hasNewAcceptance&&!remoteToken&&!rjValidateAcceptance(p))ok=false;
   if(hasNewAcceptance&&!rjValidateAcceptance(p))ok=false;
   if(d.exMonth&&(!d.exMonth.ym||!(d.exMonth.amount>=0)||isNaN(d.exMonth.amount)||!d.exMonth.note)){showConf('İstisna için ay, ücret tutarı ve açıklama girin.','⚠️','Tamam',()=>{});return false;}
   const ep=p==='r'?'r-err-':'e-err-';
@@ -5522,6 +5523,8 @@ async function saveReg(){
   let regDate=fmt(now.getFullYear(),now.getMonth(),now.getDate());
   const id=String(Date.now());
   const student={id,registeredAt:regDate,...d};
+  const remoteToken=(document.getElementById('r-remote-token')?.value||'').trim();
+  if(remoteToken)student.remoteAcceptanceToken=remoteToken;
   student.programFeeSnapshot=Number(d.fee||0);
   // Başlangıç ayı: gelecek ay seçildiyse kayıt o ayın 1'inden başlar, ders saatleri o aya kadar bekler
   const sm=((document.getElementById('r-start')||{}).value||'').trim();
@@ -5532,6 +5535,7 @@ async function saveReg(){
   }
   students.push(student);
   await fbSet('students/'+id, student);
+  if(remoteToken){try{await db.ref('remoteAcceptances/'+remoteToken+'/studentId').set(id);}catch(e){console.warn('remote acceptance link attach',e);}}
   if(student.billingMode!=='attended'){try{await fbSet('discount/'+id,{enabled:true,referrals:[]});}catch(e){}}
   try{await prosOnRegistered(id);}catch(e){}
   hideLoad();
@@ -5592,7 +5596,8 @@ async function saveEdit(){
     const programChanged=Number(oldStudent.programMonths||1)!==Number(d.programMonths||1)||String(oldStudent.programStartMonth||'')!==String(d.programStartMonth||'');
     const sameAcceptance=oldStudent.policyAcceptance&&d.policyAcceptance&&oldStudent.policyAcceptance.signerName===d.policyAcceptance.signerName&&oldStudent.policyAcceptance.signerRole===d.policyAcceptance.signerRole&&oldStudent.policyAcceptance.typedSignature===d.policyAcceptance.typedSignature;
     const acceptance=sameAcceptance?oldStudent.policyAcceptance:(d.policyAcceptance||oldStudent.policyAcceptance||null);
-    students[i]={...oldStudent,...d,policyAcceptance:acceptance,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
+    const remoteToken=(document.getElementById('e-remote-token')?.value||'').trim();
+    students[i]={...oldStudent,...d,policyAcceptance:acceptance,remoteAcceptanceToken:remoteToken||oldStudent.remoteAcceptanceToken||null,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
     if(!d.eduStart)delete students[i].eduStart;
     if(!d.payLegacyDay)delete students[i].payLegacyDay;
     if(!d.payDayNote)delete students[i].payDayNote;
@@ -5607,6 +5612,7 @@ async function saveEdit(){
     }
   }
   await fbSet('students/'+curId, students[i>=0?i:0]);
+  const _editRemoteToken=(document.getElementById('e-remote-token')?.value||'').trim();if(_editRemoteToken){try{await db.ref('remoteAcceptances/'+_editRemoteToken+'/studentId').set(curId);}catch(e){console.warn(e);}}
   hideLoad();
   go('s-detail');
 }
@@ -13460,7 +13466,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
      :'Bu program için kayıt tarihinde geçerli olan sözleşme ve ödeme koşulları uygulanır. Geç ödeme halinde sözleşmede belirtilen erken ödeme avantajı kazanılmaz.';
    const acceptance=st.policyAcceptance&&st.policyAcceptance.accepted?st.policyAcceptance:null;
    const signatureHtml=acceptance&&acceptance.signatureData&&String(acceptance.signatureData).startsWith('data:image/')
-     ?'<div class="section">VELİ / KURSİYER BİLGİLENDİRME VE KABUL KAYDI</div><div class="note acceptance-pdf"><div><b>Onay veren:</b> '+esc(acceptance.signerName||'—')+' &nbsp; <b>Yakınlık / sıfat:</b> '+esc(acceptance.signerRole||'—')+'</div><div style="margin-top:6px">Ödeme taahhüdü, erken ödeme indirimi ve hediye ders koşullarını okudum, anladım ve kabul ediyorum.</div><div class="signature-row"><div><b>El ile atılan imza</b><br><img class="signature-img" src="'+acceptance.signatureData+'" alt="Veli imzası"></div><div class="signature-meta"><b>Onay tarihi:</b><br>'+esc(acceptance.acceptedAt?new Date(acceptance.acceptedAt).toLocaleString('tr-TR'):'—')+'<br><b>Onay yöntemi:</b><br>El ile imza ve açık onay</div></div><div style="font-size:9px;color:#64748b;margin-top:5px">Kabul edilen koşul sürümü: '+esc(acceptance.version||'—')+'</div></div>'
+     ?'<div class="section">VELİ / KURSİYER BİLGİLENDİRME VE KABUL KAYDI</div><div class="note acceptance-pdf"><div><b>Onay veren:</b> '+esc(acceptance.signerName||'—')+' &nbsp; <b>Yakınlık / sıfat:</b> '+esc(acceptance.signerRole||'—')+'</div><div style="margin-top:6px;white-space:pre-wrap">'+esc(acceptance.text||'Ödeme taahhüdü, erken ödeme indirimi ve hediye ders koşullarını okudum, anladım ve kabul ediyorum.')+'</div><div class="signature-row"><div><b>El ile atılan imza</b><br><img class="signature-img" src="'+acceptance.signatureData+'" alt="Veli imzası"></div><div class="signature-meta"><b>Onay tarihi:</b><br>'+esc(acceptance.acceptedAt?new Date(acceptance.acceptedAt).toLocaleString('tr-TR'):'—')+'<br><b>Onay yöntemi:</b><br>'+esc(acceptance.method||'El ile imza ve açık onay')+'</div></div><div style="font-size:9px;color:#64748b;margin-top:5px">Kabul edilen koşul sürümü: '+esc(acceptance.version||'—')+'</div></div>'
      :'<div class="section">VELİ / KURSİYER BİLGİLENDİRME VE KABUL KAYDI</div><div class="note">Bu öğrenci kaydında henüz dijital imza ve kabul kaydı bulunmuyor.</div>';
    return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>RockJazz Öğrenci ve Ödeme Bilgi Kartı</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}html,body{width:100%;max-width:100%;margin:0;padding:0}body{font:11px/1.38 Arial,sans-serif;color:#172033;padding:10px;background:#fff}h1{font-size:19px;color:#21365d;margin:0 0 4px}.sub{color:#64748b;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{padding:9px;border:1px solid #dbe3ef;border-radius:7px}.k{font-size:10px;color:#64748b;font-weight:bold;text-transform:uppercase}.v{font-weight:bold;margin-top:4px}.section{margin-top:17px;padding-bottom:5px;border-bottom:2px solid #d5a64a;color:#21365d;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:7px;border:1px solid #dbe3ef;text-align:left}th{background:#f3f6fa}.note{background:#fff9e8;border:1px solid #f2d27c;padding:10px;border-radius:7px;line-height:1.55;margin-top:8px}.signature-row{display:flex;gap:22px;align-items:flex-end;margin-top:10px}.signature-img{display:block;width:180px;height:135px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:5px;margin-top:4px}.signature-meta{font-size:10px;line-height:1.7;color:#334155}.acceptance-pdf{background:#f8fafc;border-color:#cbd5e1}.foot{margin-top:24px;color:#64748b;font-size:10px}@media print{@page{size:A4 portrait;margin:10mm}html,body{width:100%;max-width:100%;margin:0;padding:0}body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.item,.note,table tr{break-inside:avoid;page-break-inside:avoid}.section{break-after:avoid-page;page-break-after:avoid}}</style><body><h1>ROCKJAZZ — ÖĞRENCİ BİLGİ VE ÖDEME KARTI</h1><div class="sub">Kayıt özeti · Veli bilgilendirme belgesi</div><div class="grid">'+[
    ['Öğrenci',st.name+' '+st.surname],['Branş',st.education],['Ders programı',st.program],['Katılım paketi',months+' aylık program'],
@@ -13511,5 +13517,100 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
 #s-reg .card > .pg input, #s-edit .card > .pg input{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 @media(max-width:600px){#s-reg .card > .pg, #s-edit .card > .pg{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+
+<script id="rockjazz-remote-signature-system">
+/* RockJazz Remote Acceptance v1.0
+   Link-based approval (bearer-link verification; not identity verification / qualified e-signature). */
+(function(){
+'use strict';
+const ROOT='remoteAcceptances';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateTR=v=>{try{return new Date(v).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return String(v||'—');}};
+const policyTextFor=p=>($(p+'-accept-panel')?.querySelector('div[style*="line-height:1.55"]')?.textContent||'Ödeme taahhüt günü, erken ödeme indirimi ve hediye ders koşullarını okudum. Öğrenci kaynaklı tek bir normal ders devamsızlığının veya taahhüt edilen ödeme gününde ödeme yapılmamasının hediye ders kazanma şartını bozabileceğini; kurum kaynaklı ders iptallerinin devamsızlık sayılmayacağını anladım.');
+function token(){const a=new Uint8Array(32);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
+function addAdminControls(){
+ ['r','e'].forEach(p=>{
+   const panel=$(p+'-accept-panel');if(!panel||$(p+'-remote-tools'))return;
+   const h=document.createElement('input');h.type='hidden';h.id=p+'-remote-token';h.value='';panel.appendChild(h);
+   const box=document.createElement('div');box.id=p+'-remote-tools';box.style.cssText='margin-top:12px;padding:12px;border:1px solid #93c5fd;border-radius:10px;background:#eff6ff';
+   box.innerHTML='<div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:5px">🌐 Uzaktan veli onayı ve imza</div><p style="font-size:11px;line-height:1.5;color:#475569;margin-bottom:9px">Veliye özel bağlantı oluşturun. Veli metni okuyup onaylayarak imza atar. Bağlantıyı alan kişi işlem yapabilir; link yöntemi tek başına kişinin kimliğini doğrulamaz.</p><button type="button" class="btn btn-blue btn-sm" style="width:100%;justify-content:center" id="'+p+'-remote-create">🔗 Veli onay bağlantısı oluştur</button><div id="'+p+'-remote-result" style="font-size:11px;line-height:1.5;margin-top:8px;overflow-wrap:anywhere"></div>';
+   panel.appendChild(box);
+   $(p+'-remote-create').addEventListener('click',()=>createLink(p));
+ });
+}
+async function createLink(p){
+ const name=($(p+'-name')?.value||'').trim(),surname=($(p+'-surname')?.value||'').trim();
+ const education=$(p+'-edu')?.value||'',program=$(p+'-prog')?.value||'';
+ if(!name||!surname||!education||!program){alert('Önce öğrenci adı, soyadı, eğitim türü ve ders programını doldurun.');return;}
+ if(location.protocol==='file:'){alert('Önce HTML dosyasını GitHub Pages gibi HTTPS destekli bir adreste yayınlayın. Yerel dosyadan veliye çalışan bağlantı üretilemez.');return;}
+ const b=$(p+'-remote-create'),out=$(p+'-remote-result');b.disabled=true;b.textContent='Bağlantı hazırlanıyor…';
+ try{
+   const d=typeof readForm==='function'?readForm(p):{};
+   const t=token();
+   const studentId=p==='e'?String(curId||''):'';
+   const snap={studentId,student:{name,surname,education,program,fee:d.fee||'',pkg:d.pkg||'',programMonths:d.programMonths||1,programStartMonth:d.programStartMonth||'',payDay:d.payDay||20,benefitWindow:d.benefitWindow||0},policyText:policyTextFor(p),policyVersion:'RJ-REMOTE-2026-12-v1',createdAt:new Date().toISOString(),expiresAt:Date.now()+14*24*60*60*1000,status:'pending',response:null};
+   await db.ref(ROOT+'/'+t).set(snap);
+   $(p+'-remote-token').value=t;
+   const url=location.origin+location.pathname+'?rjaccept='+encodeURIComponent(t);
+   out.innerHTML='<b style="color:#166534">Bağlantı hazırlandı.</b><br><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a><br><button type="button" style="margin-top:7px;padding:7px 10px;border:0;border-radius:7px;background:#16a34a;color:white;font-weight:700" id="'+p+'-remote-copy">Bağlantıyı kopyala</button><div style="margin-top:5px;color:#64748b">Öğrenci kaydını tamamladığınızda bu istek öğrenci kartına bağlanır. Bağlantı 14 gün geçerlidir.</div>';
+   $(p+'-remote-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);out.querySelector('button').textContent='Kopyalandı ✓';}catch(e){prompt('Bağlantıyı kopyalayın:',url);}};
+ }catch(e){console.error(e);out.textContent='Bağlantı oluşturulamadı. Firebase veritabanı kurallarını ve bağlantıyı kontrol edin: '+(e.message||e);}
+ finally{b.disabled=false;b.textContent='🔗 Veli onay bağlantısı oluştur';}
+}
+function signatureCanvasMarkup(){return '<div style="height:190px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;overflow:hidden;touch-action:none"><canvas id="rj-public-sign" width="900" height="380" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div><button id="rj-public-clear" type="button" style="margin-top:7px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc">İmzayı temizle</button>';}
+async function publicPage(t){
+ document.body.innerHTML='<div id="rj-public-root" style="min-height:100vh;background:#f1f5f9;padding:18px 12px;font-family:Arial,sans-serif;color:#172033"><main style="max-width:620px;margin:20px auto;background:#fff;border:1px solid #dbe3ef;border-radius:18px;padding:22px;box-shadow:0 8px 30px #0f172a12"><div style="font-weight:900;letter-spacing:.08em;color:#1e3a8a">ROCKJAZZ</div><h1 style="font-size:23px;margin:12px 0 5px">Veli Bilgilendirme ve Dijital Onay</h1><p style="font-size:13px;color:#64748b">Lütfen aşağıdaki bilgileri ve koşulları dikkatlice okuyun.</p><div id="rj-public-content" style="margin-top:18px">Bağlantı kontrol ediliyor…</div></main></div>';
+ const host=$('rj-public-content');
+ try{
+   const snap=(await db.ref(ROOT+'/'+t).once('value')).val();
+   if(!snap){host.innerHTML='<b>Bağlantı bulunamadı veya geçersiz.</b>';return;}
+   if(snap.status==='completed'||snap.response?.accepted){host.innerHTML='<b style="color:#166534">Bu onay işlemi daha önce tamamlanmış.</b><p>Yeni bir imza gönderilemez.</p>';return;}
+   if(Date.now()>Number(snap.expiresAt||0)){host.innerHTML='<b style="color:#b91c1c">Bu bağlantının süresi dolmuş. Lütfen kurumla iletişime geçin.</b>';return;}
+   const st=snap.student||{};
+   host.innerHTML='<section style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:13px;line-height:1.8;font-size:13px"><b>Öğrenci:</b> '+esc((st.name||'')+' '+(st.surname||''))+'<br><b>Eğitim:</b> '+esc(st.education||'—')+'<br><b>Ders programı:</b> '+esc(st.program||'—')+'<br><b>Program süresi:</b> '+esc(st.programMonths||1)+' ay<br><b>Program başlangıcı:</b> '+esc(st.programStartMonth||'—')+'<br><b>Ödeme taahhüt günü:</b> Ayın '+esc(st.payDay||20)+'’si</section><h2 style="font-size:16px;margin:18px 0 8px">Bilgilendirme ve kabul koşulları</h2><div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px">'+esc(snap.policyText||'')+'</div><p style="font-size:12px;line-height:1.6;color:#475569;margin:12px 0">Bu bağlantı, bağlantıya erişen kişinin beyanını ve imza işlemini kaydeder. Tek başına kimlik doğrulaması veya 5070 sayılı Kanun kapsamındaki güvenli elektronik imza yerine geçmez.</p><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 6px">Onay veren kişinin adı soyadı</label><input id="rj-public-name" autocomplete="name" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px" placeholder="Adı soyadı"><label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">Yakınlık / sıfat</label><select id="rj-public-role" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"><option value="Veli / yasal temsilci">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer</option></select><label style="display:block;font-size:12px;font-weight:700;margin:14px 0 7px">İmzanız (parmak veya kalem ile)</label>'+signatureCanvasMarkup()+'<label style="display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;margin:15px 0"><input id="rj-public-check" type="checkbox" style="width:19px;height:19px;flex:none"><span>Bilgilendirme metnini okudum, anladım. Koşulları kendi irademle kabul ediyorum ve verdiğim bilgilerin doğru olduğunu onaylıyorum.</span></label><button id="rj-public-submit" style="width:100%;padding:14px;border:0;border-radius:10px;background:#176b45;color:#fff;font-size:14px;font-weight:800">ONAYLIYORUM VE İMZALIYORUM</button><div id="rj-public-msg" role="status" style="font-size:12px;margin-top:10px"></div>';
+   const c=$('rj-public-sign'),ctx=c.getContext('2d');let drawing=false,ink=false;
+   const point=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};};
+   c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1);ctx.strokeStyle='#172554';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();ink=true;});
+   c.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>c.addEventListener(ev,()=>drawing=false));
+   $('rj-public-clear').onclick=()=>{ctx.clearRect(0,0,c.width,c.height);ink=false;};
+   $('rj-public-submit').onclick=async()=>{
+     const name=$('rj-public-name').value.trim(),role=$('rj-public-role').value,checked=$('rj-public-check').checked,msg=$('rj-public-msg'),btn=$('rj-public-submit');
+     if(!name||!checked||!ink){msg.style.color='#b91c1c';msg.textContent='Ad soyad, imza ve onay kutusu zorunludur.';return;}
+     btn.disabled=true;btn.textContent='Onay kaydediliyor…';
+     const response={accepted:true,signerName:name,signerRole:role,signatureData:c.toDataURL('image/png'),acceptedAt:new Date().toISOString(),method:'remote-link-drawn-signature-checkbox',version:snap.policyVersion,text:snap.policyText,linkToken:t};
+     try{
+       const result=await db.ref(ROOT+'/'+t).transaction(cur=>{if(!cur||cur.status!=='pending'||cur.response)return;cur.response=response;cur.status='completed';cur.completedAt=response.acceptedAt;return cur;});
+       if(!result.committed){msg.style.color='#b91c1c';msg.textContent='Bu bağlantı daha önce kullanılmış veya artık geçerli değil.';btn.disabled=true;return;}
+       host.innerHTML='<div style="text-align:center;padding:24px 8px"><div style="font-size:42px">✓</div><h2 style="color:#166534;margin:8px 0">Onayınız kaydedildi</h2><p style="font-size:13px;line-height:1.6;color:#475569">İmzanız ve kabul ettiğiniz bilgilendirme metni RockJazz sistemine iletildi. Belge kopyanız için kurumla iletişime geçebilirsiniz.</p><button id="rj-public-pdf" style="margin-top:15px;padding:12px 18px;border:0;border-radius:9px;background:#1e3a8a;color:#fff;font-weight:700">Onay belgesini yazdır / PDF kaydet</button></div>';
+       $('rj-public-pdf').onclick=()=>printAcceptance(snap,response);
+     }catch(e){msg.style.color='#b91c1c';msg.textContent='Kayıt yapılamadı. Lütfen bağlantıyı gönderen kurumla iletişime geçin. ('+(e.message||e)+')';btn.disabled=false;btn.textContent='ONAYLIYORUM VE İMZALIYORUM';}
+   };
+ }catch(e){host.innerHTML='<b>Bağlantı yüklenemedi.</b><p>İnternet bağlantınızı kontrol edip yeniden deneyin.</p><small>'+esc(e.message||e)+'</small>';}
+}
+function printAcceptance(snap,a){
+ const st=snap.student||{};const w=window.open('','_blank');if(!w){alert('Açılır pencereye izin verin.');return;}
+ w.document.write('<!doctype html><html lang="tr"><meta charset="utf-8"><title>RockJazz Veli Onay Belgesi</title><style>@page{size:A4;margin:16mm}body{font:12px/1.6 Arial;color:#172033}h1{color:#1e3a8a}.box{border:1px solid #dbe3ef;padding:12px;border-radius:8px;margin:12px 0}.sig{width:230px;height:110px;object-fit:contain;border:1px solid #cbd5e1}.muted{color:#64748b;font-size:10px}</style><h1>ROCKJAZZ — VELİ BİLGİLENDİRME VE ONAY BELGESİ</h1><div class="box"><b>Öğrenci:</b> '+esc((st.name||'')+' '+(st.surname||''))+'<br><b>Eğitim:</b> '+esc(st.education||'—')+'<br><b>Program:</b> '+esc(st.program||'—')+'</div><h3>Kabul edilen metin</h3><div class="box">'+esc(snap.policyText||'')+'</div><div class="box"><b>Onay veren:</b> '+esc(a.signerName)+'<br><b>Sıfat:</b> '+esc(a.signerRole)+'<br><b>Onay tarihi:</b> '+esc(dateTR(a.acceptedAt))+'<br><b>İmza:</b><br><img class="sig" src="'+a.signatureData+'"></div><p class="muted">İşlem yöntemi: bağlantı üzerinden el ile imza ve açık onay. Bağlantı, bağlantıya erişen kişinin beyanını kaydeder; tek başına kimlik doğrulaması veya güvenli elektronik imza değildir. İşlem kimliği: '+esc(a.linkToken)+'</p><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></html>');w.document.close();
+}
+async function syncStudentAcceptance(id){
+ const st=(students||[]).find(x=>String(x.id)===String(id));if(!st?.remoteAcceptanceToken)return false;
+ try{const v=(await db.ref(ROOT+'/'+st.remoteAcceptanceToken).once('value')).val();if(!v?.response?.accepted)return false;
+   st.policyAcceptance={...v.response,accepted:true,signatureData:v.response.signatureData,version:v.response.version||v.policyVersion,text:v.response.text||v.policyText,method:v.response.method||'remote-link-drawn-signature-checkbox'};
+   st.remoteAcceptanceCompletedAt=v.completedAt||v.response.acceptedAt;delete st.remoteAcceptanceToken;
+   await fbSet('students/'+st.id,st);return true;
+ }catch(e){console.warn('Remote acceptance sync failed',e);return false;}
+}
+// Make the status visible in the student card and sync completed links when the card opens.
+const oldOpenDet=window.openDet;
+if(typeof oldOpenDet==='function')window.openDet=async function(id){const result=await oldOpenDet.apply(this,arguments);await syncStudentAcceptance(id);const st=(students||[]).find(x=>String(x.id)===String(id));if(st&&typeof renderStudentPolicyCard==='function')renderStudentPolicyCard(st);return result;};
+function install(){addAdminControls();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+window.addEventListener('load',install);
+const params=new URLSearchParams(location.search);const remoteToken=params.get('rjaccept');if(remoteToken){publicPage(remoteToken);}
+window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
+})();
+</script>
+
 </body>
 </html>
