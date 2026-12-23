@@ -13106,196 +13106,7 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     const d=vjCurrentData;const vis=d.vis||vjReadVisibility();
     const html= vjBuildPublicHtml(d,vis,true);
     const w=window.open('','_blank');if(!w){alert('PDF önizlemesi açılmadı. Tarayıcıda açılır pencereye izin ver.');return}
-    w.document.open();w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n)+' - Gelişim Raporu</title><style>body{margin:0;background:#f3f6fa;font:14px Arial;color:#24364a}.toolbar{max-width:850px;margin:16px auto;text-align:right}.toolbar button{padding:10px 16px;border:0;border-radius:8px;background:#1b2d48;color:white;font-weight:bold;cursor:pointer}@media print{body{background:white}.toolbar{display:none}}</style></head><body><div class="toolbar"><button onclick="window.print()">PDF olarak kaydet / Yazdır</button></div>'+html+'
-<script>
-(function(){
-  const AUTO_KEY='rj_monthly_backup_done_v1';
-  const AUTO_ENABLED='rj_monthly_backup_enabled_v1';
-  const $b=id=>document.getElementById(id);
-  const pad=n=>String(n).padStart(2,'0');
-  const dateStamp=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-  function lastWeekday(y,m){
-    const d=new Date(y,m+1,0);
-    while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);
-    return d;
-  }
-  function status(msg,isError){
-    const el=$b('rj-backup-msg');
-    if(el){el.textContent=msg;el.style.color=isError?'#b91c1c':'#166534';}
-  }
-  function autoEnabled(){
-    const box=$b('rj-backup-auto');
-    if(box)return box.checked;
-    return localStorage.getItem(AUTO_ENABLED)!=='0';
-  }
-  function safeName(x){return String(x||'Diger').replace(/[\\/:*?"<>|]/g,'_').slice(0,60)||'Diger';}
-  function downloadBlob(blob,name){
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }
-  function flattenRows(value,path,rows){
-    if(value===null||value===undefined){rows.push([path,'null']);return;}
-    if(Array.isArray(value)){
-      if(!value.length){rows.push([path,'[]']);return;}
-      value.forEach((v,i)=>flattenRows(v,path+'['+i+']',rows));return;
-    }
-    if(typeof value==='object'){
-      const keys=Object.keys(value);
-      if(!keys.length){rows.push([path,'{}']);return;}
-      keys.forEach(k=>flattenRows(value[k],path?path+'/'+k:k,rows));return;
-    }
-    rows.push([path,String(value)]);
-  }
-  async function buildBackup(trigger){
-    if(!window.JSZip){throw new Error('ZIP kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.');}
-    if(!window.XLSX){throw new Error('Excel kütüphanesi yüklenemedi. Sayfayı yenileyin.');}
-    if(typeof db==='undefined'||!db||!db.ref)throw new Error('Firebase veritabanı bağlantısı bulunamadı.');
-    status('Firebase verileri okunuyor…');
-    let database={},rootReadError=null;
-    try{
-      const snap=await db.ref('/').once('value');
-      database=snap.val()||{};
-    }catch(rootErr){
-      rootReadError=rootErr;
-      status('Ana veritabanı okuması kısıtlı; bilinen veri bölümleri tek tek okunuyor…');
-      const knownRoots=['archived','attendance','contracts','discount','fiyatGuncelleyici','guests','istisna','latePaid','lateRemind','lateRestrict','lateRestrictExempt','lateRestrictStu','levels','msumEdit','msumSent','notes','notesLog','payRemind','payments','prospects','receiptSent','receivables','remoteAcceptances','reports','resources','settings','studentCardArchive','students','veliShare','ydSkip','yoklamaForm'];
-      const results=await Promise.all(knownRoots.map(async key=>{
-        try{return [key,(await db.ref(key).once('value')).val()];}
-        catch(e){return [key,{__BACKUP_READ_ERROR__:String(e?.message||e)}];}
-      }));
-      const failed=results.filter(([,v])=>v&&v.__BACKUP_READ_ERROR__);
-      if(failed.length)throw new Error('Bazı veri bölümleri okunamadı: '+failed.map(([k])=>k).join(', ')+'. Firebase okuma izinlerini kontrol edin.');
-      results.forEach(([k,v])=>{if(v!==null&&v!==undefined)database[k]=v;});
-      if(!Object.keys(database).length)throw rootReadError;
-    }
-    const now=new Date(),stamp=dateStamp(now),time=pad(now.getHours())+':'+pad(now.getMinutes());
-    const topKeys=Object.keys(database).sort();
-    const full={
-      format:'ROCKJAZZ_FULL_BACKUP',
-      schemaVersion:1,
-      exportedAt:now.toISOString(),
-      exportedAtLocal:now.toLocaleString('tr-TR'),
-      source:'Firebase Realtime Database root snapshot',
-      sections:topKeys,
-      database:database
-    };
-    const zip=new JSZip(),root='RockJazz_Yedek_'+stamp;
-    const jsonFolder=zip.folder(root+'/JSON');
-    jsonFolder.file('TAM_YEDEK.json',JSON.stringify(full,null,2));
-    const sectionFolder=jsonFolder.folder('Bolumler');
-    const wb=XLSX.utils.book_new();
-    const summary=[
-      ['ROCKJAZZ VERİ YEDEĞİ'],
-      ['Yedek tarihi',now.toLocaleString('tr-TR')],
-      ['Şema sürümü',1],
-      ['Kaynak','Firebase Realtime Database'],
-      ['Bölüm sayısı',topKeys.length],
-      ['Not','Eksiksiz geri yükleme için JSON/TAM_YEDEK.json kullanın. Excel inceleme ve aktarım içindir.']
-    ];
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Ozet');
-    for(const key of topKeys){
-      const value=database[key];
-      const fileName=safeName(key);
-      sectionFolder.file(fileName+'.json',JSON.stringify({
-        format:'ROCKJAZZ_SECTION_BACKUP',schemaVersion:1,exportedAt:now.toISOString(),
-        section:key,data:value
-      },null,2));
-      const rows=[['Kayıt yolu','Değer']];
-      flattenRows(value,key,rows);
-      const ws=XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols']=[{wch:70},{wch:90}];
-      // Excel hücre sınırını aşan metinler tam JSON'da korunur.
-      for(let r=1;r<rows.length;r++){
-        if(String(rows[r][1]||'').length>32000)rows[r][1]='[Excel hücre sınırını aşıyor; tam içerik JSON yedeğinde]';
-      }
-      let sheet=safeName(key).replace(/[\[\]:*?/\\]/g,'_').slice(0,31);
-      if(!sheet)sheet='Bolum';
-      let base=sheet,n=2;while(wb.SheetNames.includes(sheet))sheet=(base.slice(0,27)+'_'+n++);
-      XLSX.utils.book_append_sheet(wb,ws,sheet);
-    }
-    const excel=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
-    zip.folder(root+'/EXCEL').file('ROCKJAZZ_TUM_BOLUMLER_'+stamp+'.xlsx',excel);
-    const readme=[
-      'ROCKJAZZ YEDEK PAKETI',
-      'Tarih: '+now.toLocaleString('tr-TR'),
-      'Semâ surumu: 1',
-      '',
-      'JSON/TAM_YEDEK.json: Firebase veritabaninin tam ve kayipsiz anlik goruntusu.',
-      'JSON/Bolumler/: Her ust seviye veri bolumu icin ayri JSON.',
-      'EXCEL/: Her bolum icin ayri sayfa iceren Excel calisma kitabi.',
-      '',
-      'Geri yukleme: RockJazz > Yedekleme & Aktarim > JSON yedegini geri yukle.',
-      'Excel dosyasi raporlama/aktarim icin duzenlenmistir; kayipsiz geri yukleme icin JSON kullanin.',
-      'Bu yedek Firebase Realtime Database verisini kapsar; Firebase Authentication kullanici sifrelerini veya tarayici oturum anahtarlarini kapsamaz.',
-      'Gizli erisim anahtarlari ve sifreler yedek paketine eklenmez.'
-    ].join('\n');
-    zip.file(root+'/README.txt',readme);
-    status('ZIP paketi hazırlanıyor…');
-    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
-    downloadBlob(blob,'RockJazz_Yedek_'+stamp+'_'+pad(now.getHours())+pad(now.getMinutes())+'.zip');
-    status('✅ Yedek indirildi: '+stamp+' · '+topKeys.length+' ayrı veri bölümü · JSON + Excel + ZIP');
-    return {stamp,topKeys:topKeys.length};
-  }
-  window.rjRunBackup=async function(trigger){
-    try{
-      const r=await buildBackup(trigger||'manual');
-      if(trigger==='auto')localStorage.setItem(AUTO_KEY,JSON.stringify({month:r.stamp.slice(0,7),at:new Date().toISOString()}));
-    }catch(e){
-      console.error('RockJazz backup error',e);
-      status('❌ Yedekleme başarısız: '+(e?.message||String(e)),true);
-      
-    }
-  };
-  window.rjImportBackup=async function(){
-    const file=$b('rj-backup-import-file')?.files?.[0],msg=$b('rj-backup-import-msg');
-    if(!file){if(msg)msg.textContent='Önce bir TAM_YEDEK.json dosyası seçin.';return;}
-    try{
-      const obj=JSON.parse(await file.text());
-      if(obj.format!=='ROCKJAZZ_FULL_BACKUP'||obj.schemaVersion!==1||!obj.database||typeof obj.database!=='object'){
-        throw new Error('Dosya geçerli bir RockJazz tam yedeği değil.');
-      }
-      const count=Object.keys(obj.database).length;
-      const ok=confirm('DİKKAT: '+count+' ana veri bölümü Firebase üzerindeki mevcut karşılıklarıyla değiştirilecek. Bu işlem geri alınamaz. Önce mevcut verilerinizi yedeklediniz mi? Devam edilsin mi?');
-      if(!ok)return;
-      if(msg)msg.textContent='Yedek Firebase veritabanına aktarılıyor…';
-      for(const [key,value] of Object.entries(obj.database)){
-        await db.ref(key).set(value);
-      }
-      if(msg)msg.textContent='✅ Geri yükleme tamamlandı. Güncel verilerin yüklenmesi için sayfayı yenileyin.';
-    }catch(e){
-      console.error(e);if(msg)msg.textContent='❌ Geri yükleme başarısız: '+(e?.message||String(e));
-    }
-  };
-  function scheduler(){
-    const now=new Date(),target=lastWeekday(now.getFullYear(),now.getMonth());
-    const today=dateStamp(now),targetDate=dateStamp(target),month=today.slice(0,7);
-    const sched=$b('rj-backup-schedule');
-    if(sched){
-      sched.textContent='Bu ayın planlanan yedek günü: '+target.toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'})+' · 16.30–17.00 arası. '+(target.getDay()===5?'Hafta içi / Cuma.':'Hafta içi.');
-    }
-    const box=$b('rj-backup-auto');
-    if(box){
-      box.checked=localStorage.getItem(AUTO_ENABLED)!=='0';
-      box.onchange=()=>localStorage.setItem(AUTO_ENABLED,box.checked?'1':'0');
-    }
-    if(!autoEnabled()||today!==targetDate)return;
-    const mins=now.getHours()*60+now.getMinutes();
-    if(mins<16*60+30||mins>17*60)return;
-    let done={};try{done=JSON.parse(localStorage.getItem(AUTO_KEY)||'{}')||{};}catch(e){}
-    if(done.month===month&&!done.failed)return;
-    
-    window.rjRunBackup('auto');
-  }
-  function init(){
-    scheduler();
-    setInterval(scheduler,30000);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
-
-</body></html>');w.document.close();
+    w.document.open();w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(d.n)+' - Gelişim Raporu</title><style>body{margin:0;background:#f3f6fa;font:14px Arial;color:#24364a}.toolbar{max-width:850px;margin:16px auto;text-align:right}.toolbar button{padding:10px 16px;border:0;border-radius:8px;background:#1b2d48;color:white;font-weight:bold;cursor:pointer}@media print{body{background:white}.toolbar{display:none}}</style></head><body><div class="toolbar"><button onclick="window.print()">PDF olarak kaydet / Yazdır</button></div>'+html+'</body></html>');w.document.close();
   };
   window.copyVeliLink=function(){const x=$('veli-link-input');if(!x?.value)return;x.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(x.value).then(()=>showConf('Bağlantı kopyalandı.','✅','Tamam',()=>{}));else{document.execCommand('copy');showConf('Bağlantı kopyalandı.','✅','Tamam',()=>{})}};
   window.copyVeliMsg=function(){const x=$('veli-msg');if(!x?.value)return;x.select();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(x.value).then(()=>showConf('Mesaj kopyalandı.','✅','Tamam',()=>{}));else{document.execCommand('copy');showConf('Mesaj kopyalandı.','✅','Tamam',()=>{})}};
@@ -13786,6 +13597,12 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
       <b>Plan:</b> Her ayın son iş günü saat <b>16.30</b>'da otomatik yedek indirilir. Ayın son günü cumartesi veya pazar ise önceki cuma günü seçilir. Yedekleme hafta içi yapılır ve 17.00'den sonra başlatılmaz.
     </div>
     <div id="rj-backup-schedule" style="margin-top:12px;font-size:13px;line-height:1.6;color:var(--text2)">Otomatik yedekleme takvimi kontrol ediliyor…</div>
+    <div id="rj-backup-alert" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;font-weight:700" role="status" aria-live="polite"></div>
+    <div id="rj-backup-catchup" style="display:none;margin-top:12px;padding:14px;border-radius:12px;background:#fef2f2;border:2px solid #ef4444;color:#7f1d1d" role="alert"></div>
+    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-ghost" style="padding:10px 12px" onclick="rjEnableBackupNotifications()">🔔 Masaüstü bildirimlerini etkinleştir</button>
+      <span id="rj-backup-notify-status" style="font-size:12px;color:var(--text2)">Bildirim izni henüz kontrol edilmedi.</span>
+    </div>
     <label style="display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:13px;font-weight:600">
       <input id="rj-backup-auto" type="checkbox" checked style="width:18px;height:18px;margin-top:1px">
       Otomatik aylık yedeklemeyi etkin tut
@@ -13968,5 +13785,294 @@ window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
 })();
 </script>
 
+<script id="rockjazz-monthly-backup-system">
+(function(){
+  const AUTO_KEY='rj_monthly_backup_done_v1';
+  const AUTO_ENABLED='rj_monthly_backup_enabled_v1';
+  const $b=id=>document.getElementById(id);
+  const pad=n=>String(n).padStart(2,'0');
+  const dateStamp=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  function lastWeekday(y,m){
+    const d=new Date(y,m+1,0);
+    while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);
+    return d;
+  }
+  function status(msg,isError){
+    const el=$b('rj-backup-msg');
+    if(el){el.textContent=msg;el.style.color=isError?'#b91c1c':'#166534';}
+  }
+  function autoEnabled(){
+    const box=$b('rj-backup-auto');
+    if(box)return box.checked;
+    return localStorage.getItem(AUTO_ENABLED)!=='0';
+  }
+  function safeName(x){return String(x||'Diger').replace(/[\\/:*?"<>|]/g,'_').slice(0,60)||'Diger';}
+  function downloadBlob(blob,name){
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  function flattenRows(value,path,rows){
+    if(value===null||value===undefined){rows.push([path,'null']);return;}
+    if(Array.isArray(value)){
+      if(!value.length){rows.push([path,'[]']);return;}
+      value.forEach((v,i)=>flattenRows(v,path+'['+i+']',rows));return;
+    }
+    if(typeof value==='object'){
+      const keys=Object.keys(value);
+      if(!keys.length){rows.push([path,'{}']);return;}
+      keys.forEach(k=>flattenRows(value[k],path?path+'/'+k:k,rows));return;
+    }
+    rows.push([path,String(value)]);
+  }
+  async function buildBackup(trigger){
+    if(!window.JSZip){throw new Error('ZIP kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.');}
+    if(!window.XLSX){throw new Error('Excel kütüphanesi yüklenemedi. Sayfayı yenileyin.');}
+    if(typeof db==='undefined'||!db||!db.ref)throw new Error('Firebase veritabanı bağlantısı bulunamadı.');
+    status('Firebase verileri okunuyor…');
+    let database={},rootReadError=null;
+    try{
+      const snap=await db.ref('/').once('value');
+      database=snap.val()||{};
+    }catch(rootErr){
+      rootReadError=rootErr;
+      status('Ana veritabanı okuması kısıtlı; bilinen veri bölümleri tek tek okunuyor…');
+      const knownRoots=['archived','attendance','contracts','discount','fiyatGuncelleyici','guests','istisna','latePaid','lateRemind','lateRestrict','lateRestrictExempt','lateRestrictStu','levels','msumEdit','msumSent','notes','notesLog','payRemind','payments','prospects','receiptSent','receivables','remoteAcceptances','reports','resources','settings','studentCardArchive','students','veliShare','ydSkip','yoklamaForm'];
+      const results=await Promise.all(knownRoots.map(async key=>{
+        try{return [key,(await db.ref(key).once('value')).val()];}
+        catch(e){return [key,{__BACKUP_READ_ERROR__:String(e?.message||e)}];}
+      }));
+      const failed=results.filter(([,v])=>v&&v.__BACKUP_READ_ERROR__);
+      if(failed.length)throw new Error('Bazı veri bölümleri okunamadı: '+failed.map(([k])=>k).join(', ')+'. Firebase okuma izinlerini kontrol edin.');
+      results.forEach(([k,v])=>{if(v!==null&&v!==undefined)database[k]=v;});
+      if(!Object.keys(database).length)throw rootReadError;
+    }
+    const now=new Date(),stamp=dateStamp(now),time=pad(now.getHours())+':'+pad(now.getMinutes());
+    const topKeys=Object.keys(database).sort();
+    const full={
+      format:'ROCKJAZZ_FULL_BACKUP',
+      schemaVersion:1,
+      exportedAt:now.toISOString(),
+      exportedAtLocal:now.toLocaleString('tr-TR'),
+      source:'Firebase Realtime Database root snapshot',
+      sections:topKeys,
+      database:database
+    };
+    const zip=new JSZip(),root='RockJazz_Yedek_'+stamp;
+    const jsonFolder=zip.folder(root+'/JSON');
+    jsonFolder.file('TAM_YEDEK.json',JSON.stringify(full,null,2));
+    const sectionFolder=jsonFolder.folder('Bolumler');
+    const wb=XLSX.utils.book_new();
+    const summary=[
+      ['ROCKJAZZ VERİ YEDEĞİ'],
+      ['Yedek tarihi',now.toLocaleString('tr-TR')],
+      ['Şema sürümü',1],
+      ['Kaynak','Firebase Realtime Database'],
+      ['Bölüm sayısı',topKeys.length],
+      ['Not','Eksiksiz geri yükleme için JSON/TAM_YEDEK.json kullanın. Excel inceleme ve aktarım içindir.']
+    ];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),'Ozet');
+    for(const key of topKeys){
+      const value=database[key];
+      const fileName=safeName(key);
+      sectionFolder.file(fileName+'.json',JSON.stringify({
+        format:'ROCKJAZZ_SECTION_BACKUP',schemaVersion:1,exportedAt:now.toISOString(),
+        section:key,data:value
+      },null,2));
+      const rows=[['Kayıt yolu','Değer']];
+      flattenRows(value,key,rows);
+      const ws=XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols']=[{wch:70},{wch:90}];
+      // Excel hücre sınırını aşan metinler tam JSON'da korunur.
+      for(let r=1;r<rows.length;r++){
+        if(String(rows[r][1]||'').length>32000)rows[r][1]='[Excel hücre sınırını aşıyor; tam içerik JSON yedeğinde]';
+      }
+      let sheet=safeName(key).replace(/[\[\]:*?/\\]/g,'_').slice(0,31);
+      if(!sheet)sheet='Bolum';
+      let base=sheet,n=2;while(wb.SheetNames.includes(sheet))sheet=(base.slice(0,27)+'_'+n++);
+      XLSX.utils.book_append_sheet(wb,ws,sheet);
+    }
+    const excel=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
+    zip.folder(root+'/EXCEL').file('ROCKJAZZ_TUM_BOLUMLER_'+stamp+'.xlsx',excel);
+    const readme=[
+      'ROCKJAZZ YEDEK PAKETI',
+      'Tarih: '+now.toLocaleString('tr-TR'),
+      'Semâ surumu: 1',
+      '',
+      'JSON/TAM_YEDEK.json: Firebase veritabaninin tam ve kayipsiz anlik goruntusu.',
+      'JSON/Bolumler/: Her ust seviye veri bolumu icin ayri JSON.',
+      'EXCEL/: Her bolum icin ayri sayfa iceren Excel calisma kitabi.',
+      '',
+      'Geri yukleme: RockJazz > Yedekleme & Aktarim > JSON yedegini geri yukle.',
+      'Excel dosyasi raporlama/aktarim icin duzenlenmistir; kayipsiz geri yukleme icin JSON kullanin.',
+      'Bu yedek Firebase Realtime Database verisini kapsar; Firebase Authentication kullanici sifrelerini veya tarayici oturum anahtarlarini kapsamaz.',
+      'Gizli erisim anahtarlari ve sifreler yedek paketine eklenmez.'
+    ].join('\n');
+    zip.file(root+'/README.txt',readme);
+    status('ZIP paketi hazırlanıyor…');
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    downloadBlob(blob,'RockJazz_Yedek_'+stamp+'_'+pad(now.getHours())+pad(now.getMinutes())+'.zip');
+    status('✅ Yedek indirildi: '+stamp+' · '+topKeys.length+' ayrı veri bölümü · JSON + Excel + ZIP');
+    return {stamp,topKeys:topKeys.length};
+  }
+  let backupRunning=false;
+  let pendingCatchupMonth='';
+  function readBackupState(){
+    try{return JSON.parse(localStorage.getItem(AUTO_KEY)||'{}')||{};}catch(e){return {};}
+  }
+  function isMonthDone(month){
+    const state=readBackupState();
+    return !!(state.completedMonths&&state.completedMonths[month]) || state.month===month;
+  }
+  function markMonthDone(month,trigger){
+    const state=readBackupState();
+    state.completedMonths=state.completedMonths||{};
+    state.completedMonths[month]={at:new Date().toISOString(),trigger:trigger||'manual'};
+    state.month=month;state.at=new Date().toISOString();state.failed=false;
+    localStorage.setItem(AUTO_KEY,JSON.stringify(state));
+  }
+  window.rjRunBackup=async function(trigger){
+    if(backupRunning)return;
+    backupRunning=true;
+    const kind=trigger||'manual';
+    try{
+      status('Yedek hazırlanıyor; Firebase verileri okunuyor…');
+      const r=await buildBackup(kind);
+      const month=(kind==='catchup'&&pendingCatchupMonth)?pendingCatchupMonth:dateStamp(new Date()).slice(0,7);
+      markMonthDone(month,kind);
+      pendingCatchupMonth='';
+      const banner=$b('rj-backup-catchup');
+      if(banner){banner.style.display='none';banner.innerHTML='';}
+      status('✅ Yedek dosyası indirme için hazırlandı: '+r.stamp+' · '+r.topKeys+' veri bölümü. Tarayıcının indirme listesini kontrol edin.');
+      const sched=$b('rj-backup-schedule');
+      if(sched)sched.textContent=month+' dönemi için yedek oluşturuldu.';
+    }catch(e){
+      console.error('RockJazz backup error',e);
+      status('❌ Yedekleme başarısız: '+(e?.message||String(e)),true);
+      const banner=$b('rj-backup-catchup');
+      if(banner&&kind==='catchup')banner.style.display='block';
+    }finally{backupRunning=false;}
+  };
+  window.rjImportBackup=async function(){
+    const file=$b('rj-backup-import-file')?.files?.[0],msg=$b('rj-backup-import-msg');
+    if(!file){if(msg)msg.textContent='Önce bir TAM_YEDEK.json dosyası seçin.';return;}
+    try{
+      const obj=JSON.parse(await file.text());
+      if(obj.format!=='ROCKJAZZ_FULL_BACKUP'||obj.schemaVersion!==1||!obj.database||typeof obj.database!=='object'){
+        throw new Error('Dosya geçerli bir RockJazz tam yedeği değil.');
+      }
+      const count=Object.keys(obj.database).length;
+      const ok=confirm('DİKKAT: '+count+' ana veri bölümü Firebase üzerindeki mevcut karşılıklarıyla değiştirilecek. Bu işlem geri alınamaz. Önce mevcut verilerinizi yedeklediniz mi? Devam edilsin mi?');
+      if(!ok)return;
+      if(msg)msg.textContent='Yedek Firebase veritabanına aktarılıyor…';
+      for(const [key,value] of Object.entries(obj.database)){
+        await db.ref(key).set(value);
+      }
+      if(msg)msg.textContent='✅ Geri yükleme tamamlandı. Güncel verilerin yüklenmesi için sayfayı yenileyin.';
+    }catch(e){
+      console.error(e);if(msg)msg.textContent='❌ Geri yükleme başarısız: '+(e?.message||String(e));
+    }
+  };
+  function monthKey(y,m){return y+'-'+pad(m+1);}
+  function monthTarget(y,m){return lastWeekday(y,m);}
+  function notification(title,body){
+    try{
+      if('Notification' in window&&Notification.permission==='granted'){
+        new Notification(title,{body,icon:'',tag:'rockjazz-backup'});
+      }
+    }catch(e){}
+  }
+  window.rjEnableBackupNotifications=async function(){
+    if(!('Notification' in window)){
+      status('Bu tarayıcı masaüstü bildirimi desteklemiyor. Uygulama içi uyarılar yine çalışır.',true);return;
+    }
+    try{
+      const permission=await Notification.requestPermission();
+      if(permission==='granted'){
+        const el=$b('rj-backup-notify-status');if(el)el.textContent='Masaüstü bildirimleri etkin.';
+        notification('RockJazz bildirimleri açık','Aylık yedekleme hatırlatmaları bu bilgisayarda gösterilecek.');
+      }else{
+        const el=$b('rj-backup-notify-status');if(el)el.textContent='Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsiniz.';
+      }
+    }catch(e){status('Bildirim izni alınamadı: '+e.message,true);}
+  };
+  function reminderFor(now,target,month){
+    if(dateStamp(now)!==dateStamp(target))return;
+    const mins=now.getHours()*60+now.getMinutes();
+    let slot='';
+    if(mins>=9*60&&mins<13*60)slot='09';
+    else if(mins>=13*60&&mins<16*60)slot='13';
+    else if(mins>=16*60&&mins<16*60+30)slot='16';
+    if(!slot)return;
+    const key='rj_backup_reminder_'+month+'_'+slot;
+    if(localStorage.getItem(key)==='1')return;
+    localStorage.setItem(key,'1');
+    const messages={
+      '09':'Bugün RockJazz aylık yedekleme günü. Bilgisayarınızı ve RockJazz sayfasını açık tutun.',
+      '13':'RockJazz aylık yedeklemesi bugün yapılacak. İnternet ve Firebase bağlantısını kontrol edin.',
+      '16':'Son hatırlatma: Aylık JSON + Excel yedeklemesi saat 16.30 civarında başlatılacak.'
+    };
+    const box=$b('rj-backup-alert');
+    if(box){box.style.display='block';box.textContent=messages[slot];}
+    notification('RockJazz aylık yedekleme hatırlatması',messages[slot]);
+  }
+  function overdueMonth(now){
+    // En fazla önceki ay ve bu ay kontrol edilir; aynı ay için tek uyarı gösterilir.
+    for(let offset=1;offset>=0;offset--){
+      const d=new Date(now.getFullYear(),now.getMonth()-offset,1);
+      const y=d.getFullYear(),m=d.getMonth(),target=monthTarget(y,m);
+      const key=monthKey(y,m);
+      const dueDate=dateStamp(target),today=dateStamp(now);
+      const past=today>dueDate||(today===dueDate&&(now.getHours()*60+now.getMinutes()>17*60));
+      if(past&&!isMonthDone(key))return {key,target};
+    }
+    return null;
+  }
+  function showCatchup(now){
+    const missed=overdueMonth(now),banner=$b('rj-backup-catchup');
+    if(!missed||!banner)return;
+    pendingCatchupMonth=missed.key;
+    banner.style.display='block';
+    banner.innerHTML='<div style="font-weight:800;color:#991b1b;font-size:15px;margin-bottom:6px">⚠️ KAÇIRILAN YEDEKLEME</div>'+
+      '<div style="font-size:13px;line-height:1.6;margin-bottom:10px">'+missed.key+' dönemi için aylık yedek kaydı bulunamadı. Elektrik kesintisi, bilgisayarın kapalı olması veya tarayıcının kapalı kalması nedeniyle işlem atlanmış olabilir. Şimdi telafi yedeği oluşturabilirsiniz.</div>'+
+      '<button type="button" class="btn btn-green" style="width:100%;padding:12px" onclick="rjRunBackup(\'catchup\')">ŞİMDİ TELAFİ YEDEĞİ AL</button>';
+    const alertKey='rj_backup_missed_notice_'+missed.key;
+    if(localStorage.getItem(alertKey)!=='1'){
+      localStorage.setItem(alertKey,'1');
+      notification('RockJazz: Aylık yedekleme atlandı',missed.key+' dönemi yedeği alınmamış. RockJazz içinde Şimdi Telafi Yedeği Al düğmesini kullanın.');
+    }
+  }
+  function scheduler(){
+    const now=new Date(),target=lastWeekday(now.getFullYear(),now.getMonth());
+    const today=dateStamp(now),targetDate=dateStamp(target),month=today.slice(0,7);
+    const sched=$b('rj-backup-schedule');
+    if(sched){
+      sched.textContent='Bu ayın planlanan yedek günü: '+target.toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'})+' · Bildirimler: 09.00 / 13.00 / 16.00 · Yedekleme: 16.30–17.00.';
+    }
+    const box=$b('rj-backup-auto');
+    if(box){
+      if(box.dataset.bound!=='1'){
+        box.checked=localStorage.getItem(AUTO_ENABLED)!=='0';
+        box.onchange=()=>localStorage.setItem(AUTO_ENABLED,box.checked?'1':'0');
+        box.dataset.bound='1';
+      }
+    }
+    showCatchup(now);
+    if(!autoEnabled())return;
+    reminderFor(now,target,month);
+    if(today!==targetDate)return;
+    const mins=now.getHours()*60+now.getMinutes();
+    if(mins<16*60+30||mins>17*60)return;
+    if(isMonthDone(month)||backupRunning)return;
+    window.rjRunBackup('auto');
+  }
+  function init(){
+    scheduler();
+    setInterval(scheduler,30000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+})();
+</script>
 </body>
 </html>
