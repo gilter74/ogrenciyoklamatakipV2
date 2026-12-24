@@ -2693,6 +2693,35 @@ body{
     </div>
     <details id="rec-closed-wrap" style="display:none;margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:13px;color:#166534" id="rec-closed-sum"></summary><div id="rec-closed-list" style="margin-top:8px"></div></details>
   </div>
+  <div class="card mb12" id="surprise-card" style="border:1px solid #f5c6df;background:linear-gradient(135deg,#fff7fb,#fff)">
+    <div class="section-lbl" style="color:#9d174d;border-bottom-color:#fbcfe8">🎁 Veli &amp; Öğrenci Sürprizleri</div>
+    <p style="font-size:11px;color:#7c2d52;font-weight:650;line-height:1.55;margin-bottom:11px">Öğrenciye özel sürprizleri buradan tanımlayın. İndirim yalnızca seçilen aya uygulanır; sonraki ay ücret otomatik olarak normal tutara döner. Tüm kayıtlar öğrenci kartında saklanır.</p>
+    <div id="surprise-list" style="margin-bottom:12px"></div>
+    <div style="border:1px solid #fbcfe8;background:#fff;border-radius:11px;padding:12px">
+      <label class="lbl">Sürpriz türü</label>
+      <select id="surprise-type" onchange="surpriseTypeChanged()" style="margin-bottom:10px">
+        <option value="discount">🎉 Sürpriz İndirim</option>
+        <option value="lesson">🎹 Sürpriz Bedava Ders</option>
+        <option value="gift">🎁 Bu Ay Hediye Kazandı</option>
+        <option value="parent">💝 Veliye Özel Sürpriz</option>
+        <option value="loyalty">⭐ Başarı ve Sadakat Ödülü</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px">
+        <div><label class="lbl">Hangi ay?</label><input type="month" id="surprise-month" onchange="surprisePreview()"></div>
+        <div id="surprise-discount-wrap"><label class="lbl">Ek indirim (%)</label><input type="number" id="surprise-discount" min="1" max="10" step="1" placeholder="Örn. 3" oninput="surprisePreview()"></div>
+        <div id="surprise-minutes-wrap" style="display:none"><label class="lbl">Bedava ders süresi (dk)</label><select id="surprise-minutes"><option value="10">10 dakika</option><option value="20">20 dakika</option><option value="30">30 dakika</option><option value="40">40 dakika</option><option value="50">50 dakika</option><option value="60">60 dakika</option></select></div>
+        <div><label class="lbl">Hediye / ders tarihi</label><input type="date" id="surprise-date"></div>
+      </div>
+      <label class="lbl">Açıklama / veliye gösterilecek not</label>
+      <input type="text" id="surprise-note" maxlength="180" placeholder="Örn. Düzenli katılımı için %3 sürpriz indirim kazandı." style="margin-bottom:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-purple btn-sm" onclick="saveStudentSurprise()">🎁 Sürprizi Kaydet</button>
+        <button class="btn-ghost" onclick="resetSurpriseForm()">Temizle</button>
+      </div>
+      <div id="surprise-calc-preview" style="font-size:12px;font-weight:750;color:#7c2d52;margin-top:9px"></div>
+    </div>
+    <div id="surprise-month-summary" style="margin-top:11px"></div>
+  </div>
   <div class="card mb12" id="discount-card">
     <div class="section-lbl">🏷️ Erken Ödeme İndirimi</div>
     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:8px">
@@ -3478,6 +3507,13 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+// Sürpriz kayıtları gelir/ödeme hesaplarında tüm öğrenciler için kullanılabilsin.
+db.ref('surprises').on('value',sn=>{
+  surpriseAll=sn.val()||{};
+  if(curId)surpriseData=surpriseAll[curId]||surpriseData||{};
+  try{if(document.getElementById('s-analysis')?.classList.contains('active'))renderAnalysis();}catch(e){}
+});
+
 
 // ══ CONSTANTS ═════════════════════════════════════════════════════════
 const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -3486,6 +3522,7 @@ const DAYS=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
 // ══ STATE ═════════════════════════════════════════════════════════════
 let levelData={}, allLevels={}, allLevelsLoaded=false, _lvProg=0;
 let students=[], curId=null, attData={}, payData=[], notesData={}, notesLogData={}, discountData={}, recData=[], allRec={};
+let surpriseData={}, surpriseAll={};
 let curY=new Date().getFullYear(), curM=new Date().getMonth();
 let curTab='att', markC='came', confCB=null, payModalDate=null;
 
@@ -5066,7 +5103,22 @@ function rjLockedProgramFee(s,mk){
   const parts=start.split('-').map(Number),endDate=new Date(parts[0],parts[1]-1+months,1),end=endDate.getFullYear()+'-'+String(endDate.getMonth()+1).padStart(2,'0');
   return mk>=start&&mk<end?snapshot:Number(s.fee||0);
 }
-function stuFeeMk(s,mk,discApplied,disc){const ex=stuExFor(s,mk);return ex?parseFloat(ex.amount||0):effectiveFee(rjLockedProgramFee(s,mk),monthPct(disc,discApplied,mk));}
+function surpriseRecordsFor(studentId,mk){
+  const src=surpriseAll[studentId]||((studentId===curId)?surpriseData:{});
+  return Object.values(src||{}).filter(x=>x&&x.month===mk);
+}
+function surpriseDiscountPct(studentId,mk){
+  return Math.min(10,surpriseRecordsFor(studentId,mk).filter(x=>x.type==='discount'&&x.active!==false).reduce((a,x)=>a+Math.max(0,Number(x.percent)||0),0));
+}
+function surpriseAppliedPct(studentId,mk,regularPct){
+  return Math.min(surpriseDiscountPct(studentId,mk),Math.max(0,10-(Number(regularPct)||0)));
+}
+function stuFeeMk(s,mk,discApplied,disc){
+  const ex=stuExFor(s,mk);if(ex)return parseFloat(ex.amount||0);
+  const regularPct=monthPct(disc,discApplied,mk);
+  const extraPct=surpriseAppliedPct(s&&s.id,mk,regularPct);
+  return effectiveFee(rjLockedProgramFee(s,mk),Math.min(10,regularPct+extraPct));
+}
 
 
 // Ödeme modeli: aylık sabit veya katıldığı kadar ödeme.
@@ -5716,7 +5768,7 @@ async function openDet(id){
   curY=new Date().getFullYear();curM=new Date().getMonth();
   curTab='att';markC='came';
   showLoad('Yükleniyor…');
-  const [attVal,payVal,noteVal,discVal,repVal,recVal,nlVal,lvVal]=await Promise.all([
+  const [attVal,payVal,noteVal,discVal,repVal,recVal,nlVal,lvVal,surpriseVal]=await Promise.all([
     fbGet('attendance/'+id),
     fbGet('payments/'+id),
     fbGet('notes/'+id),
@@ -5724,9 +5776,12 @@ async function openDet(id){
     fbGet('reports/'+id),
     fbGet('receivables/'+id),
     fbGet('notesLog/'+id),
-    fbGet('levels/'+id)
+    fbGet('levels/'+id),
+    fbGet('surprises/'+id)
   ]);
   levelData=lvVal||{};
+  surpriseData=surpriseVal||{};
+  surpriseAll[id]=surpriseData;
   recData=Object.values(recVal||{});
   allRec[id]=recVal||{};
   repCache[id]=repVal||{};
@@ -5765,6 +5820,100 @@ async function openDetCal(id){
   },80);
 }
 
+
+
+// ── Veli & Öğrenci Sürprizleri ────────────────────────────────────────
+function surpriseMonthDefault(){
+  const el=document.getElementById('surprise-month');
+  if(el&&!el.value)el.value=curYM();
+}
+function surpriseTypeChanged(){
+  const t=document.getElementById('surprise-type')?.value||'discount';
+  const dw=document.getElementById('surprise-discount-wrap'),mw=document.getElementById('surprise-minutes-wrap');
+  if(dw)dw.style.display=t==='discount'?'block':'none';
+  if(mw)mw.style.display=t==='lesson'?'block':'none';
+  surprisePreview();
+}
+function surprisePreview(){
+  const box=document.getElementById('surprise-calc-preview');if(!box)return;
+  const s=students.find(x=>x.id===curId),mk=document.getElementById('surprise-month')?.value||curYM();
+  if((document.getElementById('surprise-type')?.value||'')!=='discount'){box.textContent='Bu sürpriz seçilen ayın öğrenci kartında ve veli raporlarında gösterilir.';return;}
+  const asked=Math.min(10,Math.max(0,Number(document.getElementById('surprise-discount')?.value)||0));
+  const y=Number(mk.slice(0,4)),m=Number(mk.slice(5,7))-1;
+  const regular=monthPct(discountData,monthDiscountApplied(payData,!!discountData.enabled,y,m,s,discountData),mk);
+  const available=Math.max(0,10-regular),actual=Math.min(asked,available);
+  const base=Number(rjLockedProgramFee(s,mk)||0),finalFee=effectiveFee(base,regular+actual);
+  box.textContent=`Normal indirim: %${regular} · Sürpriz indirimin uygulanabilecek kısmı: %${actual} · Toplam indirim: %${regular+actual} · Bu ay ödenecek ders ücreti: ${finalFee.toLocaleString('tr-TR')} ₺`;
+}
+async function saveStudentSurprise(){
+  const s=students.find(x=>x.id===curId);if(!s)return;
+  const type=document.getElementById('surprise-type').value;
+  const month=document.getElementById('surprise-month').value||curYM();
+  const note=document.getElementById('surprise-note').value.trim();
+  if(!/^\d{4}-\d{2}$/.test(month)){alert('Lütfen geçerli bir ay seçin.');return;}
+  if(type==='discount'){
+    const pct=Number(document.getElementById('surprise-discount').value);
+    if(!(pct>0&&pct<=10)){alert('Sürpriz indirim %1 ile %10 arasında olmalı.');return;}
+    const y=Number(month.slice(0,4)),m=Number(month.slice(5,7))-1;
+    const regular=monthPct(discountData,monthDiscountApplied(payData,!!discountData.enabled,y,m,s,discountData),month);
+    const already=surpriseDiscountPct(curId,month);
+    if(regular+already+pct>10){alert('Bu ayki normal indirimlerle birlikte toplam indirim %10’u aşamaz. Bu ay için en fazla %'+Math.max(0,10-regular-already)+' sürpriz indirim tanımlayabilirsiniz.');return;}
+  }
+  const id='sur-'+Date.now();
+  const rec={id,type,month,note,date:document.getElementById('surprise-date').value||'',createdAt:todays(),active:true};
+  if(type==='discount')rec.percent=Number(document.getElementById('surprise-discount').value);
+  if(type==='lesson')rec.minutes=Number(document.getElementById('surprise-minutes').value)||30;
+  if(!note&&type!=='discount'){alert('Lütfen sürprizin açıklamasını yazın.');return;}
+  surpriseData[id]=rec;surpriseAll[curId]=surpriseData;
+  try{await fbSet('surprises/'+curId, surpriseData);}catch(e){delete surpriseData[id];alert('Sürpriz kaydedilemedi. İnternet bağlantınızı kontrol edin.');return;}
+  resetSurpriseForm();renderSurprisePanel();
+  try{renderCal();renderYearlyTable();renderAnalysis();}catch(e){}
+}
+function resetSurpriseForm(){
+  const t=document.getElementById('surprise-type');if(t)t.value='discount';
+  const pct=document.getElementById('surprise-discount');if(pct)pct.value='';
+  const mins=document.getElementById('surprise-minutes');if(mins)mins.value='30';
+  const note=document.getElementById('surprise-note');if(note)note.value='';
+  const date=document.getElementById('surprise-date');if(date)date.value='';
+  const month=document.getElementById('surprise-month');if(month)month.value=curYM();
+  surpriseTypeChanged();
+}
+async function deleteStudentSurprise(id){
+  if(!confirm('Bu sürpriz kaydını silmek istiyor musunuz?'))return;
+  delete surpriseData[id];surpriseAll[curId]=surpriseData;
+  await fbSet('surprises/'+curId,surpriseData);
+  renderSurprisePanel();try{renderCal();renderYearlyTable();renderAnalysis();}catch(e){}
+}
+function surpriseTypeLabel(x){
+  return ({discount:'🎉 Sürpriz indirim',lesson:'🎹 Sürpriz bedava ders',gift:'🎁 Bu ay hediye kazandı',parent:'💝 Veliye özel sürpriz',loyalty:'⭐ Başarı ve sadakat ödülü'})[x]||'🎁 Sürpriz';
+}
+function renderSurprisePanel(){
+  const list=document.getElementById('surprise-list');if(!list)return;
+  surpriseMonthDefault();
+  const records=Object.values(surpriseData||{}).sort((a,b)=>(b.month||'').localeCompare(a.month||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
+  list.innerHTML=records.length?records.map(x=>`<div style="display:flex;justify-content:space-between;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid #fbcfe8;border-radius:9px;background:#fff;margin-bottom:7px">
+    <div style="min-width:0"><div style="font-size:13px;font-weight:850;color:#831843">${surpriseTypeLabel(x.type)}${x.type==='discount'?' · %'+Number(x.percent||0):x.type==='lesson'?' · '+Number(x.minutes||0)+' dk':''}</div>
+    <div style="font-size:11px;color:#9d174d;font-weight:700;margin-top:2px">${(x.month||'').slice(5,7)+'/'+(x.month||'').slice(0,4)}${x.date?' · '+x.date.split('-').reverse().join('.') :''}</div>
+    ${x.note?`<div style="font-size:12px;color:#475569;margin-top:3px">${repEsc(x.note)}</div>`:''}</div>
+    <button class="btn-del" onclick="deleteStudentSurprise('${x.id}')">Sil</button></div>`).join(''):'<div style="font-size:12px;color:#9d174d;background:#fff;border:1px dashed #f9a8d4;border-radius:9px;padding:10px">Henüz sürpriz tanımlanmadı.</div>';
+  const mk=curYM(),monthItems=surpriseRecordsFor(curId,mk),discount=surpriseDiscountPct(curId,mk);
+  const base=Number(rjLockedProgramFee(students.find(x=>x.id===curId),mk)||0);
+  const s=students.find(x=>x.id===curId),y=Number(mk.slice(0,4)),m=Number(mk.slice(5,7))-1;
+  const regular=monthPct(discountData,monthDiscountApplied(payData,!!discountData.enabled,y,m,s,discountData),mk);
+  const extra=surpriseAppliedPct(curId,mk,regular),total=Math.min(10,regular+extra);
+  const hdr=document.getElementById('det-hdr');
+  if(hdr&&!document.getElementById('surprise-card-summary')){
+    hdr.insertAdjacentHTML('beforeend','<div id="surprise-card-summary" style="margin:0 0 12px;padding:10px 13px;border:1px solid #fbcfe8;border-radius:12px;background:#fff7fb"></div>');
+  }
+  const headSummary=document.getElementById('surprise-card-summary');
+  if(headSummary){
+    headSummary.style.display=monthItems.length?'block':'none';
+    headSummary.innerHTML=monthItems.length?'<div style="font-size:12px;font-weight:850;color:#9d174d;margin-bottom:4px">🎁 BU AYIN SÜRPRİZLERİ · '+MONTHS[m]+' '+y+'</div>'+monthItems.map(x=>'<div style="font-size:12px;color:#831843;font-weight:700">• '+surpriseTypeLabel(x.type)+(x.type==='discount'?' %'+surpriseAppliedPct(curId,mk,regular):x.type==='lesson'?' · '+x.minutes+' dakika':'')+(x.note?' — '+repEsc(x.note):'')+'</div>').join('')+(discount?'<div style="font-size:12px;color:#166534;font-weight:850;margin-top:5px">Bu ay ödenecek ders ücreti: '+effectiveFee(base,total).toLocaleString('tr-TR')+' ₺</div>':''):'';
+  }
+  const summary=document.getElementById('surprise-month-summary');
+  if(summary)summary.innerHTML=monthItems.length?`<div style="background:#fff;border:1px solid #fbcfe8;border-radius:10px;padding:10px;color:#831843;font-size:12px;line-height:1.6"><b>📌 ${MONTHS[m]} ${y} sürpriz özeti</b><br>${monthItems.map(x=>surpriseTypeLabel(x.type)+(x.type==='discount'?' %'+x.percent:x.type==='lesson'?' '+x.minutes+' dakika':'')+(x.note?' — '+repEsc(x.note):'')).join('<br>')}<br>${discount?`Normal indirim %${regular} + sürpriz indirim %${extra} = toplam %${total}. Bu ayın ders ücreti: <b>${effectiveFee(base,total).toLocaleString('tr-TR')} ₺</b>.`:'Sürprizler bu aya özel kaydedildi.'}</div>`:'';
+  surprisePreview();
+}
 
 function renderDetail(){
   const s=students.find(x=>x.id===curId);if(!s)return;
@@ -5829,6 +5978,7 @@ function renderDetail(){
       </div>`:''}
     </div>`;
   renderStudentPolicyCard(s);
+  renderSurprisePanel();
   document.getElementById('n-hw').value=notesData.homework||'';
   document.getElementById('n-grade').value=notesData.grade||'';
   noteOptsRender();
@@ -6772,6 +6922,8 @@ function renderYearlyTable(){
     const tags=(stuEx?'<div style="font-size:10px;color:#92400e;background:#fef3c7;border-radius:6px;padding:2px 6px;font-weight:700;margin-top:3px;display:inline-block">🎫 İstisna: sadece bu ay '+fmtTL(stuEx.amount)+' ₺ (normal bedel '+fmtTL(baseFee)+' ₺)'+(stuEx.note?' — '+repEsc(stuEx.note):'')+'</div>':'')+
       (exM.on?'<div style="font-size:10px;color:#92400e;background:#fef3c7;border-radius:6px;padding:2px 6px;font-weight:700;margin-top:3px;display:inline-block">🎫 İstisna: '+repEsc(exM.notes||'Kısmi ay ücreti')+(exWaive>0?' (tam ücret '+fmtTL(fee)+' ₺, tam ödendi sayıldı)':'')+'</div>':'')+
       (stuEx?'':discTags(discountData,discApplied,mk,baseFee))+
+      (surpriseDiscountPct(curId,mk)>0?'<div style="font-size:10px;color:#9d174d;background:#fdf2f8;border-radius:6px;padding:3px 6px;font-weight:800;margin-top:3px">🎉 Sürpriz indirim %'+surpriseAppliedPct(curId,mk,monthPct(discountData,discApplied,mk))+' · yalnızca bu ay</div>':'')+
+      (surpriseRecordsFor(curId,mk).filter(x=>x.type!=='discount').map(x=>'<div style="font-size:10px;color:#9d174d;background:#fdf2f8;border-radius:6px;padding:3px 6px;font-weight:700;margin-top:3px">'+surpriseTypeLabel(x.type)+(x.type==='lesson'?' · '+x.minutes+' dk':'')+(x.note?' · '+repEsc(x.note):'')+'</div>').join(''))+
       (earlyPay?'<div style="font-size:10px;color:#059669;font-weight:600;margin-top:2px">⏱ Erken ödendi (sonraki ay %'+earlyPctFor(payData,tableYear,m,s,discountData)+' indirim kazandırır)</div>':'')+
       (earlyLost&&policyOn?'<div style="font-size:10px;color:#b91c1c;font-weight:700;margin-top:2px">⚠️ Taahhüt gününden ('+payDueDayIn(s,tableYear,m)+') sonra ödendi → sonraki ay indirim yok</div>':'')+
       addLines.map(t=>'<div style="font-size:10px;color:#b45309;font-weight:600;margin-top:2px">➕ '+t+'</div>').join('')+
@@ -8255,12 +8407,14 @@ function analysisStudents(){
 
 async function openAnalysis(){
   showLoad('Veriler yükleniyor…');
-  const [attSnap,paySnap,arcSnap,discSnap]=await Promise.all([
+  const [attSnap,paySnap,arcSnap,discSnap,surpriseSnap]=await Promise.all([
     db.ref('attendance').once('value'),
     db.ref('payments').once('value'),
     db.ref('archived').once('value'),
-    db.ref('discount').once('value')
+    db.ref('discount').once('value'),
+    db.ref('surprises').once('value')
   ]);
+  surpriseAll=surpriseSnap.val()||{};
   allDiscCache=discSnap.val()||{};
   allAttCache=attSnap.val()||{};
   allPayCache=paySnap.val()||{};
@@ -8298,8 +8452,13 @@ function stuMonthDue(s,mk){
   }
   const ex=stuExFor(s,mk);
   const dd=allDiscCache[s.id]||null;
-  const refPct=ex?0:refPctFor(dd,mk);
-  const fee=ex?parseFloat(ex.amount||0):effectiveFee(rjLockedProgramFee(s,mk),refPct);
+  const paysForStudent=Object.values(allPayCache[s.id]||{});
+  const [fy,fm]=mk.split('-').map(Number);
+  const earlyForMonth=dd&&dd.enabled?monthDiscountApplied(paysForStudent,true,fy,fm-1,s,dd):0;
+  const regularPct=ex?0:monthPct(dd,earlyForMonth,mk);
+  const surprisePct=ex?0:surpriseAppliedPct(s.id,mk,regularPct);
+  const totalPct=Math.min(10,regularPct+surprisePct);
+  const fee=ex?parseFloat(ex.amount||0):effectiveFee(rjLockedProgramFee(s,mk),totalPct);
   const all=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===mk&&!p.recId);
   const rec=all.reduce((a,p)=>a+parseFloat(p.amount||0),0);
   const exPay=all.some(p=>p.exception);
@@ -8321,7 +8480,11 @@ function stuMonthDue(s,mk){
   while((yy<Number(mk.slice(0,4))||(yy===Number(mk.slice(0,4))&&mm<Number(mk.slice(5,7))-1))&&guard++<240){
     const prevKey=mkey(yy,mm);
     const prevEx=stuExFor(s,prevKey);
-    const prevPct=prevEx?0:refPctFor(dd,prevKey);
+    const [py,pm]=prevKey.split('-').map(Number);
+    const prevEarly=dd&&dd.enabled?monthDiscountApplied(Object.values(allPayCache[s.id]||{}),true,py,pm-1,s,dd):0;
+    const prevRegular=prevEx?0:monthPct(dd,prevEarly,prevKey);
+    const prevSurprise=prevEx?0:surpriseAppliedPct(s.id,prevKey,prevRegular);
+    const prevPct=Math.min(10,prevRegular+prevSurprise);
     const prevFee=prevEx?parseFloat(prevEx.amount||0):effectiveFee(rjLockedProgramFee(s,prevKey),prevPct);
     const prevPays=Object.values(allPayCache[s.id]||{}).filter(p=>paymentMonth(p)===prevKey&&!p.recId);
     const prevGot=prevPays.reduce((a,p)=>a+parseFloat(p.amount||0),0);
@@ -8565,6 +8728,18 @@ function renderAnalysis(){
       const m=stuMonthDue(s,mo.key);
       periodPays+=m.rec;periodExp+=m.due;
       if(m.refPct)discInfo.push(MONTHS[mo.m]+' '+mo.y+': '+fmtN(m.baseFee)+' ₺ → '+fmtN(m.fee)+' ₺ — '+m.refReason);
+      const sp=surpriseDiscountPct(s.id,mo.key);
+      if(sp){
+        const sdd=allDiscCache[s.id]||{};
+        const [sry,srm]=mo.key.split('-').map(Number);
+        const srearly=sdd.enabled?monthDiscountApplied(Object.values(allPayCache[s.id]||{}),true,sry,srm-1,s,sdd):0;
+        const sd=surpriseAppliedPct(s.id,mo.key,monthPct(sdd,srearly,mo.key));
+        const sr=surpriseRecordsFor(s.id,mo.key).filter(x=>x.type==='discount').map(x=>x.note||('Sürpriz indirim %'+x.percent)).join(', ');
+        discInfo.push(MONTHS[mo.m]+' '+mo.y+': 🎉 Sürpriz indirim %'+sd+' ('+sr+') · o aya özel; sonraki ay normal ücret.');
+      }
+      surpriseRecordsFor(s.id,mo.key).filter(x=>x.type!=='discount').forEach(x=>{
+        discInfo.push(MONTHS[mo.m]+' '+mo.y+': '+surpriseTypeLabel(x.type)+(x.type==='lesson'?' · '+x.minutes+' dakika':'')+(x.note?' — '+x.note:''));
+      });
     });
     const cm=stuMonthDue(s,curMk);
     const diff=Math.round((cm.rec-(cm.due+(cm.carry||0)))*100)/100; // önceki aylardan devreden borç dahil
@@ -11360,7 +11535,7 @@ async function repCollect(id,from,to){
   });
   const logs=Object.values(logVal||{}).filter(l=>l&&l.date&&l.date>=from&&l.date<=to)
     .sort((a,b)=>a.date.localeCompare(b.date));
-  return {came,absent,logs};
+  return {came,absent,logs,from,to};
 }
 function repStats(d){
   const total=d.came+d.absent;
@@ -11466,6 +11641,10 @@ function repText(s,d,st,score){
     parts.push('📝 ÖĞRETMENİN ÖNEMLİ GÖZLEMLERİ\n'+notes.map((x,i)=>(i+1)+'. '+repDL(x.item.date)+': '+x.text).join('\n'));
   }else{
     parts.push('📝 ÖĞRETMENİN ÖNEMLİ GÖZLEMLERİ\nBu dönem için öğretmen değerlendirme notu girilmemiş.');
+  }
+  const surpriseItems=Object.values(surpriseAll[s.id]||{}).filter(x=>x&&x.month>=(d.from||'0000-00').slice(0,7)&&x.month<=(d.to||'9999-99').slice(0,7));
+  if(surpriseItems.length){
+    parts.push('🎁 VELİ & ÖĞRENCİ SÜRPRİZLERİ\\n'+surpriseItems.sort((a,b)=>(a.month||'').localeCompare(b.month||'')).map(x=>(x.month||'').slice(5,7)+'/'+(x.month||'').slice(0,4)+' · '+surpriseTypeLabel(x.type)+(x.type==='discount'?' %'+x.percent:x.type==='lesson'?' · '+x.minutes+' dakika':'')+(x.note?' — '+x.note:'')).join('\\n'));
   }
   parts.push(repScoreSection(nm,score));
   return parts.join('\n\n');
