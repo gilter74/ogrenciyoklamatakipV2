@@ -2933,6 +2933,29 @@ body{
         <button class="btn-ghost" onclick="vjSaveVisibility()">Görünürlük tercihlerini kaydet</button>
         <span id="vj-vis-status" class="vj-status"></span>
       </section>
+
+      <section class="card vj-card" id="growth-admin-card" style="margin-top:16px">
+        <div class="vj-head"><div><h3>🏆 3 Aylık Başarı Sıralaması</h3><p>Öğrencileri yıldız, motivasyon emojileri ve seçili başarı kriterlerine göre puanlar; ilk 5 öğrenciyi gösterir.</p></div><span class="vj-step">04</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label style="flex:1;min-width:130px;font-size:11px;font-weight:700">Dönem başlangıcı<input type="date" id="growth-rank-from" style="display:block;width:100%;margin-top:4px"></label><label style="flex:1;min-width:130px;font-size:11px;font-weight:700">Dönem bitişi<input type="date" id="growth-rank-to" style="display:block;width:100%;margin-top:4px"></label></div>
+        <button class="btn btn-purple" onclick="growthRenderRanking()" style="margin-bottom:10px">🔄 Sıralamayı Hesapla</button>
+        <div id="growth-ranking-list" class="vj-empty">Sıralamayı görmek için dönem seçip hesapla.</div>
+        <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px">
+          <div style="font-weight:800;margin-bottom:7px">🎁 İlk 3 öğrenci için sürpriz ödüller</div>
+          <div id="growth-awards-editor"></div>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px">
+          <div style="font-weight:800;margin-bottom:7px">⚙️ Başarı kriterlerini yönet</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Kriter ekleyebilir, adını ve puan ağırlığını değiştirebilir veya silebilirsin. Silinen kriter yeni hesaplamalara ve raporlara dahil edilmez.</div>
+          <div id="growth-criteria-editor"></div>
+          <button class="btn-ghost" onclick="growthAddCriterion()" style="margin-top:8px">＋ Kriter ekle</button>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px">
+          <div style="font-weight:800;margin-bottom:7px">✨ Motivasyon emojilerini düzenle</div>
+          <div id="growth-emoji-editor"></div>
+        </div>
+        <button class="btn btn-green" onclick="growthSaveSettings()" style="margin-top:12px;width:100%;justify-content:center">💾 Başarı sistemi ayarlarını kaydet</button>
+        <div id="growth-admin-status" class="vj-status" style="margin-top:7px"></div>
+      </section>
     </main>
 
     <aside>
@@ -3276,6 +3299,14 @@ body{
     <label class="lbl">Gelişim Puanı (1-5)</label>
     <div id="rep-m-stars" style="display:flex;gap:6px;margin-bottom:4px"></div>
     <div id="rep-m-auto" style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:12px"></div>
+    <div id="growth-assessment" style="background:#f8f7ff;border:1px solid #e4defd;border-radius:12px;padding:12px;margin:10px 0 14px">
+      <div style="font-weight:800;color:#5941a8;margin-bottom:8px">🌟 Motivasyon ve başarı değerlendirmesi</div>
+      <div style="font-size:11px;color:#64748b;margin-bottom:9px">Verdiğin her motivasyon emojisi +1 puan kazandırır. Başarı kriterleri, yönetici ayarındaki ağırlıklarıyla puana eklenir.</div>
+      <div id="growth-emoji-controls"></div>
+      <div style="font-weight:800;font-size:12px;margin:12px 0 7px">📌 Başarı kriterleri</div>
+      <div id="growth-criteria-controls"></div>
+      <div id="growth-score-preview" style="font-weight:800;color:#4f46e5;margin-top:9px"></div>
+    </div>
     <label class="lbl">Rapor Metni (düzenleyebilirsin)</label>
     <textarea id="rep-m-text" rows="13" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13px;font-weight:600;color:var(--text);resize:vertical;outline:none;margin-bottom:12px;line-height:1.55"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -14138,6 +14169,136 @@ window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 
+})();
+</script>
+<script id="rockjazz-growth-ranking-system">
+// RockJazz 3 aylık motivasyon, başarı kriterleri ve dönem sıralaması
+(function(){
+  const DEFAULT_GROWTH={
+    criteria:[
+      {id:'listening',label:'Dinleme becerisi',weight:1},
+      {id:'hearing',label:'Duyma becerisi',weight:1},
+      {id:'practice',label:'Düzenli çalışma',weight:1},
+      {id:'attendance',label:'Devamlılık',weight:1},
+      {id:'questions',label:'Soru sorma ve merak',weight:1},
+      {id:'video',label:'Video gönderme',weight:1},
+      {id:'game',label:'Oyun / çalışma gönderme',weight:1},
+      {id:'teacher_game',label:'Öğretmenle oyun oynama',weight:1},
+      {id:'puzzle',label:'Düzenli bulmaca çözme',weight:1}
+    ],
+    emojis:[
+      {id:'heart',icon:'❤️',label:'Güzel başlangıç',description:'Güzel bir başlangıç! Biraz daha fazla çalışarak çok daha iyi sonuçlar elde edebilirsin.',points:1},
+      {id:'flower',icon:'🌸',label:'Gelişim',description:'Her gün biraz daha gelişiyorsun. Düzenli çalışmaya devam et!',points:1},
+      {id:'fire',icon:'🔥',label:'Çalışma enerjisi',description:'Harika bir çalışma enerjisi! Bu heyecanını hiç kaybetme.',points:1},
+      {id:'brain',icon:'🧠',label:'Merak ve düşünme',description:'Merak ediyor, düşünüyor ve öğreniyorsun. Soru sormaktan asla vazgeçme!',points:1},
+      {id:'rocket',icon:'🚀',label:'Büyük ilerleme',description:'Büyük bir ilerleme gösteriyorsun. Hedeflerine doğru hızla ilerle!',points:1}
+    ],
+    awards:['1. Sürpriz ödül','2. Sürpriz ödül','3. Sürpriz ödül']
+  };
+  let growthConfig=JSON.parse(JSON.stringify(DEFAULT_GROWTH));
+  let growthLoaded=false;
+  const $g=id=>document.getElementById(id);
+  const escG=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cloneG=x=>JSON.parse(JSON.stringify(x));
+  function mergeConfig(raw){
+    const c=cloneG(DEFAULT_GROWTH); if(!raw||typeof raw!=='object')return c;
+    if(Array.isArray(raw.criteria))c.criteria=raw.criteria.filter(x=>x&&x.id).map(x=>({id:String(x.id),label:String(x.label||'Yeni kriter'),weight:Math.max(0,Math.min(20,Number(x.weight)||0))}));
+    if(Array.isArray(raw.emojis))c.emojis=raw.emojis.filter(x=>x&&x.id).map((x,i)=>({id:String(x.id),icon:String(x.icon||'✨'),label:String(x.label||'Motivasyon'),description:String(x.description||''),points:Math.max(0,Math.min(10,Number(x.points??1)))}));
+    if(Array.isArray(raw.awards))c.awards=[0,1,2].map(i=>String(raw.awards[i]||DEFAULT_GROWTH.awards[i]));
+    return c;
+  }
+  async function loadConfig(){
+    try{const raw=await fbGet('growthSettings');growthConfig=mergeConfig(raw);growthLoaded=true;}catch(e){console.warn('Başarı ayarları okunamadı',e);}
+    growthRenderEditors(); if(_repDraft)growthRenderAssessment();
+  }
+  function growthRenderEditors(){
+    const ce=$g('growth-criteria-editor'); if(ce)ce.innerHTML=growthConfig.criteria.map((c,i)=>`<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><input data-growth-criterion-label="${escG(c.id)}" value="${escG(c.label)}" aria-label="Kriter adı" style="flex:1;min-width:0;padding:8px;border:1px solid var(--border);border-radius:8px"><input data-growth-criterion-weight="${escG(c.id)}" type="number" min="0" max="20" step="0.5" value="${c.weight}" title="Puan ağırlığı" style="width:70px;padding:8px;border:1px solid var(--border);border-radius:8px"><button class="btn-ghost" onclick="growthRemoveCriterion('${escG(c.id)}')" title="Kriteri sil" style="padding:7px 9px;color:#dc2626">✕</button></div>`).join('')||'<div class="vj-empty">Henüz kriter yok. İstersen yeni kriter ekle.</div>';
+    const ae=$g('growth-awards-editor'); if(ae)ae.innerHTML=growthConfig.awards.map((a,i)=>`<label style="display:block;font-size:11px;font-weight:700;margin:7px 0">${i+1}. sıra ödülü<input data-growth-award="${i}" value="${escG(a)}" style="display:block;width:100%;margin-top:4px;padding:8px;border:1px solid var(--border);border-radius:8px"></label>`).join('');
+    const ee=$g('growth-emoji-editor'); if(ee)ee.innerHTML=growthConfig.emojis.map(e=>`<div style="padding:8px;border:1px solid var(--border);border-radius:9px;margin:7px 0"><div style="display:flex;gap:7px;align-items:center"><b style="font-size:20px">${escG(e.icon)}</b><input data-growth-emoji-label="${escG(e.id)}" value="${escG(e.label)}" style="flex:1;min-width:0;padding:7px;border:1px solid var(--border);border-radius:7px"><input data-growth-emoji-points="${escG(e.id)}" type="number" min="0" max="10" step="1" value="${e.points}" title="Puan" style="width:58px;padding:7px;border:1px solid var(--border);border-radius:7px"></div><input data-growth-emoji-desc="${escG(e.id)}" value="${escG(e.description)}" style="width:100%;margin-top:6px;padding:7px;border:1px solid var(--border);border-radius:7px;font-size:11px"></div>`).join('');
+  }
+  window.growthAddCriterion=function(){
+    growthReadEditors();const id='custom_'+Date.now().toString(36);growthConfig.criteria.push({id,label:'Yeni başarı kriteri',weight:1});growthRenderEditors();
+  };
+  window.growthRemoveCriterion=function(id){growthReadEditors();growthConfig.criteria=growthConfig.criteria.filter(c=>c.id!==id);growthRenderEditors();if(_repDraft)growthRenderAssessment();};
+  function growthReadEditors(){
+    document.querySelectorAll('[data-growth-criterion-label]').forEach(el=>{const c=growthConfig.criteria.find(x=>x.id===el.dataset.growthCriterionLabel);if(c)c.label=el.value.trim()||'Başarı kriteri';});
+    document.querySelectorAll('[data-growth-criterion-weight]').forEach(el=>{const c=growthConfig.criteria.find(x=>x.id===el.dataset.growthCriterionWeight);if(c)c.weight=Math.max(0,Math.min(20,Number(el.value)||0));});
+    document.querySelectorAll('[data-growth-award]').forEach(el=>growthConfig.awards[Number(el.dataset.growthAward)]=el.value.trim());
+    document.querySelectorAll('[data-growth-emoji-label]').forEach(el=>{const e=growthConfig.emojis.find(x=>x.id===el.dataset.growthEmojiLabel);if(e)e.label=el.value.trim()||'Motivasyon';});
+    document.querySelectorAll('[data-growth-emoji-desc]').forEach(el=>{const e=growthConfig.emojis.find(x=>x.id===el.dataset.growthEmojiDesc);if(e)e.description=el.value.trim();});
+    document.querySelectorAll('[data-growth-emoji-points]').forEach(el=>{const e=growthConfig.emojis.find(x=>x.id===el.dataset.growthEmojiPoints);if(e)e.points=Math.max(0,Math.min(10,Number(el.value)||0));});
+  }
+  window.growthSaveSettings=async function(){
+    growthReadEditors();if(!growthConfig.criteria.every(c=>c.label)){alert('Kriter adları boş bırakılamaz.');return;}
+    const st=$g('growth-admin-status');if(st)st.textContent='Kaydediliyor…';
+    try{await fbSet('growthSettings',growthConfig);growthLoaded=true;if(st)st.textContent='Başarı sistemi ayarları kaydedildi.';if(_repDraft)growthRenderAssessment();}
+    catch(e){if(st)st.textContent='Kaydedilemedi: '+e.message;}
+  };
+  function growthGetDraft(){
+    if(!_repDraft)return null;
+    const rep=_repDraft.rep;rep.growth=rep.growth||{emojis:[],criteria:{}};return rep.growth;
+  }
+  function growthRenderAssessment(){
+    const g=growthGetDraft();if(!g)return;
+    const ee=$g('growth-emoji-controls'),cc=$g('growth-criteria-controls');if(!ee||!cc)return;
+    const selected=new Set(g.emojis||[]);
+    ee.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">'+growthConfig.emojis.map(e=>`<label style="display:flex;align-items:center;gap:6px;padding:7px;background:white;border:1px solid ${selected.has(e.id)?'#a78bfa':'#e5e7eb'};border-radius:8px;font-size:11px;font-weight:700"><input type="checkbox" data-growth-emoji="${escG(e.id)}" ${selected.has(e.id)?'checked':''} style="width:16px;height:16px">${escG(e.icon)} ${escG(e.label)} <span style="margin-left:auto;color:#6d5bd0">+${e.points}</span></label>`).join('')+'</div>';
+    cc.innerHTML=growthConfig.criteria.map(c=>`<label style="display:flex;align-items:center;gap:7px;padding:6px 2px;border-bottom:1px solid #ececf2;font-size:12px"><input type="checkbox" data-growth-criterion="${escG(c.id)}" ${(g.criteria||{})[c.id]?'checked':''} style="width:16px;height:16px"> <span style="flex:1">${escG(c.label)}</span><b style="color:#6d5bd0">+${c.weight}</b></label>`).join('')||'<div style="font-size:11px;color:#64748b">Aktif başarı kriteri bulunmuyor.</div>';
+    ee.querySelectorAll('input').forEach(el=>el.addEventListener('change',growthUpdatePreview));cc.querySelectorAll('input').forEach(el=>el.addEventListener('change',growthUpdatePreview));growthUpdatePreview();
+  }
+  function growthCollectDraft(){
+    const g=growthGetDraft();if(!g)return;
+    g.emojis=Array.from(document.querySelectorAll('[data-growth-emoji]:checked')).map(el=>el.dataset.growthEmoji);
+    g.criteria={};document.querySelectorAll('[data-growth-criterion]:checked').forEach(el=>g.criteria[el.dataset.growthCriterion]=true);
+  }
+  function growthPoints(rep){
+    const g=rep.growth||{},emojiIds=new Set(g.emojis||[]);let emoji=0,criteria=0;
+    growthConfig.emojis.forEach(e=>{if(emojiIds.has(e.id))emoji+=Number(e.points)||0;});
+    growthConfig.criteria.forEach(c=>{if(g.criteria&&g.criteria[c.id])criteria+=Number(c.weight)||0;});
+    const stars=(Number(rep.score)||0)*5;return {stars,emoji,criteria,total:stars+emoji+criteria};
+  }
+  function growthUpdatePreview(){
+    growthCollectDraft();const rep=_repDraft?.rep;if(!rep)return;const p=growthPoints(rep);const el=$g('growth-score-preview');if(el)el.textContent=`Bu raporun başarı puanı: ${p.total}  (⭐ ${p.stars} + ✨ ${p.emoji} + 📌 ${p.criteria})`;
+  }
+  function growthTextBlock(rep){
+    const g=rep.growth||{},emojiIds=new Set(g.emojis||[]),parts=[];
+    growthConfig.emojis.forEach(e=>{if(emojiIds.has(e.id))parts.push(`${e.icon} ${e.label} (+${e.points})${e.description?' — '+e.description:''}`);});
+    const criteria=growthConfig.criteria.filter(c=>g.criteria&&g.criteria[c.id]);
+    return '\n\n🌟 MOTİVASYON VE BAŞARI DEĞERLENDİRMESİ\n'+(parts.length?parts.join('\n'):'Bu rapor döneminde ayrıca motivasyon rozeti seçilmedi.')+'\n\n📌 BAŞARI KRİTERLERİ\n'+(criteria.length?criteria.map(c=>'✓ '+c.label+' (+'+c.weight+')').join('\n'):'Bu rapor döneminde başarı kriteri işaretlenmedi.')+'\n🏅 Toplam başarı puanı: '+growthPoints(rep).total+' puan';
+  }
+  function growthAppendText(rep,base){
+    const marker='🌟 MOTİVASYON VE BAŞARI DEĞERLENDİRMESİ';let t=String(base||'');const i=t.indexOf(marker);if(i>=0)t=t.slice(0,i).trimEnd();return t+growthTextBlock(rep);
+  }
+  window.growthRenderRanking=async function(){
+    const out=$g('growth-ranking-list'),from=$g('growth-rank-from')?.value,to=$g('growth-rank-to')?.value;
+    if(!from||!to||from>to){if(out)out.textContent='Lütfen geçerli bir dönem seç.';return;}
+    if(out)out.innerHTML='Sıralama hazırlanıyor…';
+    try{
+      const all=(await fbGet('reports'))||{};const rows=[];
+      (students||[]).forEach(s=>{
+        const candidates=Object.values(all[s.id]||{}).filter(r=>r&&r.to&&r.to>=from&&r.to<=to).sort((a,b)=>String(b.to).localeCompare(String(a.to)));
+        if(!candidates.length)return;const rep=candidates[0],p=growthPoints(rep);rows.push({s,rep,p});
+      });
+      rows.sort((a,b)=>b.p.total-a.p.total||Number(b.rep.stats?.rate||0)-Number(a.rep.stats?.rate||0)||String(a.s.name).localeCompare(String(b.s.name),'tr'));
+      const top=rows.slice(0,5);if(!top.length){out.innerHTML='<div class="vj-empty">Seçilen dönemde sıralamaya alınabilecek kayıtlı rapor bulunamadı.</div>';return;}
+      out.innerHTML=top.map((x,i)=>`<div style="display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:${i===0?'#fffbeb':'#fff'}"><div style="font-size:20px;font-weight:900;min-width:28px">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]}</div><div style="flex:1;min-width:0"><b>${escG(x.s.name)} ${escG(x.s.surname)}</b><div style="font-size:10px;color:var(--muted)">${x.rep.score||0}/5 yıldız · ${escG(x.rep.from)} – ${escG(x.rep.to)}</div>${i<3?`<div style="font-size:11px;color:#8a5a00;margin-top:3px">🎁 ${escG(growthConfig.awards[i]||'Ödül henüz belirlenmedi')}</div>`:''}</div><b style="font-size:18px;color:#5941a8;white-space:nowrap">${x.p.total} <small style="font-size:10px">puan</small></b></div>`).join('')+`<div style="font-size:10px;color:var(--muted);margin-top:8px">${rows.length} öğrencinin raporu değerlendirildi. Puanlama: yıldız × 5 + seçilen emoji puanları + işaretli kriter ağırlıkları. Eşit puanda devam oranı önceliklidir.</div>`;
+    }catch(e){out.textContent='Sıralama alınamadı: '+e.message;}
+  };
+  // Report modal integration: assessment fields travel with the saved report and its parent-facing PDF/WhatsApp text.
+  const oldOpen=window.repOpenModal;
+  if(typeof oldOpen==='function')window.repOpenModal=function(id,rep){oldOpen(id,rep);growthRenderAssessment();if(!growthLoaded)loadConfig();};
+  const oldSave=window.repSaveModal;
+  if(typeof oldSave==='function')window.repSaveModal=async function(sendAfter){
+    if(_repDraft){growthCollectDraft();const r=_repDraft.rep;const ta=$g('rep-m-text');if(ta)ta.value=growthAppendText(r,ta.value);}
+    return oldSave(sendAfter);
+  };
+  // Veli merkezine girildiğinde ayarları yükle; dönem alanlarını varsayılan son üç aya ayarla.
+  document.addEventListener('click',e=>{
+    const target=e.target?.closest?.('[onclick*="growthRenderRanking"], [onclick*="growthSaveSettings"]');if(target&&!growthLoaded)loadConfig();
+  });
+  const today=new Date(),end=today.toISOString().slice(0,10),start=new Date(today.getFullYear(),today.getMonth()-3,today.getDate()).toISOString().slice(0,10);
+  if($g('growth-rank-from'))$g('growth-rank-from').value=start;if($g('growth-rank-to'))$g('growth-rank-to').value=end;
+  loadConfig();
 })();
 </script>
 </body>
