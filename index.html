@@ -2276,6 +2276,12 @@ body{
       <div><label class="lbl">Yakınlık Derecesi</label><input id="r-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
       <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="r-other-contact-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
     </div>
+    <div class="pg mb14" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px">
+      <div style="grid-column:1/-1"><label class="lbl">⭐ Öncelikli WhatsApp Numarası</label>
+        <select id="r-preferred-contact" style="width:100%"><option value="">Otomatik: ilk kayıtlı numara</option><option value="momPhone">👩 Anne telefonu</option><option value="dadPhone">👨 Baba telefonu</option><option value="phone">🎓 Öğrenci telefonu</option><option value="otherContactPhone">📞 Alternatif telefon</option></select>
+        <small style="color:#166534">Mesajlar önce bu numaraya, ardından seçtiğin diğer numaralara gönderilir.</small>
+      </div>
+    </div>
     <div id="r-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-purple" style="width:100%;padding:14px;font-size:16px" onclick="saveReg()">✅ Kaydı Tamamla</button>
   </div>
@@ -2527,6 +2533,12 @@ body{
       <div><label class="lbl">Yakının Adı Soyadı</label><input id="e-other-contact-name" placeholder="Adı soyadı"></div>
       <div><label class="lbl">Yakınlık Derecesi</label><input id="e-other-contact-relation" placeholder="Örn. Teyze, dede"></div>
       <div style="grid-column:1/-1"><label class="lbl">Alternatif Telefon</label><input id="e-other-contact-phone" type="tel" placeholder="+90 5XX XXX XX XX" value="+90 " oninput="rjPhonePrefix(this)"></div>
+    </div>
+    <div class="pg mb14" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:11px">
+      <div style="grid-column:1/-1"><label class="lbl">⭐ Öncelikli WhatsApp Numarası</label>
+        <select id="e-preferred-contact" style="width:100%"><option value="">Otomatik: ilk kayıtlı numara</option><option value="momPhone">👩 Anne telefonu</option><option value="dadPhone">👨 Baba telefonu</option><option value="phone">🎓 Öğrenci telefonu</option><option value="otherContactPhone">📞 Alternatif telefon</option></select>
+        <small style="color:#166534">Mesajlar önce bu numaraya, ardından seçtiğin diğer numaralara gönderilir.</small>
+      </div>
     </div>
     <div id="e-validation-summary" role="alert" aria-live="assertive" style="display:none;margin:12px 0;padding:14px 15px;border:2px solid #dc2626;border-left-width:8px;border-radius:10px;background:#fff1f2;color:#991b1b;font-size:14px;line-height:1.6;font-weight:800"></div>
     <button class="btn btn-orange" style="width:100%;padding:14px;font-size:16px" onclick="saveEdit()">💾 Değişiklikleri Kaydet</button>
@@ -3168,7 +3180,7 @@ body{
   <button class="btn-ghost mb14" onclick="go('s-list')">← Geri</button>
   <div class="card mb14">
     <div class="section-lbl">📲 Toplu WhatsApp İletişim Merkezi</div>
-    <p style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px">Öğrencilerin kayıtlı anne, baba ve öğrenci numaralarını seçin. Her alıcı için kişiselleştirilmiş mesaj hazırlanır. WhatsApp sohbetleri sırayla açılır; gönderme işlemini her sohbette siz onaylarsınız.</p>
+    <p style="font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px">Öğrencilerin kayıtlı anne, baba, öğrenci ve alternatif numaralarını seçin. Öncelikli numara listenin başında gelir; diğer seçili numaralar sırayla açılır. Her sohbette gönderimi siz onaylarsınız.</p>
     <label class="lbl">Mesaj türü</label>
     <select id="wab-kind" onchange="waBulkPreset()" style="margin-bottom:10px"><option value="custom">✍️ Serbest duyuru / özel mesaj</option><option value="payment">💳 Aylık ödeme hatırlatması</option><option value="schedule">🗓️ Ders günü ve saat hatırlatması</option><option value="both" selected>📌 Ödeme + ders programı hatırlatması</option></select>
     <label class="lbl">Öğrenci kartını seç — bilgiler otomatik eklensin</label>
@@ -5607,6 +5619,7 @@ function readForm(p){
     otherContactName:document.getElementById(p+'-other-contact-name')?.value.trim()||'',
     otherContactPhone:rjPhoneValue(p+'-other-contact-phone'),
     otherContactRelation:document.getElementById(p+'-other-contact-relation')?.value.trim()||'',
+    preferredContactKey:document.getElementById(p+'-preferred-contact')?.value||'',
     schedule:collectSched(p),
   };
 }
@@ -5706,6 +5719,7 @@ function fillEdit(){
   document.getElementById('e-other-contact-name').value=s.otherContactName||'';
   document.getElementById('e-other-contact-phone').value=rjPhoneDisplay(s.otherContactPhone);
   document.getElementById('e-other-contact-relation').value=s.otherContactRelation||'';
+  document.getElementById('e-preferred-contact').value=s.preferredContactKey||'';
   renderSchedRows('e',s.pendingSchedule||s.schedule||[]);
   window.RockJazzPriceIntegration?.apply('e');
   refreshBenefitCalc('e');
@@ -12623,7 +12637,10 @@ async function sozChangeLang(lang){
 let waBulkSelected=new Set(),waBulkQueue=[],waBulkIndex=0;
 function waBulkRecipients(){
  const out=[];students.forEach(s=>{
-  [['momPhone',s.momName||'Anne','👩'],['dadPhone',s.dadName||'Baba','👨'],['otherContactPhone',s.otherContactName||'Yakın','📞'],['phone','Öğrenci','🎓']].forEach(([k,n,ic])=>{const ph=waPhone(s[k]);if(ph)out.push({key:s.id+'|'+k,id:s.id,student:s,phone:ph,raw:s[k],who:n,icon:ic});});
+  const one=[];
+  [['momPhone',s.momName||'Anne','👩'],['dadPhone',s.dadName||'Baba','👨'],['otherContactPhone',s.otherContactName||'Yakın','📞'],['phone','Öğrenci','🎓']].forEach(([k,n,ic])=>{const ph=waPhone(s[k]);if(ph)one.push({key:s.id+'|'+k,id:s.id,student:s,phone:ph,raw:s[k],who:n,icon:ic,contactKey:k});});
+  one.sort((a,b)=>(a.contactKey===s.preferredContactKey?-1:b.contactKey===s.preferredContactKey?1:0));
+  out.push(...one);
  });return out;
 }
 function waBulkRender(){
@@ -13277,17 +13294,19 @@ document.addEventListener('DOMContentLoaded',homeIbanLoad);
     const meta=$('vj-student-meta'),box=$('vj-recipients');
     if(!s){if(meta)meta.textContent='Öğrenci seçildiğinde kayıtlı veli ve öğrenci telefonları listelenir.';if(box)box.innerHTML='<div class="vj-empty">Öğrenci seçildiğinde kayıtlı telefonlar burada listelenir.</div>';return}
     const contacts=[];
-    if(s.momPhone)contacts.push({key:'mom',label:s.momName||'Anne',phone:s.momPhone,icon:'👩'});
-    if(s.dadPhone)contacts.push({key:'dad',label:s.dadName||'Baba',phone:s.dadPhone,icon:'👨'});
-    if(s.phone)contacts.push({key:'student',label:'Öğrenci',phone:s.phone,icon:'🎓'});
-    if(s.kinPhone)contacts.push({key:'kin',label:'Yakını',phone:s.kinPhone,icon:'☎️'});
+    if(s.momPhone)contacts.push({key:'momPhone',label:s.momName||'Anne',phone:s.momPhone,icon:'👩'});
+    if(s.dadPhone)contacts.push({key:'dadPhone',label:s.dadName||'Baba',phone:s.dadPhone,icon:'👨'});
+    if(s.phone)contacts.push({key:'phone',label:'Öğrenci',phone:s.phone,icon:'🎓'});
+    if(s.otherContactPhone)contacts.push({key:'otherContactPhone',label:s.otherContactName||'Yakını',phone:s.otherContactPhone,icon:'☎️'});
+    const preferred=s.preferredContactKey;
+    contacts.sort((a,b)=>(a.key===preferred?-1:b.key===preferred?1:0));
     if(meta)meta.textContent=`${s.name||''} ${s.surname||''} · ${s.education||s.program||'Öğrenci'} · ${contacts.length} kayıtlı telefon`;
-    if(box)box.innerHTML=contacts.length?contacts.map((c,i)=>`<label class="vj-recipient"><input type="checkbox" class="vj-rec-check" value="${esc(c.phone)}" data-label="${esc(c.label)}" ${i===0?'checked':''}><span>${c.icon} <b>${esc(c.label)}</b><small>${esc(c.phone)}</small></span></label>`).join(''):'<div class="vj-empty">Bu öğrenci için kayıtlı telefon bulunamadı. Öğrenci kartından anne/baba/öğrenci telefonu ekleyebilirsin.</div>';
+    if(box)box.innerHTML=contacts.length?contacts.map((c,i)=>`<label class="vj-recipient"><input type="checkbox" class="vj-rec-check" value="${esc(c.phone)}" data-label="${esc(c.label)}" data-contact-key="${esc(c.key)}" ${i===0?'checked':''}><span>${c.icon} <b>${esc(c.label)}</b><small>${esc(c.phone)}</small></span></label>`).join(''):'<div class="vj-empty">Bu öğrenci için kayıtlı telefon bulunamadı. Öğrenci kartından anne/baba/öğrenci telefonu ekleyebilirsin.</div>';
     vjQueue=[];vjQueueIndex=0;vjProgress();
     if($('vj-backup-student'))$('vj-backup-student').value=id;
   };
   window.vjSelectAll=function(on){document.querySelectorAll('.vj-rec-check').forEach(x=>x.checked=!!on)};
-  function vjSelected(){return [...document.querySelectorAll('.vj-rec-check:checked')].map(x=>({phone:x.value,label:x.dataset.label||'Veli'}))}
+  function vjSelected(){return [...document.querySelectorAll('.vj-rec-check:checked')].map(x=>({phone:x.value,label:x.dataset.label||'Veli',contactKey:x.dataset.contactKey||''}))}
   function vjProgress(){const el=$('vj-send-progress');if(!el)return;el.textContent=vjQueue.length?`Gönderim sırası: ${Math.min(vjQueueIndex+1,vjQueue.length)} / ${vjQueue.length} · ${vjQueue[Math.min(vjQueueIndex,vjQueue.length-1)]?.label||''}`:'Henüz alıcı seçilmedi.'}
   function vjOpenRecipient(i){
     if(!window._veliUrl){alert('Önce web rapor bağlantısını oluştur.');return}
