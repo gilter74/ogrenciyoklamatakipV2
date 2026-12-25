@@ -5616,12 +5616,11 @@ function validate(d,p){
   let ok=true;
   const errors=[];
   rjShowValidationSummary(p,[]);
-  const existingForEdit=p==='e'?students.find(x=>String(x.id)===String(curId))?.policyAcceptance:null;
   const hasNewAcceptance=!!rjCreateAcceptance(p);
   const remoteToken=(document.getElementById(p+'-remote-token')?.value||'').trim();
-  // Uzaktan bağlantı oluşturulduysa kurum personelinden isim/imza istenmez.
-  // Veli kendi cihazında bağlantıyı açıp adını, imzasını ve onayını tamamlar.
-  if(!existingForEdit&&!hasNewAcceptance&&!remoteToken&&!rjValidateAcceptance(p)){ok=false;errors.push('Veli/kursiyer adı, yerel imza ve onay eksik. Uzaktan onay alacaksanız önce “Veli onay bağlantısı oluştur” düğmesine basın.');}
+  // Veli onayı yalnızca yeni öğrenci kaydında zorunludur. Eski öğrencinin kart
+  // bilgilerini düzenlemek, kayıt yenileme veya yeni sözleşme/onay işlemi değildir.
+  if(p==='r'&&!hasNewAcceptance&&!remoteToken&&!rjValidateAcceptance(p)){ok=false;errors.push('Veli/kursiyer adı, yerel imza ve onay eksik. Uzaktan onay alacaksanız önce “Veli onay bağlantısı oluştur” düğmesine basın.');}
   if(hasNewAcceptance&&!rjValidateAcceptance(p)){ok=false;errors.push('Veli/kursiyer kabul kaydındaki ad, imza veya onay kutusu eksik. Uzaktan onay alacaksanız bağlantı oluşturun.');}
   if(d.exMonth&&(!d.exMonth.ym||!(d.exMonth.amount>=0)||isNaN(d.exMonth.amount)||!d.exMonth.note)){showConf('İstisna için ay, ücret tutarı ve açıklama girin.','⚠️','Tamam',()=>{});return false;}
   const ep=p==='r'?'r-err-':'e-err-';
@@ -5631,7 +5630,7 @@ function validate(d,p){
   chk(d.education,p+'-edu',   ep+'edu',     'Eğitim türü seçin');
   chk(d.program, p+'-prog',   ep+'prog',    'Program seçin');
   if(p==='r'&&!d.pkg){const el=document.getElementById('r-err-pkg');if(el)el.textContent='⚠ Paket / ödeme şekli seçin';errors.push('Paket / ödeme şekli seçin.');ok=false;}
-  if(d.billingMode==='monthly'&&!d.newTariffEffectiveFrom){errors.push('1 Şubat 2027 yeni tarifesi eşleşmedi. Fiyat Güncelleyici verisini veya manuel yeni fiyatı tamamlayın.');ok=false;}
+  if(p==='r'&&d.billingMode==='monthly'&&!d.newTariffEffectiveFrom){errors.push('1 Şubat 2027 yeni tarifesi eşleşmedi. Fiyat Güncelleyici verisini veya manuel yeni fiyatı tamamlayın.');ok=false;}
   if(p==='r'&&d.billingMode==='monthly'){
     const slots=d.schedule||[],uniqueDays=new Set(slots.map(x=>x.day));
     if(!slots.length){errors.push('Haftalık ders günü ve saatlerini ekleyin.');ok=false;}
@@ -5736,12 +5735,9 @@ async function saveEdit(){
       // A new remote signature is pending: keep the previous accepted record until the new one arrives.
       acceptance=oldStudent.policyAcceptance||null;
     }else{
-      // Explicitly cleared in the edit form: preserve the old evidence in history, clear the active acceptance.
-      if(oldStudent.policyAcceptance?.accepted){
-        const alreadyArchived=acceptanceHistory.some(a=>a&&a.acceptedAt===oldStudent.policyAcceptance.acceptedAt);
-        if(!alreadyArchived)acceptanceHistory.push({...oldStudent.policyAcceptance,archivedAt:new Date().toISOString(),archiveReason:'Yeni dönem onayı için sıfırlandı'});
-      }
-      acceptance=null;
+      // Kart düzenlemesi kayıt yenileme değildir: mevcut onayı aynen koru.
+      // Yeni dönem onayı ancak ayrı bir kayıt/yenileme akışında alınır.
+      acceptance=oldStudent.policyAcceptance||null;
     }
     students[i]={...oldStudent,...d,policyAcceptance:acceptance,policyAcceptanceHistory:acceptanceHistory,remoteAcceptanceToken:remoteToken||oldStudent.remoteAcceptanceToken||null,programFeeSnapshot:(oldStudent.newTariffEffectiveFrom||d.newTariffEffectiveFrom)?Number(oldStudent.programFeeSnapshot||oldStudent.fee||0):(programChanged?Number(d.fee||0):Number(oldStudent.programFeeSnapshot||oldStudent.fee||d.fee||0))}; if(d.newTariffEffectiveFrom&&Number(d.newTariffFee)>0){students[i].fee=oldStudent.fee||d.fee;students[i].newTariffFee=Number(d.newTariffFee);students[i].newTariffEffectiveFrom=d.newTariffEffectiveFrom;students[i].newTariffBranchId=d.newTariffBranchId||null;students[i].newTariffCategoryId=d.newTariffCategoryId||null;students[i].newTariffDuration=d.newTariffDuration||null;students[i].newTariffWeeklyLessons=d.newTariffWeeklyLessons||null;students[i].newTariffMonthlyLessons=d.newTariffMonthlyLessons||null;students[i].newTariffSource=d.newTariffSource||'fiyatGuncelleyici/state';students[i].newTariffKdvIncluded=true;students[i].newTariffNeedsReview=false;}
     if(!d.eduStart)delete students[i].eduStart;
