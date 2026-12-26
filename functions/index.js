@@ -332,7 +332,8 @@ exports.archiveApplicationDocument = onCall({ region: REGION, enforceAppCheck: t
     submittedLanguage: a.submittedLanguage, submittedAt: a.createdAt || null,
     approvedAt: a.updatedAt || null, archivedAt, archivedBy: adminUid
   };
-  await db.ref("applicationDocuments/" + id).set(documentRecord);
+  const archiveResult = await db.ref("applicationDocuments/" + id).transaction(current => current ? undefined : documentRecord);
+  if (!archiveResult.committed) throw new HttpsError("already-exists", "Bu başvuru belgesi daha önce arşivlenmiş; mevcut arşiv kaydı değiştirilmedi.");
   await db.ref("applications/" + id + "/audit").push({
     action: "document_archived", actor: adminUid, at: ServerValue.TIMESTAMP
   });
