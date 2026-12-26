@@ -4,7 +4,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6B8NZL33KhYsBffMxHwG84jhUZGwpYrI",
@@ -28,12 +28,12 @@ export const getRenewalDetails = httpsCallable(functions, "getRenewalDetails");
 export const submitRenewalRequest = httpsCallable(functions, "submitRenewalRequest");
 
 // App Check site key is intentionally unset until the real hosting domain is registered
-// and the reCAPTCHA v3 key is created in Firebase Console.
-const APP_CHECK_SITE_KEY = "REPLACE_WITH_ROCKJAZZ_RECAPTCHA_V3_SITE_KEY";
+// and the reCAPTCHA Enterprise key is registered in Firebase App Check.
+const APP_CHECK_SITE_KEY = "6LfUzIEuAAAAAHL-3v1xnfdc-2llhm5cF4CvWXwz";
 export let appCheckReady = false;
 if (APP_CHECK_SITE_KEY && !APP_CHECK_SITE_KEY.startsWith("REPLACE_WITH_")) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(APP_CHECK_SITE_KEY),
+    provider: new ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY),
     isTokenAutoRefreshEnabled: true
   });
   appCheckReady = true;
