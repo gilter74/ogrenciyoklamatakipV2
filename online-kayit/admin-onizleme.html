@@ -49,7 +49,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
  <div class="toolbar" style="margin:10px 0"><input id="renewStudentId" placeholder="Mevcut öğrenci ID / kayıt numarası"><textarea id="renewPrefill" rows="4" style="flex:1;min-width:100%;font:12px/1.4 monospace" placeholder='{"studentName":"...","birthDate":"YYYY-MM-DD","parentName":"...","parentPhone":"...","parentEmail":"..."}'></textarea><button class="btn primary" id="createRenewalLink" type="button">24 saatlik bağlantı oluştur</button></div>
  <div id="renewLinkResult" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
  <div style="margin-top:12px"><strong>Bekleyen kayıt yenilemeleri</strong><div id="renewalApplicationList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div></div>
- <div style="margin-top:18px"><strong>Onaylı belge arşivi</strong><p style="font-size:12px;color:var(--muted)">İmzalı başvuru ve kabul edilen koşul kayıtları. En fazla son 100 arşiv gösterilir.</p><div id="archivedDocumentList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div id="archiveDocumentDetail" style="margin-top:10px"></div><button class="btn secondary" id="downloadArchiveDocument" type="button" disabled>Arşiv belgesini JSON indir</button></div>
+ <div style="margin-top:18px"><strong>Onaylı belge arşivi</strong><p style="font-size:12px;color:var(--muted)">İmzalı başvuru ve kabul edilen koşul kayıtları. En fazla son 100 arşiv gösterilir.</p><div id="archivedDocumentList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div id="archiveDocumentDetail" style="margin-top:10px"></div><button class="btn secondary" id="downloadArchiveDocument" type="button" disabled>Arşiv belgesini JSON indir</button> <button class="btn secondary" id="printArchiveDocument" type="button" disabled>Arşiv belgesini PDF yazdır</button></div>
 </section>
 <div class="toolbar"><input id="search" type="search" placeholder="Öğrenci veya veli ara…"><select id="statusFilter"><option value="all">Tüm durumlar</option><option value="translation">Çeviri kontrolü</option><option value="approval">Onay bekliyor</option><option value="failed">Çeviri başarısız</option></select><select id="languageFilter"><option value="all">Tüm diller</option><option value="ru">Rusça</option><option value="en">İngilizce</option><option value="tr">Türkçe</option></select></div>
 <div class="layout">
@@ -173,7 +173,7 @@ async function loadArchivedDocuments(){
         const detail=await call("getArchivedApplicationDocument")({applicationId:item.applicationId});
         selectedArchiveDocument=detail.data.document;
         $("archiveDocumentDetail").textContent="Seçili arşiv: "+selectedArchiveDocument.studentName+" · Koşul sürümü: "+selectedArchiveDocument.termsVersion+" · İmza ve kabul kayıtları mevcut.";
-        $("downloadArchiveDocument").disabled=false;
+        $("downloadArchiveDocument").disabled=false;$("printArchiveDocument").disabled=false;
       }catch(e){notify("Arşiv belgesi açılamadı: "+e.message);}
     });host.append(b);
   });
@@ -280,6 +280,18 @@ loginForm.addEventListener("submit",async event=>{
 });
 signOutButton.addEventListener("click",()=>signOut(auth));
 
+$("printArchiveDocument").addEventListener("click",()=>{
+  if(!selectedArchiveDocument){notify("Önce arşiv belgesi seçin.");return;}
+  const d=selectedArchiveDocument,esc=v=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const rows=[["Başvuru numarası",d.applicationId],["Öğrenci",d.studentName],["Veli",d.parentName],["Telefon",d.parentPhone],["Branş",d.branch],["Ders süresi",d.lessonDuration+" dk."],["Haftalık ders",d.weeklyLessons],["Tercih edilen gün",d.preferredDay],["Tercih edilen saat",d.preferredTime],["Ödeme günü",d.paymentDay],["Koşul sürümü",d.termsVersion],["KVKK sürümü",d.privacyNoticeVersion],["Başvuru tarihi",dateLabel(d.submittedAt)],["Onay tarihi",dateLabel(d.approvedAt)],["Arşiv tarihi",dateLabel(d.archivedAt)]];
+  const table=rows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
+  const q=d.priceQuote||{},quote="<tr><th>Ücret</th><td>"+esc(q.gross??"—")+"</td></tr><tr><th>İndirim</th><td>"+esc(q.discountRate??"—")+"%</td></tr><tr><th>Ödenecek</th><td>"+esc(q.net??"—")+"</td></tr><tr><th>Hesap durumu</th><td>"+esc(q.quoteStatus||"—")+"</td></tr>";
+  const signature=d.signatureData?'<img style="max-width:260px;max-height:100px" src="'+d.signatureData+'">':"İmza kaydı yok";
+  const terms="<h2>Kabul edilen çalışma koşulları</h2><pre>"+esc(d.termsText||"Koşul metni bulunamadı.")+"</pre>";
+  const w=window.open("","_blank");if(!w){notify("Açılır pencereye izin verin.");return;}
+  w.document.write("<!doctype html><html lang='tr'><meta charset='utf-8'><title>RockJazz Arşiv Belgesi</title><style>body{font:13px Arial;padding:28px;color:#202a3b}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ddd;padding:8px}th{width:32%;color:#657085}pre{white-space:pre-wrap;font:11px/1.5 Arial}</style><h1>ROCKJAZZ · Onaylı Başvuru Arşivi</h1><table>"+table+"</table><h2>Ücret özeti</h2><table>"+quote+"</table><h2>İmza</h2>"+signature+"<p>"+esc(d.signerName||"")+"</p>"+terms+"<p>Arşiv anlık görüntüsüdür. Üretim PDF dosyası olarak sunucu depolamasına yüklenmemiştir.</p><script>window.onload=function(){window.print()}<\\/script></html>");
+  w.document.close();
+});
 $("downloadArchiveDocument").addEventListener("click",()=>{
   if(!selectedArchiveDocument)return;
   const blob=new Blob([JSON.stringify(selectedArchiveDocument,null,2)],{type:"application/json"});
@@ -317,7 +329,7 @@ $("printApplication").addEventListener("click",()=>{
   const table=rows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
   const q=a.priceQuote||{};
   const moneyLabel=value=>Number(value).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
-  const quoteRows=[["Aylık ücret (KDV dâhil)",q.gross==null?"Teklif bekleniyor":moneyLabel(q.gross)],["İndirim",q.discountRate==null?"—":"%"+q.discountRate],["Ödenecek tutar",q.net==null?"Teklif bekleniyor":moneyLabel(q.net)],["Tarife sürümü",q.tariffVersion||"—"]];
+  const quoteRows=[["Aylık ücret (KDV dâhil)",q.gross==null?"Teklif bekleniyor":moneyLabel(q.gross)],["İndirim",q.discountRate==null?"—":"%"+q.discountRate],["Ödenecek tutar",q.net==null?"Teklif bekleniyor":moneyLabel(q.net)],["Tarife sürümü",q.tariffVersion||"—"],["Hesap durumu",q.quoteStatus||"İlk teklif"]];
   const quoteTable=quoteRows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
   const terms="<h2>Başvuru tarihinde kabul edilen 11 çalışma kuralı</h2><pre style='white-space:pre-wrap;font:11px/1.45 Arial'>"+esc(a.termsText||"Koşul metni arşivlenmemiş.")+"</pre>";
   const signature=a.signatureData?'<img style="max-width:260px;max-height:100px" src="'+a.signatureData+'">':"İmza verisi bulunamadı";
