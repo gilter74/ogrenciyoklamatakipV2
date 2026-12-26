@@ -68,7 +68,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
   </div>
   <div class="section-label">Yönetici işlemleri</div>
   <p style="font-size:13px;color:#68758a;margin:0">Çeviriyi düzenleyip taslak arayüzde kaydetmeyi deneyebilirsiniz. Bu işlem gerçek sunucuya veya veritabanına yazmaz.</p>
-  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button><button class="btn secondary" id="printApplication" type="button">Başvuru PDF / Yazdır</button><button class="btn secondary" id="archiveApplication" type="button">Onaylı belgeyi arşivle</button><button class="btn secondary" id="prepareRenewalUpdate" type="button">Yenileme alan eşlemesini hazırla</button></div>
+  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button><button class="btn secondary" id="printApplication" type="button">Başvuru PDF / Yazdır</button><button class="btn secondary" id="archiveApplication" type="button">Onaylı belgeyi arşivle</button><button class="btn secondary" id="prepareRenewalUpdate" type="button">Yenileme alan eşlemesini hazırla</button></div><div id="renewalMappingPreview" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
  </div></section>
@@ -305,6 +305,16 @@ $("prepareRenewalUpdate").addEventListener("click",async()=>{
   try{
     const result=await call("prepareRenewalStudentUpdate")({applicationId:selectedRenewalApplicationId});
     const proposal=result.data.proposal;
+    const preview=$("renewalMappingPreview");preview.replaceChildren();
+    const heading=document.createElement("strong");heading.textContent="Alan değişikliği ön izlemesi (bağlantı oluşturulurken alınan kayıt görüntüsüne göre)";preview.append(heading);
+    const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;margin-top:8px";
+    const header=document.createElement("tr");
+    ["Alan","Önceki bilgi","Yeni talep"].forEach(label=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="text-align:left;padding:6px;border-bottom:1px solid #ccd";header.append(th);});
+    table.append(header);
+    const diffs=proposal.beforeAfter||{};
+    Object.entries(diffs).forEach(([field,value])=>{const row=document.createElement("tr");[field,value.before,value.after].forEach(v=>{const td=document.createElement("td");td.textContent=String(v??"");td.style.cssText="padding:6px;border-bottom:1px solid #e2e8f0;vertical-align:top";row.append(td);});table.append(row);});
+    if(!Object.keys(diffs).length){const p=document.createElement("p");p.textContent="Ön doldurma görüntüsüne göre değişen alan bulunamadı.";preview.append(p);}else preview.append(table);
+    const warning=document.createElement("p");warning.textContent=proposal.warning||"Bu eşleme mevcut öğrenci kartına uygulanmaz.";preview.append(warning);
     const blob=new Blob([JSON.stringify(proposal,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob);const a=document.createElement("a");
     a.href=url;a.download="rockjazz-yenileme-esleme-"+proposal.studentId+".json";a.click();
