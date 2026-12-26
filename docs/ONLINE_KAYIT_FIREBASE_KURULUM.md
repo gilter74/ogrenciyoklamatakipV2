@@ -43,3 +43,28 @@ Realtime Database kuralları: .read=false, .write=false (önceki kurulum bilgisi
 ## Dikkat
 
 Bu dosyalar depoya eklenmiş kaynak kod ve yapılandırma taslağıdır. Firebase projesine dağıtım yapılmış değildir. Güvenlik kuralları ve fonksiyonlar canlı projede etkinleşmiş sayılmaz. Dağıtım öncesinde kod incelemesi, test ve proje sahibinin açık onayı gerekir.
+
+
+## App Check web istemcisi — tamamlanması gereken yapılandırma
+
+Web SDK tarafında App Check başlatma kodu `online-kayit/firebase-config.js` içine eklendi. Site anahtarı bilerek yer tutucu bırakıldı; gerçek anahtar olmadan App Check hazır kabul edilmez. Yönetici ekranı, canlı veri anahtarı açılsa bile `appCheckReady` false ise listeleme yapmaz.
+
+Canlıya geçmeden önce:
+1. Firebase Console > App Check bölümünde RockJazz Online Kayıt Merkezi web uygulamasını kaydedin.
+2. Kullanılacak gerçek alan adını (GitHub Pages veya seçilecek özel alan adı) reCAPTCHA v3 sağlayıcısında tanımlayın.
+3. Üretilen site anahtarını yalnızca `APP_CHECK_SITE_KEY` alanına yazın. Secret key kesinlikle istemci koduna eklenmez.
+4. Firebase Console'da App Check metriklerini izleyerek gerçek tarayıcıdan test edin.
+5. Functions App Check enforcement açık kalırken test başvurusu ve yönetici çağrılarını doğrulayın.
+6. Testler başarılı olmadan `ADMIN_LIVE_DATA_ENABLED` veya `LIVE_SUBMISSION_ENABLED` değerlerini true yapmayın.
+
+## Bu aşamadaki canlıya geçiş engelleri
+
+- Nihai KVKK aydınlatma metni ve veri sorumlusu bilgileri tamamlanmadı.
+- Terms/privacy sürümleri hâlâ DRAFT etiketinde.
+- reCAPTCHA v3 site anahtarı henüz tanımlanmadı; App Check hazır değil.
+- Yönetici hesabına `admin=true` custom claim henüz güvenilir Admin SDK ortamından atanmadı.
+- Firebase Functions ve database rules dağıtımı yapılmadı.
+- Tarife JSON dosyası canlı Fiyat Güncelleyici verisinden otomatik alınmış bir export değil; kaynak tarifeyle son karşılaştırma gerekiyor.
+- Uçtan uca tarayıcı testi ve gerçek kişisel veri içermeyen deneme başvurusu yapılmadı.
+
+Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı açılmaz. Mevcut öğrenci takip Firebase projesi ve `main` dalı bu kurulumun kapsamı dışındadır.
