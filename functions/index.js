@@ -320,6 +320,30 @@ exports.saveTurkishTranslation = onCall({ region: REGION, enforceAppCheck: true 
 });
 
 
+exports.prepareRenewalStudentUpdate = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const id = cleanText(request.data?.applicationId, 100);
+  if (!id || id.includes("/") || id.includes(".")) throw new HttpsError("invalid-argument", "Yenileme başvuru numarası geçersiz.");
+  const snap = await db.ref("renewalApplications/" + id).get();
+  if (!snap.exists()) throw new HttpsError("not-found", "Yenileme başvurusu bulunamadı.");
+  const a = snap.val() || {};
+  if (a.status !== "approved") throw new HttpsError("failed-precondition", "Alan eşlemesi yalnızca onaylanmış yenileme başvurusu için hazırlanabilir.");
+  const changes = a.changes || {};
+  const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime","otherDay"];
+  const mapped = {};
+  allowedFields.forEach(field => { if (changes[field] !== undefined) mapped[field] = cleanText(String(changes[field]), 150); });
+  const proposalId = createHash("sha256").update(id + ":" + String(a.studentId)).digest("hex").slice(0,24);
+  const proposal = {
+    proposalId, applicationId:id, studentId:a.studentId, status:"awaiting_legacy_system_review",
+    mappedFields:mapped, createdAt:Date.now(), createdBy:adminUid,
+    warning:"Bu çıktı yalnızca alan eşleştirme taslağıdır. Mevcut öğrenci kartına uygulanmamıştır."
+  };
+  const ref=db.ref("renewalUpdateProposals/" + proposalId);
+  const result=await ref.transaction(current=>current||proposal);
+  await db.ref("audit/renewalUpdateProposals").push({action:"renewal_update_proposal_prepared",applicationId:id,studentId:a.studentId,actor:adminUid,at:ServerValue.TIMESTAMP});
+  return { proposal:result.snapshot.val(), studentRecordChanged:false };
+});
+
 exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
   const id = cleanText(request.data?.applicationId, 100);
@@ -340,6 +364,28 @@ exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppChec
   return { updated: true, status, studentRecordChanged: false };
 });
 
+
+exports.listArchivedApplicationDocuments = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  requireAdmin(request);
+  const snap = await db.ref("applicationDocuments").orderByChild("archivedAt").limitToLast(100).get();
+  const value = snap.val() || {};
+  const documents = Object.entries(value).map(([id, item]) => ({
+    id, applicationId: item.applicationId, documentType: item.documentType,
+    studentName: item.studentName, parentName: item.parentName, branch: item.branch,
+    archivedAt: item.archivedAt, submittedAt: item.submittedAt, termsVersion: item.termsVersion,
+    priceQuote: item.priceQuote || null
+  })).sort((a,b) => Number(b.archivedAt||0)-Number(a.archivedAt||0));
+  return { documents };
+});
+
+exports.getArchivedApplicationDocument = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  requireAdmin(request);
+  const id = cleanText(request.data?.applicationId, 100);
+  if (!id || id.includes("/") || id.includes(".")) throw new HttpsError("invalid-argument", "Arşiv numarası geçersiz.");
+  const snap = await db.ref("applicationDocuments/" + id).get();
+  if (!snap.exists()) throw new HttpsError("not-found", "Arşiv belgesi bulunamadı.");
+  return { document: snap.val() };
+});
 
 exports.archiveApplicationDocument = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
