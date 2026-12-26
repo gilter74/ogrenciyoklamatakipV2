@@ -216,13 +216,20 @@ exports.saveWeeklyAvailability = onCall({ region: REGION, enforceAppCheck: true 
   if (!Array.isArray(slots) || slots.length > 250) throw new HttpsError("invalid-argument", "Ders saatleri listesi geçersiz.");
   const clean = [];
   const seen = new Set();
+  const intervalsByDay = new Map();
   for (const raw of slots) {
     const day = cleanText(raw?.day, 20), start = cleanText(raw?.start, 5), duration = Number(raw?.duration);
     if (!ALLOWED_DAYS.has(day) || !validClock(start) || ![10,20,30,40].includes(duration)) throw new HttpsError("invalid-argument", "Gün, başlangıç saati veya ders süresi geçersiz.");
-    const [hh,mm] = start.split(":").map(Number), endMinutes = hh*60+mm+duration;
+    const [hh,mm] = start.split(":").map(Number), startMinutes = hh*60+mm, endMinutes = startMinutes+duration;
     if (endMinutes > 21*60+20) throw new HttpsError("invalid-argument", "Ders 21:20'den sonra bitemez.");
     const key = slotKey({day,start});
     if (seen.has(key)) throw new HttpsError("already-exists", "Aynı gün ve başlangıç saati birden fazla eklenemez.");
+    const dayIntervals = intervalsByDay.get(day) || [];
+    if (dayIntervals.some(interval => startMinutes < interval.end && endMinutes > interval.start)) {
+      throw new HttpsError("already-exists", "Aynı gün içinde birbiriyle çakışan ders saatleri tanımlanamaz.");
+    }
+    dayIntervals.push({start:startMinutes,end:endMinutes});
+    intervalsByDay.set(day,dayIntervals);
     seen.add(key); clean.push({day,start,duration,active:true});
   }
   await db.ref("weeklyAvailability").set({ slots: clean, updatedAt: ServerValue.TIMESTAMP, updatedBy: adminUid });
@@ -295,7 +302,6 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
   if(!committed.committed){await ref.remove();throw new HttpsError("failed-precondition","Ders saati rezervasyonunuzun süresi dolmuş veya geçersiz. Lütfen saatleri yeniden seçin.");}
   await queueParentNotification({applicationId:ref.key,event:"application_received",parentName:application.parentName,parentPhone:application.parentPhone,parentEmail:application.parentEmail,
     message:"RockJazz ön kayıt başvurunuzu aldık. Seçtiğiniz ders saatleri kurum yönetiminin incelemesi tamamlanana kadar korunacaktır. Başvurunuz incelendikten sonra sizinle iletişime geçeceğiz."});
-  await queueParentNotification({applicationId:ref.key,event:"application_received",parentName:application.parentName,parentPhone:application.parentPhone,parentEmail:application.parentEmail,message:"RockJazz ön kayıt başvurunuzu aldık. Seçtiğiniz ders saatleri kurum yönetiminin incelemesi tamamlanana kadar korunacaktır. Başvurunuz incelendikten sonra sizinle iletişime geçeceğiz."});
   logger.info("Online application received", { applicationId: ref.key, language: application.submittedLanguage });
   return { applicationId: ref.key, status: "awaiting_admin_approval" };
 });
