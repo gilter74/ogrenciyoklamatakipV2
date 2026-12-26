@@ -4,50 +4,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101a33">
+<meta name="description" content="RockJazz yeni öğrenci ön başvuru ve kayıt yenileme merkezi.">
 <title>RockJazz | Online Kayıt Merkezi</title>
 <style>
-:root{--navy:#101a33;--navy2:#182747;--gold:#d9b76b;--ink:#202a3b;--muted:#69758a;--paper:#f5f6f8;--white:#fff;--line:#e4e8ef}
+:root{--navy:#101a33;--navy2:#182747;--gold:#d9b76b;--ink:#202a3b;--muted:#69758a;--paper:#f5f6f8;--white:#fff;--line:#e1e6ee;--ok:#176b45;--warn:#8a5b13;--danger:#a33a36}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
-header{background:linear-gradient(125deg,var(--navy),var(--navy2));color:white;padding:24px 20px 72px}
-.wrap{max-width:1040px;margin:auto}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}.mark{width:42px;height:42px;border:1px solid #d9b76b;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:20px}.brand small{display:block;color:#c4ccda;font-size:11px;letter-spacing:.16em;font-weight:600}
-.hero{padding-top:54px;max-width:720px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.035em}.hero p{color:#d3d9e4;max-width:590px;margin:0;font-size:17px}
-main{margin:-38px auto 0;padding:0 20px 60px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,38px);box-shadow:0 18px 50px #16233b12}
-.panel h2{font-size:22px;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 26px}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.choice{appearance:none;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:22px;cursor:pointer;transition:.18s;color:var(--ink)}.choice:hover,.choice:focus-visible{border-color:var(--gold);box-shadow:0 8px 26px #101a3312;outline:none;transform:translateY(-2px)}.choice .icon{width:46px;height:46px;border-radius:13px;background:#f7f1e3;color:#8c6c2d;display:grid;place-items:center;font-size:22px;margin-bottom:18px}.choice strong{display:block;font-size:18px;margin-bottom:6px}.choice span:last-child{display:block;color:var(--muted);font-size:14px}.arrow{float:right;color:#a18449;font-size:22px}
-.notice{margin-top:20px;padding:14px 16px;border-radius:12px;background:#f8f9fb;color:#5c687c;font-size:13px;border:1px solid var(--line)}
-footer{text-align:center;padding:0 20px 32px;color:#778196;font-size:12px}
-.view{display:none}.view.active{display:block}.back{border:0;background:none;color:#79602f;padding:0 0 18px;cursor:pointer;font-weight:700}.tag{display:inline-block;border-radius:99px;background:#f7f1e3;color:#7c602a;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:.08em}.mock{border:1px dashed #d9dee7;border-radius:14px;padding:22px;background:#fafbfc;color:#59667a}.mock strong{color:#27344a}
-@media(max-width:650px){header{padding-bottom:64px}.hero{padding-top:38px}.choices{grid-template-columns:1fr}.choice{padding:19px}.panel{border-radius:17px}}
+header{background:linear-gradient(125deg,var(--navy),var(--navy2));color:white;padding:22px 20px 70px}.wrap{max-width:1040px;margin:auto}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:20px}.brand small{display:block;color:#c4ccda;font-size:11px;letter-spacing:.16em;font-weight:600}
+.hero{padding-top:42px;max-width:740px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(31px,5vw,49px);line-height:1.08;margin:10px 0 14px;letter-spacing:-.035em}.hero p{color:#d3d9e4;max-width:610px;margin:0;font-size:16px}
+main{margin:-38px auto 0;padding:0 18px 56px}.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:clamp(20px,4vw,34px);box-shadow:0 18px 50px #16233b12}.view{display:none}.view.active{display:block}.panel h2{font-size:23px;margin:8px 0}.lead{color:var(--muted);margin:0 0 24px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.choice{appearance:none;text-align:left;border:1px solid var(--line);border-radius:15px;background:#fff;padding:21px;cursor:pointer;color:var(--ink);transition:.18s}.choice:hover,.choice:focus-visible{border-color:var(--gold);box-shadow:0 8px 26px #101a3312;outline:2px solid transparent;transform:translateY(-2px)}.choice .icon{width:44px;height:44px;border-radius:13px;background:#f7f1e3;color:#8c6c2d;display:grid;place-items:center;font-size:22px;margin-bottom:15px}.choice strong{display:block;font-size:18px;margin-bottom:5px}.choice span:last-child{display:block;color:var(--muted);font-size:14px}.notice{margin-top:18px;padding:13px 15px;border-radius:11px;background:#f8f9fb;color:#5c687c;font-size:13px;border:1px solid var(--line)}
+.back{border:0;background:none;color:#79602f;padding:0 0 13px;cursor:pointer;font-weight:750;font-size:14px}.tag{display:inline-block;border-radius:99px;background:#f7f1e3;color:#7c602a;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label,.group-label{font-weight:700;font-size:13px;color:#354157}.required{color:#a33a36}.field input,.field select,.field textarea{width:100%;min-height:46px;border:1px solid #cfd6e1;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid #d9b76b55;border-color:#a18449}.hint{font-size:12px;color:var(--muted)}.section-title{font-size:17px;margin:26px 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line)}.checkline{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#4c586c}.checkline input{margin-top:4px;accent-color:var(--navy);width:17px;height:17px;flex:0 0 auto}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.primary,.secondary{border:0;border-radius:10px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--navy);color:#fff}.primary:hover{background:#24375d}.secondary{background:#eef1f5;color:#344158}.primary:disabled{opacity:.5;cursor:not-allowed}
+.signature-wrap{border:1px solid #cfd6e1;border-radius:12px;padding:10px;background:#fff}.signature-wrap canvas{display:block;width:100%;height:150px;touch-action:none;background:linear-gradient(#fff,#fff);border:1px dashed #d9dee7;border-radius:8px}.signature-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}.signature-tools button{border:0;background:#eef1f5;border-radius:8px;padding:7px 11px;cursor:pointer;color:#344158}.status{display:none;margin-top:17px;padding:13px 15px;border-radius:10px;font-size:13px}.status.show{display:block}.status.info{background:#eef4fb;color:#244c78;border:1px solid #d4e2f2}.status.error{background:#fff1f0;color:#8f302b;border:1px solid #f0d1ce}.status.ok{background:#edf7f0;color:#176b45;border:1px solid #cce7d5}
+footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
+@media(max-width:650px){header{padding-bottom:62px}.hero{padding-top:34px}.choices,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.choice{padding:18px}.panel{border-radius:16px}.actions>*{width:100%}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><div class="mark">RJ</div><div>ROCKJAZZ<small>MÜZİK • EĞİTİM • SATRANÇ</small></div></div>
-  <section class="hero"><div class="eyebrow">Online Kayıt Merkezi</div><h1>Yeni bir başlangıç,<br>güzel bir gelişim.</h1><p>RockJazz ailesine katılmak veya eğitimine kaldığın yerden devam etmek için kayıt işlemini kolayca başlat.</p></section>
+  <div class="brand"><div class="mark" aria-hidden="true">RJ</div><div>ROCKJAZZ<small>MÜZİK • EĞİTİM • SATRANÇ</small></div></div>
+  <section class="hero"><div class="eyebrow">Online Kayıt Merkezi</div><h1>Yeni bir başlangıç,<br>güzel bir gelişim.</h1><p>RockJazz ailesine katılmak veya eğitimine kaldığın yerden devam etmek için kayıt işlemini başlat.</p></section>
 </div></header>
 <main class="wrap">
-<section class="panel view active" id="home">
-  <h2>Nasıl yardımcı olabiliriz?</h2><p class="lead">İşlem türünü seçerek devam edebilirsin.</p>
+<section class="panel view active" id="home" aria-labelledby="home-title">
+  <h2 id="home-title">Nasıl yardımcı olabiliriz?</h2><p class="lead">İşlem türünü seçerek devam edebilirsin.</p>
   <div class="choices">
-    <button class="choice" data-go="new"><span class="arrow">↗</span><span class="icon">✦</span><strong>Yeni Öğrenci Kaydı</strong><span>RockJazz'da ilk kez eğitim alacak öğrenciler için ön başvuru.</span></button>
-    <button class="choice" data-go="renew"><span class="arrow">↗</span><span class="icon">↻</span><strong>Kayıt Yenileme</strong><span>Mevcut öğrencilerimizin yeni dönem işlemleri.</span></button>
+    <button class="choice" type="button" data-go="new"><span class="icon" aria-hidden="true">✦</span><strong>Yeni Öğrenci Kaydı</strong><span>RockJazz'da ilk kez eğitim alacak öğrenciler için ön başvuru.</span></button>
+    <button class="choice" type="button" data-go="renew"><span class="icon" aria-hidden="true">↻</span><strong>Kayıt Yenileme</strong><span>Mevcut öğrencilerimizin kişiye özel bağlantıyla dönem işlemleri.</span></button>
   </div>
   <div class="notice">Başvurular kurum yönetimi tarafından kontrol edilir. Ders günü ve saati, kurum onayı sonrasında kesinleşir.</div>
 </section>
-<section class="panel view" id="new">
-  <button class="back" data-back>← Ana sayfaya dön</button><span class="tag">YENİ ÖĞRENCİ</span><h2 style="margin-top:12px">Yeni öğrenci ön başvurusu</h2><p class="lead">Bu alan, başvuru formunun ilk tasarım taslağıdır.</p>
-  <div class="mock"><strong>Planlanan form adımları</strong><ol><li>Öğrenci ve veli iletişim bilgileri</li><li>Branş, ders süresi ve haftalık ders sayısı</li><li>Hafta içi gün ve uygun saat tercihleri</li><li>Ödeme taahhüdü ve koşulların kabulü</li><li>Veli imzası ve başvurunun gönderilmesi</li></ol><p>Başvuru gönderildiğinde öğrenci kaydı otomatik açılmaz; önce kurum yönetiminin kontrolüne düşer.</p></div>
+
+<section class="panel view" id="new" aria-labelledby="new-title">
+  <button class="back" type="button" data-back>← Ana sayfaya dön</button><span class="tag">YENİ ÖĞRENCİ</span>
+  <h2 id="new-title">Yeni öğrenci ön başvurusu</h2><p class="lead">Lütfen bilgileri eksiksiz doldurun. Yıldızlı alanlar zorunludur.</p>
+  <form id="application-form" novalidate>
+    <h3 class="section-title">1. Öğrenci bilgileri</h3>
+    <div class="form-grid">
+      <div class="field"><label for="studentName">Öğrencinin adı soyadı <span class="required">*</span></label><input id="studentName" name="studentName" autocomplete="name" required maxlength="100"></div>
+      <div class="field"><label for="birthDate">Doğum tarihi <span class="required">*</span></label><input id="birthDate" name="birthDate" type="date" required></div>
+      <div class="field"><label for="studentPhone">Öğrenci telefon (varsa)</label><input id="studentPhone" name="studentPhone" type="tel" autocomplete="tel" maxlength="25"></div>
+      <div class="field"><label for="studentEmail">Öğrenci e-posta (varsa)</label><input id="studentEmail" name="studentEmail" type="email" autocomplete="email" maxlength="120"></div>
+    </div>
+    <h3 class="section-title">2. Veli / iletişim bilgileri</h3>
+    <div class="form-grid">
+      <div class="field"><label for="parentName">Veli adı soyadı <span class="required">*</span></label><input id="parentName" name="parentName" autocomplete="name" required maxlength="100"></div>
+      <div class="field"><label for="parentPhone">Veli telefon <span class="required">*</span></label><input id="parentPhone" name="parentPhone" type="tel" autocomplete="tel" required maxlength="25"></div>
+      <div class="field"><label for="parentEmail">Veli e-posta <span class="required">*</span></label><input id="parentEmail" name="parentEmail" type="email" autocomplete="email" required maxlength="120"></div>
+      <div class="field"><label for="relation">Öğrenciye yakınlığı</label><select id="relation" name="relation"><option value="">Seçiniz</option><option>Anne</option><option>Baba</option><option>Yasal veli</option><option>Diğer</option></select></div>
+    </div>
+    <h3 class="section-title">3. Eğitim tercihleri</h3>
+    <div class="form-grid">
+      <div class="field"><label for="branch">Branş <span class="required">*</span></label><select id="branch" name="branch" required><option value="">Branş seçiniz</option><option>Gitar</option><option>Bağlama</option><option>Piyano</option><option>Ukulele</option><option>Bateri</option><option>Şan</option><option>Satranç</option><option>Robotik / Yapay Zekâ</option></select></div>
+      <div class="field"><label for="lessonDuration">Ders süresi <span class="required">*</span></label><select id="lessonDuration" name="lessonDuration" required><option value="">Seçiniz</option><option value="30">30 dakika</option><option value="40">40 dakika</option></select></div>
+      <div class="field"><label for="weeklyLessons">Haftalık ders sayısı <span class="required">*</span></label><select id="weeklyLessons" name="weeklyLessons" required><option value="">Seçiniz</option><option value="1">Haftada 1 ders</option><option value="2">Haftada 2 ders</option><option value="3">Haftada 3 ders</option></select></div>
+      <div class="field"><label for="preferredDay">Tercih edilen hafta içi günü <span class="required">*</span></label><select id="preferredDay" name="preferredDay" required><option value="">Gün seçiniz</option><option>Pazartesi</option><option>Salı</option><option>Çarşamba</option><option>Perşembe</option><option>Cuma</option><option>Esnek / fark etmez</option></select></div>
+      <div class="field"><label for="preferredTime">Tercih edilen saat aralığı <span class="required">*</span></label><select id="preferredTime" name="preferredTime" required><option value="">Saat aralığı seçiniz</option><option>09:00–12:00</option><option>12:00–15:00</option><option>15:00–18:00</option><option>18:00–21:20</option><option>Esnek / fark etmez</option></select><span class="hint">Bu aşamada saat seçimi talep niteliğindedir; boş kontenjan garantisi değildir.</span></div>
+      <div class="field"><label for="otherDay">İkinci gün tercihi (haftada 2–3 ders için)</label><select id="otherDay" name="otherDay"><option value="">Seçiniz</option><option>Pazartesi</option><option>Salı</option><option>Çarşamba</option><option>Perşembe</option><option>Cuma</option><option>Esnek</option></select></div>
+      <div class="field full"><label for="notes">Ek not / özel talep</label><textarea id="notes" name="notes" maxlength="700" placeholder="Varsa belirtmek istediğiniz hususlar..."></textarea></div>
+    </div>
+    <h3 class="section-title">4. Ödeme taahhüdü ve bilgilendirme</h3>
+    <div class="form-grid">
+      <div class="field"><label for="paymentDay">Ödeme taahhüt günü <span class="required">*</span></label><select id="paymentDay" name="paymentDay" required><option value="">Gün seçiniz</option><option value="1">Ayın 1'i</option><option value="5">Ayın 5'i</option><option value="10">Ayın 10'u</option><option value="15">Ayın 15'i</option><option value="20">Ayın 20'si</option></select><span class="hint">Kesin ücret ve varsa indirim, kurumun onaylı program teklifinde bildirilir.</span></div>
+      <div class="field"><label for="programLength">Başvuru dönemi</label><select id="programLength" name="programLength"><option value="1">1 aylık program</option><option value="3">3 aylık program (yeni sistem yürürlük tarihinden itibaren)</option><option value="6">6 aylık program (yeni sistem yürürlük tarihinden itibaren)</option></select></div>
+    </div>
+    <div class="notice">Ders günü ve saati başvuru sırasında kesinleşmez. Kurum; ders programı, kontenjan ve öğretmen uygunluğunu kontrol eder. Gerekirse sizinle iletişime geçerek alternatif zaman önerir. Ücret, KDV ve uygulanabilecek indirim bilgisi kurum onayında yazılı olarak bildirilir.</div>
+    <h3 class="section-title">5. Onay ve imza</h3>
+    <div style="display:grid;gap:12px">
+      <label class="checkline"><input type="checkbox" id="terms" required><span><strong>Ödeme ve ders işleyiş koşullarını</strong> okuduğumu, başvuru bilgilerimin doğru olduğunu ve kurumun başvuruyu inceleyip onaylayacağını kabul ediyorum. <span class="required">*</span></span></label>
+      <label class="checkline"><input type="checkbox" id="privacy" required><span>Kişisel verilerimin başvuru ve kayıt sürecinin yürütülmesi amacıyla işlenmesine ilişkin bilgilendirmeyi okudum. <span class="required">*</span></span></label>
+      <div class="field"><label for="signerName">İmza sahibinin adı soyadı <span class="required">*</span></label><input id="signerName" name="signerName" required maxlength="100" autocomplete="name"></div>
+      <div class="field"><span class="group-label">Veli / başvuru sahibi imzası <span class="required">*</span></span><div class="signature-wrap"><canvas id="signature" aria-label="Parmak veya fare ile imza alanı"></canvas><div class="signature-tools"><span class="hint" id="signature-state">İmzanızı kutu içine çizin.</span><button type="button" id="clear-signature">İmzayı temizle</button></div></div></div>
+    </div>
+    <div id="form-status" class="status" role="status" aria-live="polite"></div>
+    <div class="actions"><button class="primary" type="submit">Ön başvuruyu kontrol et</button><button class="secondary" type="reset">Formu temizle</button></div>
+  </form>
 </section>
-<section class="panel view" id="renew">
-  <button class="back" data-back>← Ana sayfaya dön</button><span class="tag">MEVCUT ÖĞRENCİ</span><h2 style="margin-top:12px">Kayıt yenileme</h2><p class="lead">Bu alan, kişiye özel yenileme bağlantısıyla açılacak.</p>
-  <div class="mock"><strong>Güvenli yenileme akışı</strong><ol><li>RockJazz tarafından gönderilen kişiye özel bağlantıyı açın.</li><li>Mevcut bilgileriniz kontrol için önceden doldurulmuş olarak görüntülensin.</li><li>Değişen iletişim bilgilerinizi ve yeni dönem onaylarınızı güncelleyin.</li><li>Ders saatinizi değiştirmek istiyorsanız uygun saatleri seçin.</li><li>İmzalayıp başvurunuzu gönderin.</li></ol><p>Yenileme işlemi mevcut öğrenci kartınızı çoğaltmaz veya geçmiş kayıtlarınızı silmez.</p></div>
+
+<section class="panel view" id="renew" aria-labelledby="renew-title">
+  <button class="back" type="button" data-back>← Ana sayfaya dön</button><span class="tag">MEVCUT ÖĞRENCİ</span>
+  <h2 id="renew-title">Kayıt yenileme</h2><p class="lead">Kayıt yenileme yalnızca RockJazz tarafından gönderilen kişiye özel, güvenli bağlantıyla yapılır.</p>
+  <div class="notice">Bu genel sayfadan öğrenci bilgisi sorgulanamaz. Size gönderilen kişisel yenileme bağlantısını kullanın. Bağlantınız yoksa RockJazz ile iletişime geçin.</div>
 </section>
 </main>
-<footer>© RockJazz • Online Kayıt Merkezi <br>Güvenli başvuru ve kayıt işlemleri</footer>
+<footer>© RockJazz • Online Kayıt Merkezi<br>Güvenli başvuru ve kayıt işlemleri</footer>
 <script>
-const views=[...document.querySelectorAll('.view')];
-function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+(function(){
+  const views=[...document.querySelectorAll('.view')];
+  function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});}
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+  document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+
+  const canvas=document.getElementById('signature'),ctx=canvas.getContext('2d');
+  let drawing=false,hasSignature=false,last=null;
+  function resizeCanvas(){
+    const rect=canvas.getBoundingClientRect(),ratio=Math.max(window.devicePixelRatio||1,1);
+    const saved=hasSignature?canvas.toDataURL():null;
+    canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(150*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#17233d';
+    if(saved){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,150);img.src=saved;}
+  }
+  function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(last.x,last.y);});
+  canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;hasSignature=true;document.getElementById('signature-state').textContent='İmza alındı (prototip).';});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{drawing=false;last=null;}));
+  document.getElementById('clear-signature').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;document.getElementById('signature-state').textContent='İmzanızı kutu içine çizin.';});
+  window.addEventListener('resize',resizeCanvas);resizeCanvas();
+
+  const form=document.getElementById('application-form'),status=document.getElementById('form-status');
+  form.addEventListener('submit',e=>{
+    e.preventDefault();status.className='status show error';
+    if(!form.reportValidity()){status.textContent='Lütfen zorunlu alanları kontrol edin.';return;}
+    if(!hasSignature){status.textContent='Lütfen imza alanını doldurun.';document.getElementById('signature').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    status.className='status show info';
+    status.textContent='Form alanları ve imza kontrolünden geçti. Bu ekran şu anda yalnızca taslaktır: başvurunuz kaydedilmedi ve hiçbir veri Firebase’e veya başka bir sunucuya gönderilmedi. Gerçek gönderim, güvenli sunucu bağlantısı ve yönetici onayı akışı tamamlandıktan sonra açılacaktır.';
+  });
+  form.addEventListener('reset',()=>{setTimeout(()=>{hasSignature=false;ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById('signature-state').textContent='İmzanızı kutu içine çizin.';status.className='status';status.textContent='';},0);});
+})();
 </script>
-</body></html>
+</body>
+</html>
