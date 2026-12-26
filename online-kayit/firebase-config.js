@@ -19,6 +19,8 @@ export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const functions = getFunctions(app, "europe-west1");
 export const submitApplication = httpsCallable(functions, "submitApplication");
+export const getRenewalDetails = httpsCallable(functions, "getRenewalDetails");
+export const submitRenewalRequest = httpsCallable(functions, "submitRenewalRequest");
 
 // App Check site key is intentionally unset until the real hosting domain is registered
 // and the reCAPTCHA v3 key is created in Firebase Console.
