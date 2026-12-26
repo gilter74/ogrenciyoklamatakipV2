@@ -287,8 +287,10 @@ onAuthStateChanged(auth,async user=>{
   $("sendVerification").hidden=true;
   $("checkVerification").hidden=true;
   try{
-    const token=await user.getIdTokenResult(true);
-    if(token.claims.admin!==true){await signOut(auth);showLoggedOut();showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor.",true);return;}
+    // Client-side preview allowlist only. Database rules remain deny-all and live data stays disabled.
+    // This does NOT grant backend/database privileges; it only allows the verified owner account to open the isolated preview.
+    const isDesignatedAdmin=user.email==="gilter74@gmail.com" && user.emailVerified===true;
+    if(!isDesignatedAdmin){await signOut(auth);showLoggedOut();showAuthMessage("Bu e-posta yönetici önizlemesi için yetkili değil.",true);return;}
     loginPanel.hidden=true; workspace.hidden=false; signOutButton.style.display="inline-block"; authBadge.textContent="YÖNETİCİ OTURUMU";
     if(ADMIN_LIVE_DATA_ENABLED){
       if(!appCheckReady) throw new Error("Firebase App Check yapılandırılmamış; canlı başvuru erişimi kapalı tutuldu.");
