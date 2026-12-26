@@ -1,0 +1,236 @@
+{
+  "source": "RockJazz Fiyat Güncelleyici / fiyatGuncelleyici/state",
+  "tariffLabel": "2027 gerçek fiyatlar %55",
+  "sourceDate": "20.12.2026",
+  "meta": {
+    "kdvDahil": true,
+    "kdvOrani": 20,
+    "yuvarlama": 10,
+    "yil": 2026,
+    "aktifDonemId": "d_10pb1nfhrhz"
+  },
+  "branches": [
+    {
+      "ad": "Piyano",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 10,
+          "ders": 12,
+          "tekrar": 3,
+          "fiyat": 7440
+        },
+        {
+          "sure": 20,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8680
+        },
+        {
+          "sure": 40,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 10850
+        },
+        {
+          "sure": 40,
+          "ders": 4,
+          "tekrar": 1,
+          "fiyat": 6200
+        }
+      ]
+    },
+    {
+      "ad": "Gitar",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 40,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 10080
+        },
+        {
+          "sure": 40,
+          "ders": 4,
+          "tekrar": 1,
+          "fiyat": 6120
+        }
+      ]
+    },
+    {
+      "ad": "Bağlama",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 40,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 10080
+        },
+        {
+          "sure": 40,
+          "ders": 4,
+          "tekrar": 1,
+          "fiyat": 6120
+        }
+      ]
+    },
+    {
+      "ad": "Org",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 10,
+          "ders": 12,
+          "tekrar": 3,
+          "fiyat": 6510
+        },
+        {
+          "sure": 40,
+          "ders": 4,
+          "tekrar": 1,
+          "fiyat": 6120
+        }
+      ]
+    },
+    {
+      "ad": "Ukulele",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 40,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 10080
+        },
+        {
+          "sure": 40,
+          "ders": 4,
+          "tekrar": 1,
+          "fiyat": 6120
+        }
+      ]
+    },
+    {
+      "ad": "Şan Eğitimi",
+      "kategori": "vokal",
+      "categories": [
+        {
+          "sure": 20,
+          "ders": 12,
+          "tekrar": 3,
+          "fiyat": 13020
+        },
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 10850
+        }
+      ]
+    },
+    {
+      "ad": "MOH",
+      "kategori": "muzik",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 12,
+          "tekrar": 3,
+          "fiyat": 16280
+        }
+      ]
+    },
+    {
+      "ad": "Satranç",
+      "kategori": "satranc",
+      "categories": [
+        {
+          "sure": 20,
+          "ders": 12,
+          "tekrar": 3,
+          "fiyat": 9300
+        },
+        {
+          "sure": 30,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8220
+        },
+        {
+          "sure": 40,
+          "ders": 8,
+          "tekrar": 2,
+          "fiyat": 8530
+        }
+      ]
+    },
+    {
+      "ad": "AI 1. Seviye",
+      "kategori": "ai",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 24,
+          "tekrar": 2,
+          "fiyat": 28990
+        },
+        {
+          "sure": 40,
+          "ders": 24,
+          "tekrar": 2,
+          "fiyat": 29990
+        }
+      ]
+    },
+    {
+      "ad": "AI 2. Seviye",
+      "kategori": "ai",
+      "categories": [
+        {
+          "sure": 30,
+          "ders": 24,
+          "tekrar": 2,
+          "fiyat": 38990
+        },
+        {
+          "sure": 40,
+          "ders": 24,
+          "tekrar": 2,
+          "fiyat": 39990
+        }
+      ]
+    }
+  ]
+}
