@@ -1,0 +1,25 @@
+name: Online Registration Checks
+on:
+  push:
+    branches:
+      - feature/online-kayit-merkezi
+  pull_request:
+    branches:
+      - feature/online-kayit-merkezi
+jobs:
+  validate-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Functions dependencies
+        run: npm install
+        working-directory: functions
+      - name: Check JavaScript syntax
+        run: node --check index.js
+        working-directory: functions
+      - name: Run project lint
+        run: npm run lint
+        working-directory: functions
