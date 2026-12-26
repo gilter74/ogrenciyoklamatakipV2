@@ -68,3 +68,26 @@ Canlıya geçmeden önce:
 - Uçtan uca tarayıcı testi ve gerçek kişisel veri içermeyen deneme başvurusu yapılmadı.
 
 Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı açılmaz. Mevcut öğrenci takip Firebase projesi ve `main` dalı bu kurulumun kapsamı dışındadır.
+
+
+## Yeni kayıt gönderim entegrasyonu (kaynak kod hazır, canlı kapalı)
+
+- Veli formu artık yalnızca `submitApplication` callable fonksiyonunu çağıracak şekilde bağlandı.
+- İstemci tarafında doğrudan Realtime Database yazımı yoktur.
+- `LIVE_SUBMISSION_ENABLED=false` olduğu için form şu anda kişisel veriyi göndermiyor.
+- Gönderim açılmadan önce nihai KVKK metni ve sürüm numaraları, App Check alan adı/site anahtarı, Functions dağıtımı ve test başvurusu tamamlanmalıdır.
+- Firebase callable fonksiyonunun istemci SDK'sından çağrılması için App Check token'ı gerekir; anahtar hazır olmadan canlı bağlantı kullanılamaz.
+
+## Kayıt yenileme için ayrı bekleyen başvuru modeli
+
+- `submitRenewalRequest` callable, tek kullanımlık kişisel yenileme token'ı bekler.
+- Token'ın kendisi veritabanında tutulmaz; SHA-256 özeti `renewalTokens` altında aranır.
+- Kullanılmış, iptal edilmiş veya süresi dolmuş token reddedilir.
+- Yenileme verisi `renewalApplications` altında `awaiting_admin_approval` durumuyla ayrı saklanır.
+- Bu fonksiyon mevcut öğrenci kartına, ödeme geçmişine, yoklama kayıtlarına veya ders programına yazmaz.
+- Token üretimi/iptali, veliye güvenli ulaştırılması, SMS/e-posta doğrulaması ve yönetici ekranında yenileme kuyruğu entegrasyonu henüz tamamlanmadı. Bu nedenle yenileme callable canlıya açılmamalıdır.
+- Yönetici onayı sonrası mevcut öğrenci kartına kontrollü alan eşlemesi ayrı bir geliştirme ve test paketi olacaktır. Hiçbir otomatik kart güncellemesi bu aşamada yoktur.
+
+## Yazdırılabilir belge şablonu
+
+`online-kayit/belge-sablonu.html` A4 yazdırma düzeninde başvuru ve dijital sözleşme taslağıdır. Tarayıcıdan “Yazdır / PDF olarak kaydet” ile çıktı alınabilir. Şablon henüz başvuru verileriyle otomatik doldurulmaz; imza görseli, geçerli 11 kuralın tam metni ve onay zaman damgaları entegrasyonu sonraki aşamadadır. Hukuki nihai sözleşme olarak kullanılmamalıdır.
