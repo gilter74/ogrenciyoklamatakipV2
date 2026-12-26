@@ -24,6 +24,15 @@ const config = readFileSync("online-kayit/firebase-config.js", "utf8");
 if (config.includes('projectId: "rockjazz-onlinekayit"') && !config.includes("ogrencitakipveyoklama")) pass("Web config targets only the separate project");
 else fail("Web config must target only rockjazz-onlinekayit");
 
+const backend = readFileSync("functions/index.js", "utf8");
+const submitStart = backend.indexOf("exports.submitApplication");
+const submitEnd = backend.indexOf("exports.createRenewalLink", submitStart);
+const submitBlock = backend.slice(submitStart, submitEnd);
+if ((submitBlock.match(/queueParentNotification\(/g) || []).length === 1) pass("New application creates exactly one receipt notification");
+else fail("New application must create exactly one receipt notification");
+if (backend.includes("dayIntervals.some(interval => startMinutes < interval.end && endMinutes > interval.start)")) pass("Weekly schedule rejects overlapping lessons");
+else fail("Weekly schedule must reject overlapping lessons");
+
 const parent = readFileSync("online-kayit/index.html", "utf8");
 const admin = readFileSync("online-kayit/admin.html", "utf8");
 if (/LIVE_SUBMISSION_ENABLED\s*=\s*false/.test(parent)) pass("Public submission gate remains disabled before live setup");
