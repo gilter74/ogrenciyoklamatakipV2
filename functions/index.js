@@ -45,13 +45,13 @@ function validateApplication(data) {
 
   const allowedDays = new Set(["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Esnek / fark etmez"]);
   const allowedTimes = new Set(["09:00–12:00", "12:00–15:00", "15:00–18:00", "18:00–21:20", "Esnek / fark etmez"]);
-  if (!studentName || !/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) || !parentName || !parentPhone || !parentEmail || !signerName || !branch || !lessonDuration || !weeklyLessons || !preferredDay || !preferredTime || !paymentDay) {
+  if (!studentName || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !parentName || !parentPhone || !parentEmail || !signerName || !branch || !lessonDuration || !weeklyLessons || !preferredDay || !preferredTime || !paymentDay) {
     throw new HttpsError("invalid-argument", "Zorunlu alanlardan biri eksik veya geçersiz.");
   }
   const parsedBirthDate = new Date(birthDate + "T00:00:00Z");
   if (Number.isNaN(parsedBirthDate.getTime()) || parsedBirthDate.toISOString().slice(0, 10) !== birthDate) throw new HttpsError("invalid-argument", "Doğum tarihi geçersiz.");
   if (!ALLOWED_BRANCHES.has(branch)) throw new HttpsError("invalid-argument", "Branş seçimi geçersiz.");
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(parentEmail)) throw new HttpsError("invalid-argument", "E-posta adresi geçersiz.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) throw new HttpsError("invalid-argument", "E-posta adresi geçersiz.");
   if (!new Set(["30", "40"]).has(lessonDuration)) throw new HttpsError("invalid-argument", "Ders süresi geçersiz.");
   if (!new Set(["1", "2", "3"]).has(weeklyLessons)) throw new HttpsError("invalid-argument", "Haftalık ders sayısı geçersiz.");
   if (!allowedDays.has(preferredDay) || !allowedTimes.has(preferredTime)) throw new HttpsError("invalid-argument", "Gün veya saat tercihi geçersiz.");
