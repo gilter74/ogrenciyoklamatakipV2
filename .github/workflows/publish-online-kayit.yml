@@ -1,0 +1,36 @@
+name: Publish RockJazz Online Registration
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_project:
+        description: "Type rockjazz-onlinekayit to confirm the isolated Firebase project"
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_project == 'rockjazz-onlinekayit' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/online-kayit-merkezi
+      - name: Set up Node for Firebase deployment tooling only
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Authenticate to isolated Firebase project
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_ROCKJAZZ_ONLINEKAYIT }}'
+      - name: Verify selected Firebase project
+        run: |
+          test "${{ inputs.confirm_project }}" = "rockjazz-onlinekayit"
+          echo "Deployment target: rockjazz-onlinekayit"
+      - name: Deploy Hosting, Functions and Realtime Database rules
+        run: firebase deploy --project rockjazz-onlinekayit --only hosting,functions,database
