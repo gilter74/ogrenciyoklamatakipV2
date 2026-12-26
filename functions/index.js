@@ -240,7 +240,7 @@ exports.getAvailableLessonSlots = onCall({ region: REGION, enforceAppCheck: true
   const available = slots.filter(s => s && s.active !== false && Number(s.duration) === duration && ALLOWED_DAYS.has(s.day))
     .map(s => {
       const id = slotKey(s), r = reservations[id];
-      const status = !r ? "available" : (r.status === "pending_admin_approval" || Number(r.expiresAt||0) > now) ? "reserved" : "available";
+      const status = !r ? "available" : (["pending_admin_approval","confirmed"].includes(r.status) || (r.status === "temporary" && Number(r.expiresAt||0) > now)) ? "reserved" : "available";
       return {id,day:s.day,start:s.start,duration:s.duration,status};
     });
   return { slots: available };
@@ -263,7 +263,7 @@ exports.reserveLessonSlots = onCall({ region: REGION, enforceAppCheck: true }, a
     const all = current || {}, now=Date.now();
     for (const id of slots) {
       const r=all[id];
-      if (r && (r.status==="pending_admin_approval" || Number(r.expiresAt||0)>now)) return;
+      if (r && (["pending_admin_approval","confirmed"].includes(r.status) || (r.status==="temporary" && Number(r.expiresAt||0)>now))) return;
     }
     slots.forEach(id=>{all[id]={reservationId,branch,duration,status:"temporary",expiresAt,createdAt:now};});
     return all;
@@ -635,6 +635,14 @@ exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true
   await ref.update({ status, updatedAt: ServerValue.TIMESTAMP });
   await ref.child("audit").push({ action: "status_changed", status, actor: adminUid, at: ServerValue.TIMESTAMP });
   const a=(await ref.get()).val()||{};
+  if(Array.isArray(a.selectedSlotIds)&&a.selectedSlotIds.length){
+    const reservationRef=db.ref("slotReservations");
+    await reservationRef.transaction(current=>{
+      const all=current||{};
+      for(const slotId of a.selectedSlotIds){const slot=all[slotId];if(slot?.applicationId===id){if(status==="approved")all[slotId]={...slot,status:"confirmed",expiresAt:null};else if(status==="rejected")all[slotId]={...slot,status:"released",expiresAt:0};}}
+      return all;
+    });
+  }
   const msg=status==="approved"?"RockJazz başvurunuz onaylandı. Ders programınızın kesinleşmesi için kurumumuz sizinle iletişime geçecektir.":status==="correction_requested"?"RockJazz başvurunuzda tamamlanması gereken bilgiler bulunuyor. Lütfen kurumumuzla iletişime geçin.":status==="rejected"?"RockJazz başvurunuz kurum değerlendirmesi sonucunda onaylanamadı. Ayrıntı için kurumumuzla iletişime geçebilirsiniz.":"RockJazz başvurunuz incelemeye alındı.";
   await queueParentNotification({applicationId:id,event:"application_"+status,parentName:a.parentName,parentPhone:a.parentPhone,parentEmail:a.parentEmail,message:msg});
   return { updated: true, status };
