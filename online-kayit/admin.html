@@ -34,6 +34,8 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
     <label for="adminPassword" style="display:block;font-size:12px;font-weight:750;margin:12px 0 5px">Şifre</label>
     <input id="adminPassword" type="password" autocomplete="current-password" required style="width:100%;min-height:44px;border:1px solid #ccd4e0;border-radius:9px;padding:10px;font:inherit">
     <button class="btn primary" type="submit" style="width:100%;margin-top:16px">Güvenli giriş yap</button>
+    <button id="sendVerification" class="btn secondary" type="button" hidden style="width:100%;margin-top:9px">Doğrulama e-postası gönder</button>
+    <button id="checkVerification" class="btn secondary" type="button" hidden style="width:100%;margin-top:9px">E-posta doğrulamasını kontrol et</button>
   </form>
   <div id="authMessage" class="toast" style="display:block" role="status" aria-live="polite">Giriş yapmadan başvuru ekranı görüntülenemez.</div>
 </section>
@@ -98,7 +100,7 @@ $("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme ba�
 
 <script type="module">
 import { auth, functions, appCheckReady } from "./firebase-config.js";
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut, sendEmailVerification, reload } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 // Güvenlik kapısı: App Check ve yönetici yetkileri sunucuda doğrulanana kadar kapalı kalır.
@@ -275,6 +277,15 @@ async function updateStatus(status){
 function notify(message){$("toast").textContent=message;$("toast").classList.add("show");}
 onAuthStateChanged(auth,async user=>{
   if(!user){showLoggedOut();return;}
+  if(!user.emailVerified){
+    showLoggedOut();
+    $("sendVerification").hidden=false;
+    $("checkVerification").hidden=false;
+    showAuthMessage("E-posta adresiniz henüz doğrulanmadı. Önce doğrulama e-postasını gönderin ve gelen bağlantıyı açın.",true);
+    return;
+  }
+  $("sendVerification").hidden=true;
+  $("checkVerification").hidden=true;
   try{
     const token=await user.getIdTokenResult(true);
     if(token.claims.admin!==true){await signOut(auth);showLoggedOut();showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor.",true);return;}
@@ -302,6 +313,18 @@ loginForm.addEventListener("submit",async event=>{
   }finally{submit.disabled=false;}
 });
 signOutButton.addEventListener("click",()=>signOut(auth));
+$("sendVerification").addEventListener("click",async()=>{
+  const user=auth.currentUser;
+  if(!user){showAuthMessage("Önce e-posta ve şifrenizle giriş yapın.",true);return;}
+  try{await sendEmailVerification(user);showAuthMessage("Doğrulama e-postası gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.");}
+  catch(error){showAuthMessage("E-posta gönderilemedi: "+(error.message||error.code),true);}
+});
+$("checkVerification").addEventListener("click",async()=>{
+  const user=auth.currentUser;
+  if(!user){showAuthMessage("Önce e-posta ve şifrenizle giriş yapın.",true);return;}
+  try{await reload(user);if(user.emailVerified){$("sendVerification").hidden=true;$("checkVerification").hidden=true;showAuthMessage("E-posta doğrulandı. Yönetici yetkisi henüz tanımlı değil; sonraki güvenlik adımına geçebiliriz.");}else{showAuthMessage("Doğrulama henüz görünmüyor. E-postadaki bağlantıyı açtıktan sonra tekrar kontrol edin.",true);}}
+  catch(error){showAuthMessage("Doğrulama kontrol edilemedi: "+(error.message||error.code),true);}
+});
 
 $("printArchiveDocument").addEventListener("click",()=>{
   if(!selectedArchiveDocument){notify("Önce arşiv belgesi seçin.");return;}
