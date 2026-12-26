@@ -181,3 +181,25 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - `LIVE_SUBMISSION_ENABLED=false` ve `ADMIN_LIVE_DATA_ENABLED=false` kapıları kapalı kalır.
 - App Check site anahtarı, Firebase Functions dağıtımı, yönetici custom claim, gerçek haftalık kontenjan, KVKK/koşul son metinleri ve uçtan uca testler tamamlanmadan açılmaz.
 - Mevcut öğrenci takip projesine, öğrenci kayıtlarına, ödeme geçmişine ve yoklamalara bağlantı/yazma yoktur.
+
+
+## Ayrı Firebase Hosting ve kontrollü dağıtım hazırlığı
+
+- `.firebaserc` varsayılan projeyi yalnızca `rockjazz-onlinekayit` olarak sabitler.
+- `firebase.json` Hosting kökünü yalnızca `online-kayit/` klasörüne yönlendirir ve temel güvenlik başlıklarını ekler.
+- Yenileme bağlantıları, dağıtım sonrasında kullanılacak `https://rockjazz-onlinekayit.web.app/` adresini hedefler.
+- `scripts/deploy-online-kayit.ps1` dağıtım öncesinde proje kimliğinin birebir yazılmasını ister ve yalnızca ayrı proje için database, functions ve hosting dağıtım komutlarını çalıştırır.
+- Script henüz çalıştırılmamıştır. Firebase CLI kurulumu, yetkili hesapla giriş, Blaze/faturalandırma gereksinimleri ve App Check kurulumu tamamlanmadan çalıştırılmamalıdır.
+- Bu dağıtım hazırlığı GitHub Pages/main dalını ve mevcut öğrenci takip Firebase projesini değiştirmez.
+
+### Kontrollü dağıtım öncesi operatör adımları
+
+1. Bilgisayarda Node.js 20 ve Firebase CLI kurulu olmalı.
+2. İşletme sahibinin yetkili Google hesabıyla `firebase login` yapılmalı.
+3. Firebase Console'da `rockjazz-onlinekayit` projesinin doğru olduğu ve Functions için gerekli faturalandırma planı onaylanmalı.
+4. reCAPTCHA v3 site anahtarı Firebase App Check'te, kullanılacak `rockjazz-onlinekayit.web.app` alan adıyla tanımlanmalı; anahtar `firebase-config.js` içine girilmeli.
+5. KVKK aydınlatma metni, 11 kuralın son sürümü, sözleşme ve veli onay metinleri hukuki kontrolden geçirilmeli; DRAFT sürüm etiketleri kaldırılmadan canlı başvuru açılmamalı.
+6. Yönetici hesabına güvenli ortamdan `admin=true` custom claim atanmalı.
+7. Dağıtım scripti açık proje onayıyla çalıştırılmalı. İlk testte gerçek öğrenci verisi kullanılmamalı.
+8. Yeni kayıt, yenileme, eşzamanlı slot çakışması, 24 saat rezervasyon, onay/ret, bildirim kuyruğu ve arşiv PDF yazdırma uçtan uca denenmeli.
+9. Tüm testler ve yedek kanıtı işletme sahibi tarafından onaylanmadan `LIVE_SUBMISSION_ENABLED` veya `ADMIN_LIVE_DATA_ENABLED` açılmamalı.
