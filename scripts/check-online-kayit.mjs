@@ -17,8 +17,9 @@ for (const file of ["firebase.json", ".firebaserc", "database.rules.json", "func
 }
 
 const rules = JSON.parse(readFileSync("database.rules.json", "utf8"));
-if (rules.rules?.[".read"] === false && rules.rules?.[".write"] === false) pass("Separate database is closed by default");
-else fail("Separate database rules must deny public read and write");
+const adminOnlyRule = "auth != null && auth.token.email === 'gilter74@gmail.com' && auth.token.email_verified === true";
+if (rules.rules?.[".read"] === adminOnlyRule && rules.rules?.[".write"] === adminOnlyRule) pass("Separate database allows only verified designated admin");
+else fail("Separate database must restrict root read/write to the verified designated admin");
 
 const config = readFileSync("online-kayit/firebase-config.js", "utf8");
 if (config.includes('projectId: "rockjazz-onlinekayit"') && !config.includes("ogrencitakipveyoklama")) pass("Web config targets only the separate project");
