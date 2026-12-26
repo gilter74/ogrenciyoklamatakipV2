@@ -308,6 +308,37 @@ exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppChec
   return { updated: true, status, studentRecordChanged: false };
 });
 
+
+exports.archiveApplicationDocument = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const id = cleanText(request.data?.applicationId, 100);
+  if (!id || id.includes("/") || id.includes(".")) throw new HttpsError("invalid-argument", "Başvuru numarası geçersiz.");
+  const snap = await db.ref("applications/" + id).get();
+  if (!snap.exists()) throw new HttpsError("not-found", "Başvuru bulunamadı.");
+  const a = snap.val() || {};
+  if (a.status !== "approved") throw new HttpsError("failed-precondition", "Belge arşivi yalnızca yönetici tarafından onaylanmış başvurular için oluşturulabilir.");
+  if (!a.signatureData || !a.termsText || !a.consent?.termsAccepted || !a.consent?.privacyNoticeRead) {
+    throw new HttpsError("failed-precondition", "İmza, tam koşul metni veya onay kaydı eksik.");
+  }
+  const archivedAt = Date.now();
+  const documentRecord = {
+    applicationId: id, documentType: "approved_application_and_terms_snapshot",
+    studentName: a.studentName, parentName: a.parentName, parentPhone: a.parentPhone,
+    branch: a.branch, lessonDuration: a.lessonDuration, weeklyLessons: a.weeklyLessons,
+    preferredDay: a.preferredDay, preferredTime: a.preferredTime, paymentDay: a.paymentDay,
+    priceQuote: a.priceQuote || null, termsText: a.termsText,
+    termsVersion: a.termsVersion, privacyNoticeVersion: a.privacyNoticeVersion,
+    consent: a.consent, signatureData: a.signatureData, signerName: a.signerName,
+    submittedLanguage: a.submittedLanguage, submittedAt: a.createdAt || null,
+    approvedAt: a.updatedAt || null, archivedAt, archivedBy: adminUid
+  };
+  await db.ref("applicationDocuments/" + id).set(documentRecord);
+  await db.ref("applications/" + id + "/audit").push({
+    action: "document_archived", actor: adminUid, at: ServerValue.TIMESTAMP
+  });
+  return { archived: true, applicationId: id, archivedAt };
+});
+
 exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
   const id = cleanText(request.data?.applicationId, 100);
