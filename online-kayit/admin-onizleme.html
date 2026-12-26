@@ -111,7 +111,7 @@ const authBadge=document.getElementById("authBadge");
 const signOutButton=document.getElementById("signOut");
 const $=id=>document.getElementById(id);
 let liveApplications=[];
-let selectedApplicationId=null;
+let selectedApplicationId=null;\nlet selectedRenewalApplicationId=null;
 let selectedApplication=null;
 
 function showAuthMessage(message, error=false){
@@ -124,7 +124,7 @@ function showLoggedOut(){
   signOutButton.style.display="none"; authBadge.textContent="GİRİŞ GEREKLİ";
 }
 function statusLabel(status){
-  return ({new_application:"Yeni başvuru",under_review:"İncelemede",correction_requested:"Düzeltme bekliyor",approved:"Onaylandı",rejected:"Reddedildi"})[status]||status||"Durum belirtilmedi";
+  return ({new_application:"Yeni başvuru",under_review:"İncelemede",correction_requested:"Düzeltme bekliyor",awaiting_admin_approval:"Yönetici onayı bekliyor",approved:"Onaylandı",rejected:"Reddedildi"})[status]||status||"Durum belirtilmedi";
 }
 function languageLabel(lang){return ({tr:"Türkçe",ru:"Rusça",en:"İngilizce"})[lang]||lang||"Belirtilmedi";}
 function dateLabel(value){
@@ -171,7 +171,7 @@ async function loadApplications(){
       const title=document.createElement("strong");title.textContent=(item.parentName||"Veli bilgisi yok")+" · "+item.studentId;
       const meta=document.createElement("div");meta.className="app-meta";meta.textContent="Yenileme · "+statusLabel(item.status)+" · "+dateLabel(item.createdAt);
       b.append(title,meta);b.addEventListener("click",async()=>{
-        try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;
+        try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;\n          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;
           $("detailTitle").textContent="Kayıt yenileme — "+(a.changes?.parentName||"Veli");
           $("detailStatus").textContent=statusLabel(a.status);
           $("detailMeta").textContent="Mevcut öğrenci ID: "+a.studentId+" · Başvuru no: "+a.id+" · "+dateLabel(a.createdAt);
