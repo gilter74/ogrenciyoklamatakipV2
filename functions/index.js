@@ -10,7 +10,19 @@ const db = getDatabase();
 const REGION = "europe-west1";
 const MAX_TEXT = 1500;
 const ALLOWED_LANGUAGES = new Set(["tr", "ru", "en"]);
-const ALLOWED_BRANCHES = new Set(["Gitar", "Bağlama", "Piyano", "Ukulele", "Bateri", "Şan", "Satranç", "Robotik / Yapay Zekâ"]);
+const ALLOWED_BRANCHES = new Set(["Gitar", "Bağlama", "Piyano", "Org", "Ukulele", "Şan Eğitimi", "MOH", "Satranç", "AI 1. Seviye", "AI 2. Seviye"]);
+const ALLOWED_DURATIONS_BY_BRANCH = {
+  "Piyano": ["10", "20", "30", "40"],
+  "Gitar": ["30", "40"],
+  "Bağlama": ["30", "40"],
+  "Org": ["10", "30", "40"],
+  "Ukulele": ["30", "40"],
+  "Şan Eğitimi": ["20", "30"],
+  "MOH": ["30"],
+  "Satranç": ["20", "30", "40"],
+  "AI 1. Seviye": ["30", "40"],
+  "AI 2. Seviye": ["30", "40"]
+};
 
 function cleanText(value, max = MAX_TEXT) {
   if (typeof value !== "string") return "";
@@ -52,7 +64,7 @@ function validateApplication(data) {
   if (Number.isNaN(parsedBirthDate.getTime()) || parsedBirthDate.toISOString().slice(0, 10) !== birthDate) throw new HttpsError("invalid-argument", "Doğum tarihi geçersiz.");
   if (!ALLOWED_BRANCHES.has(branch)) throw new HttpsError("invalid-argument", "Branş seçimi geçersiz.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) throw new HttpsError("invalid-argument", "E-posta adresi geçersiz.");
-  if (!new Set(["30", "40"]).has(lessonDuration)) throw new HttpsError("invalid-argument", "Ders süresi geçersiz.");
+  if (!ALLOWED_DURATIONS_BY_BRANCH[branch]?.includes(lessonDuration)) throw new HttpsError("invalid-argument", "Seçilen branş için ders süresi geçersiz.");
   if (!new Set(["1", "2", "3"]).has(weeklyLessons)) throw new HttpsError("invalid-argument", "Haftalık ders sayısı geçersiz.");
   if (!allowedDays.has(preferredDay) || !allowedTimes.has(preferredTime)) throw new HttpsError("invalid-argument", "Gün veya saat tercihi geçersiz.");
   if (!new Set(["1", "5", "10", "15", "20"]).has(paymentDay)) throw new HttpsError("invalid-argument", "Ödeme taahhüt günü geçersiz.");
