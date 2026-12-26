@@ -62,21 +62,22 @@ function validateTariffSnapshot(value) {
   return value;
 }
 
-function calculateTrustedQuote(branchName, duration, weeklyLessons, paymentDay) {
-  const branch = TARIFF.branches.find(item => item.ad === branchName);
+function calculateTrustedQuote(branchName, duration, weeklyLessons, paymentDay, tariff = TARIFF) {
+  const branch = tariff.branches.find(item => item.ad === branchName);
   const category = branch?.categories.find(item => Number(item.sure) === Number(duration) && Number(item.tekrar) === Number(weeklyLessons));
   if (!category) throw new HttpsError("failed-precondition", "Seçilen ders paketi sunucu tarifesinde bulunamadı.");
-  const gross = Math.round(Number(category.fiyat) / Number(tariff.meta.yuvarlama || 1)) * Number(TARIFF.meta.yuvarlama || 1);
+  const step = Number(tariff.meta.yuvarlama || 1);
+  const gross = Math.round(Number(category.fiyat) / step) * step;
   const effective = Date.now() >= Date.UTC(2027, 1, 1);
   const day = Number(paymentDay);
   const discountRate = effective ? (day >= 1 && day <= 5 ? 7 : day >= 6 && day <= 10 ? 4 : 0) : 0;
   const net = Math.round(gross * (1 - discountRate / 100));
   return {
     branch: branchName, duration: Number(duration), weekly: Number(weeklyLessons),
-    monthly: Number(category.ders), vatIncluded: TARIFF.meta.kdvDahil === true,
-    vatRate: Number(TARIFF.meta.kdvOrani || 0), gross, discountRate, net,
-    paymentDay: day, tariffVersion: TARIFF.tariffLabel + " / " + TARIFF.sourceDate,
-    source: TARIFF.source, calculatedAt: Date.now(), quoteStatus: "server_calculated"
+    monthly: Number(category.ders), vatIncluded: tariff.meta.kdvDahil === true,
+    vatRate: Number(tariff.meta.kdvOrani || 0), gross, discountRate, net,
+    paymentDay: day, tariffVersion: tariff.tariffLabel + " / " + (tariff.sourceDate || "tarihsiz"),
+    source: tariff.source || "admin-published-snapshot", calculatedAt: Date.now(), quoteStatus: "server_calculated"
   };
 }
 
