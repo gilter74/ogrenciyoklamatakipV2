@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a33">
+<title>RockJazz | Online Kayıt Merkezi</title>
+<style>
+:root{--navy:#101a33;--navy2:#182747;--gold:#d9b76b;--ink:#202a3b;--muted:#69758a;--paper:#f5f6f8;--white:#fff;--line:#e4e8ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(125deg,var(--navy),var(--navy2));color:white;padding:24px 20px 72px}
+.wrap{max-width:1040px;margin:auto}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.08em}.mark{width:42px;height:42px;border:1px solid #d9b76b;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:20px}.brand small{display:block;color:#c4ccda;font-size:11px;letter-spacing:.16em;font-weight:600}
+.hero{padding-top:54px;max-width:720px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.035em}.hero p{color:#d3d9e4;max-width:590px;margin:0;font-size:17px}
+main{margin:-38px auto 0;padding:0 20px 60px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,38px);box-shadow:0 18px 50px #16233b12}
+.panel h2{font-size:22px;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 26px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.choice{appearance:none;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:22px;cursor:pointer;transition:.18s;color:var(--ink)}.choice:hover,.choice:focus-visible{border-color:var(--gold);box-shadow:0 8px 26px #101a3312;outline:none;transform:translateY(-2px)}.choice .icon{width:46px;height:46px;border-radius:13px;background:#f7f1e3;color:#8c6c2d;display:grid;place-items:center;font-size:22px;margin-bottom:18px}.choice strong{display:block;font-size:18px;margin-bottom:6px}.choice span:last-child{display:block;color:var(--muted);font-size:14px}.arrow{float:right;color:#a18449;font-size:22px}
+.notice{margin-top:20px;padding:14px 16px;border-radius:12px;background:#f8f9fb;color:#5c687c;font-size:13px;border:1px solid var(--line)}
+footer{text-align:center;padding:0 20px 32px;color:#778196;font-size:12px}
+.view{display:none}.view.active{display:block}.back{border:0;background:none;color:#79602f;padding:0 0 18px;cursor:pointer;font-weight:700}.tag{display:inline-block;border-radius:99px;background:#f7f1e3;color:#7c602a;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:.08em}.mock{border:1px dashed #d9dee7;border-radius:14px;padding:22px;background:#fafbfc;color:#59667a}.mock strong{color:#27344a}
+@media(max-width:650px){header{padding-bottom:64px}.hero{padding-top:38px}.choices{grid-template-columns:1fr}.choice{padding:19px}.panel{border-radius:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="mark">RJ</div><div>ROCKJAZZ<small>MÜZİK • EĞİTİM • SATRANÇ</small></div></div>
+  <section class="hero"><div class="eyebrow">Online Kayıt Merkezi</div><h1>Yeni bir başlangıç,<br>güzel bir gelişim.</h1><p>RockJazz ailesine katılmak veya eğitimine kaldığın yerden devam etmek için kayıt işlemini kolayca başlat.</p></section>
+</div></header>
+<main class="wrap">
+<section class="panel view active" id="home">
+  <h2>Nasıl yardımcı olabiliriz?</h2><p class="lead">İşlem türünü seçerek devam edebilirsin.</p>
+  <div class="choices">
+    <button class="choice" data-go="new"><span class="arrow">↗</span><span class="icon">✦</span><strong>Yeni Öğrenci Kaydı</strong><span>RockJazz'da ilk kez eğitim alacak öğrenciler için ön başvuru.</span></button>
+    <button class="choice" data-go="renew"><span class="arrow">↗</span><span class="icon">↻</span><strong>Kayıt Yenileme</strong><span>Mevcut öğrencilerimizin yeni dönem işlemleri.</span></button>
+  </div>
+  <div class="notice">Başvurular kurum yönetimi tarafından kontrol edilir. Ders günü ve saati, kurum onayı sonrasında kesinleşir.</div>
+</section>
+<section class="panel view" id="new">
+  <button class="back" data-back>← Ana sayfaya dön</button><span class="tag">YENİ ÖĞRENCİ</span><h2 style="margin-top:12px">Yeni öğrenci ön başvurusu</h2><p class="lead">Bu alan, başvuru formunun ilk tasarım taslağıdır.</p>
+  <div class="mock"><strong>Planlanan form adımları</strong><ol><li>Öğrenci ve veli iletişim bilgileri</li><li>Branş, ders süresi ve haftalık ders sayısı</li><li>Hafta içi gün ve uygun saat tercihleri</li><li>Ödeme taahhüdü ve koşulların kabulü</li><li>Veli imzası ve başvurunun gönderilmesi</li></ol><p>Başvuru gönderildiğinde öğrenci kaydı otomatik açılmaz; önce kurum yönetiminin kontrolüne düşer.</p></div>
+</section>
+<section class="panel view" id="renew">
+  <button class="back" data-back>← Ana sayfaya dön</button><span class="tag">MEVCUT ÖĞRENCİ</span><h2 style="margin-top:12px">Kayıt yenileme</h2><p class="lead">Bu alan, kişiye özel yenileme bağlantısıyla açılacak.</p>
+  <div class="mock"><strong>Güvenli yenileme akışı</strong><ol><li>RockJazz tarafından gönderilen kişiye özel bağlantıyı açın.</li><li>Mevcut bilgileriniz kontrol için önceden doldurulmuş olarak görüntülensin.</li><li>Değişen iletişim bilgilerinizi ve yeni dönem onaylarınızı güncelleyin.</li><li>Ders saatinizi değiştirmek istiyorsanız uygun saatleri seçin.</li><li>İmzalayıp başvurunuzu gönderin.</li></ol><p>Yenileme işlemi mevcut öğrenci kartınızı çoğaltmaz veya geçmiş kayıtlarınızı silmez.</p></div>
+</section>
+</main>
+<footer>© RockJazz • Online Kayıt Merkezi <br>Güvenli başvuru ve kayıt işlemleri</footer>
+<script>
+const views=[...document.querySelectorAll('.view')];
+function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+</script>
+</body></html>
