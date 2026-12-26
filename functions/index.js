@@ -3,6 +3,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getDatabase, ServerValue } = require("firebase-admin/database");
 const { logger } = require("firebase-functions");
 const { createHash, randomBytes } = require("crypto");
+const TARIFF = require("./tarife-2027.json");
 
 initializeApp({
   databaseURL: "https://rockjazz-onlinekayit-default-rtdb.europe-west1.firebasedatabase.app"
@@ -35,6 +36,24 @@ function requireAdmin(request) {
   }
   return request.auth.uid;
 }
+function calculateTrustedQuote(branchName, duration, weeklyLessons, paymentDay) {
+  const branch = TARIFF.branches.find(item => item.ad === branchName);
+  const category = branch?.categories.find(item => Number(item.sure) === Number(duration) && Number(item.ders) === Number(weeklyLessons) * 4);
+  if (!category) throw new HttpsError("failed-precondition", "Seçilen ders paketi sunucu tarifesinde bulunamadı.");
+  const gross = Math.round(Number(category.fiyat) / Number(TARIFF.meta.yuvarlama || 1)) * Number(TARIFF.meta.yuvarlama || 1);
+  const effective = Date.now() >= Date.UTC(2027, 1, 1);
+  const day = Number(paymentDay);
+  const discountRate = effective ? (day >= 1 && day <= 5 ? 7 : day >= 6 && day <= 10 ? 4 : 0) : 0;
+  const net = Math.round(gross * (1 - discountRate / 100));
+  return {
+    branch: branchName, duration: Number(duration), weekly: Number(weeklyLessons),
+    monthly: Number(category.ders), vatIncluded: TARIFF.meta.kdvDahil === true,
+    vatRate: Number(TARIFF.meta.kdvOrani || 0), gross, discountRate, net,
+    paymentDay: day, tariffVersion: TARIFF.tariffLabel + " / " + TARIFF.sourceDate,
+    source: TARIFF.source, calculatedAt: Date.now(), quoteStatus: "server_calculated"
+  };
+}
+
 function validateApplication(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpsError("invalid-argument", "Başvuru verisi geçersiz.");
   const language = cleanText(data.submittedLanguage, 2);
@@ -111,8 +130,21 @@ function validateApplication(data) {
   };
 }
 
+exports.getApplicationQuote = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const branch = cleanText(request.data?.branch, 60);
+  const duration = cleanText(String(request.data?.lessonDuration || ""), 3);
+  const weekly = cleanText(String(request.data?.weeklyLessons || ""), 1);
+  const paymentDay = cleanText(String(request.data?.paymentDay || ""), 2);
+  if (!ALLOWED_BRANCHES.has(branch) || !ALLOWED_COMBINATIONS_BY_BRANCH[branch]?.[duration]?.includes(Number(weekly)) ||
+      !new Set(["1","5","10","15","20"]).has(paymentDay)) {
+    throw new HttpsError("invalid-argument", "Tarife sorgusu için branş, ders süresi, haftalık ders ve ödeme günü geçerli olmalı.");
+  }
+  return calculateTrustedQuote(branch, duration, weekly, paymentDay);
+});
+
 exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const application = validateApplication(request.data);
+  application.priceQuote = calculateTrustedQuote(application.branch, application.lessonDuration, application.weeklyLessons, application.paymentDay);
   if (!application.consent.termsAccepted || !application.consent.privacyNoticeRead) throw new HttpsError("failed-precondition", "Gerekli bilgilendirme ve kabul alanları tamamlanmalı.");
   if (!application.termsVersion || !application.privacyNoticeVersion) throw new HttpsError("failed-precondition", "Koşul ve bilgilendirme metni sürümleri belirtilmeli.");
   if (!application.termsText || application.termsText.length < 500) throw new HttpsError("failed-precondition", "Başvuru tarihinde geçerli çalışma koşullarının tam metni eksik.");
