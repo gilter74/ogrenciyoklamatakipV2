@@ -140,6 +140,7 @@ function validateApplication(data) {
   if (Date.now() < newProgramStart && programLength !== "1") {
     throw new HttpsError("failed-precondition", "3 ve 6 aylık program seçenekleri 1 Şubat 2027 tarihinden itibaren kullanılabilir.");
   }
+  if (data.termsAccepted !== true || data.privacyNoticeRead !== true) throw new HttpsError("failed-precondition", "Başvuruyu göndermek için çalışma kurallarını kabul etmeli ve KVKK aydınlatma metnini okuduğunuzu onaylamalısınız.");
   if (!signatureData.startsWith("data:image/png;base64,") || signatureData.length < 100) throw new HttpsError("invalid-argument", "İmza verisi geçersiz.");
   if (reservationId.length < 20 || selectedSlotIds.length !== Number(weeklyLessons) || new Set(selectedSlotIds).size !== selectedSlotIds.length) {
     throw new HttpsError("failed-precondition", "Başvuru için haftalık ders sayınıza uygun saatleri 24 saat rezerve etmelisiniz.");
