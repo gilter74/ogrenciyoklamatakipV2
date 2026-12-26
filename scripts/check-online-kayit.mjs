@@ -30,6 +30,8 @@ const submitEnd = backend.indexOf("exports.createRenewalLink", submitStart);
 const submitBlock = backend.slice(submitStart, submitEnd);
 if ((submitBlock.match(/queueParentNotification\(/g) || []).length === 1) pass("New application creates exactly one receipt notification");
 else fail("New application must create exactly one receipt notification");
+if (backend.includes("data.termsAccepted !== true || data.privacyNoticeRead !== true")) pass("Backend requires explicit terms and privacy consent");
+else fail("Backend must reject submissions without both explicit consents");
 if (backend.includes("dayIntervals.some(interval => startMinutes < interval.end && endMinutes > interval.start)")) pass("Weekly schedule rejects overlapping lessons");
 else fail("Weekly schedule must reject overlapping lessons");
 const clockValidator = backend.match(/function validClock\(value\) \{([^}]+)\}/)?.[1] || "";
