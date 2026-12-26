@@ -611,16 +611,17 @@ exports.archiveRenewalApplicationDocument = onCall({ region: REGION, enforceAppC
   const a=snap.val()||{};
   if(a.status!=="approved")throw new HttpsError("failed-precondition","Yalnızca onaylı yenileme başvuruları arşivlenebilir.");
   if(!a.signatureData||!a.termsText||!a.termsAccepted||!a.signerName)throw new HttpsError("failed-precondition","İmza veya kabul kanıtı eksik.");
-  const record={applicationId:id,applicationType:"renewal",documentType:"approved_renewal_and_terms_snapshot",
+  const archiveKey="renewal_"+id;
+  const record={applicationId:archiveKey,sourceApplicationId:id,applicationType:"renewal",documentType:"approved_renewal_and_terms_snapshot",
     studentId:a.studentId,parentName:a.changes?.parentName||"",parentPhone:a.changes?.parentPhone||"",
     parentEmail:a.changes?.parentEmail||"",changes:a.changes||{},baseSnapshot:a.baseSnapshot||{},
     signerName:a.signerName,signatureData:a.signatureData,termsAccepted:a.termsAccepted,
     termsText:a.termsText,termsVersion:a.termsVersion,privacyNoticeVersion:a.privacyNoticeVersion,
     createdAt:a.createdAt||null,approvedAt:a.updatedAt||null,archivedAt:Date.now(),archivedBy:adminUid};
-  const result=await db.ref("applicationDocuments/renewal_"+id).transaction(current=>current?undefined:record);
+  const result=await db.ref("applicationDocuments/"+archiveKey).transaction(current=>current?undefined:record);
   if(!result.committed)throw new HttpsError("already-exists","Bu yenileme belgesi zaten arşivlenmiş.");
   await db.ref("renewalApplications/"+id+"/audit").push({action:"renewal_document_archived",actor:adminUid,at:ServerValue.TIMESTAMP});
-  return {archived:true,applicationId:id,archivedAt:record.archivedAt};
+  return {archived:true,applicationId:archiveKey,archivedAt:record.archivedAt};
 });
 
 exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
