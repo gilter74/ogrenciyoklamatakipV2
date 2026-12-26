@@ -26,6 +26,12 @@ const ALLOWED_COMBINATIONS_BY_BRANCH = {
   "AI 2. Seviye": {"30":[2],"40":[2]}
 };
 
+async function queueParentNotification({applicationId,applicationType="new",event,parentName="",parentPhone="",parentEmail="",message=""}) {
+  const ref=db.ref("notificationQueue").push();
+  await ref.set({applicationId,applicationType,event,parentName,parentPhone,parentEmail,message,
+    channel:"manual_whatsapp_or_email",status:"pending",createdAt:ServerValue.TIMESTAMP});
+  return ref.key;
+}
 function cleanText(value, max = MAX_TEXT) {
   if (typeof value !== "string") return "";
   return value.replace(/\u0000/g, "").trim().slice(0, max);
@@ -287,6 +293,8 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
     return all;
   });
   if(!committed.committed){await ref.remove();throw new HttpsError("failed-precondition","Ders saati rezervasyonunuzun süresi dolmuş veya geçersiz. Lütfen saatleri yeniden seçin.");}
+  await queueParentNotification({applicationId:ref.key,event:"application_received",parentName:application.parentName,parentPhone:application.parentPhone,parentEmail:application.parentEmail,
+    message:"RockJazz ön kayıt başvurunuzu aldık. Seçtiğiniz ders saatleri kurum yönetiminin incelemesi tamamlanana kadar korunacaktır. Başvurunuz incelendikten sonra sizinle iletişime geçeceğiz."});
   logger.info("Online application received", { applicationId: ref.key, language: application.submittedLanguage });
   return { applicationId: ref.key, status: "awaiting_admin_approval" };
 });
@@ -399,6 +407,8 @@ exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true },
   }, undefined, false);
   if (!transaction.committed) throw new HttpsError("already-exists", "Bu yenileme bağlantısı daha önce kullanılmış veya artık geçerli değil.");
   await applicationRef.set(pending);
+  await queueParentNotification({applicationId:applicationRef.key,applicationType:"renewal",event:"renewal_received",parentName:sanitized.parentName,parentPhone:sanitized.parentPhone,parentEmail:sanitized.parentEmail,
+    message:"RockJazz kayıt yenileme talebinizi aldık. Bilgileriniz kurum yönetimi tarafından incelenecek; onay sonrasında sizinle iletişime geçilecektir."});
   logger.info("Renewal request received", { renewalApplicationId: applicationRef.key });
   return { applicationId: applicationRef.key, status: "awaiting_admin_approval" };
 });
@@ -521,6 +531,21 @@ exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppChec
   return { updated: true, status, studentRecordChanged: false };
 });
 
+
+exports.listNotificationQueue = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  requireAdmin(request);
+  const snap=await db.ref("notificationQueue").orderByChild("createdAt").limitToLast(100).get();
+  const items=Object.entries(snap.val()||{}).map(([id,item])=>({id,...item})).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+  return {notifications:items};
+});
+exports.markNotificationHandled = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid=requireAdmin(request),id=cleanText(request.data?.notificationId,100);
+  if(!id||id.includes("/")||id.includes("."))throw new HttpsError("invalid-argument","Bildirim kaydı geçersiz.");
+  const ref=db.ref("notificationQueue/"+id),snap=await ref.get();
+  if(!snap.exists())throw new HttpsError("not-found","Bildirim bulunamadı.");
+  await ref.update({status:"handled",handledAt:ServerValue.TIMESTAMP,handledBy:adminUid});
+  return {handled:true};
+});
 
 exports.listArchivedApplicationDocuments = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   requireAdmin(request);
