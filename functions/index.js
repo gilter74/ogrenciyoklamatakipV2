@@ -340,14 +340,23 @@ exports.prepareRenewalStudentUpdate = onCall({ region: REGION, enforceAppCheck: 
   const a = snap.val() || {};
   if (a.status !== "approved") throw new HttpsError("failed-precondition", "Alan eşlemesi yalnızca onaylanmış yenileme başvurusu için hazırlanabilir.");
   const changes = a.changes || {};
-  const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime","otherDay"];
-  const mapped = {};
-  allowedFields.forEach(field => { if (changes[field] !== undefined) mapped[field] = cleanText(String(changes[field]), 150); });
+  const baseline = a.baseSnapshot || {};
+  const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime"];
+  const mapped = {}, beforeAfter = {};
+  allowedFields.forEach(field => {
+    if (changes[field] !== undefined && String(changes[field]) !== String(baseline[field] ?? "")) {
+      mapped[field] = cleanText(String(changes[field]), 150);
+      beforeAfter[field] = { before: cleanText(String(baseline[field] ?? ""), 150), after: mapped[field] };
+    }
+  });
   const proposalId = createHash("sha256").update(id + ":" + String(a.studentId)).digest("hex").slice(0,24);
   const proposal = {
     proposalId, applicationId:id, studentId:a.studentId, status:"awaiting_legacy_system_review",
-    mappedFields:mapped, createdAt:Date.now(), createdBy:adminUid,
-    warning:"Bu çıktı yalnızca alan eşleştirme taslağıdır. Mevcut öğrenci kartına uygulanmamıştır."
+    baselineSource:"renewal_link_prefill_snapshot", mappedFields:mapped, beforeAfter,
+    signatureCaptured:!!a.signatureData, signerName:cleanText(a.signerName,100),
+    termsVersion:cleanText(a.termsVersion,40), privacyNoticeVersion:cleanText(a.privacyNoticeVersion,40),
+    createdAt:Date.now(), createdBy:adminUid,
+    warning:"Karşılaştırma yalnızca yenileme bağlantısı oluşturulurken alınan ön doldurma görüntüsüne göredir. Canlı öğrenci kartı okunmamış ve değiştirilmemiştir; yönetici canlı kartla karşılaştırmadan uygulamayın."
   };
   const ref=db.ref("renewalUpdateProposals/" + proposalId);
   const result=await ref.transaction(current=>current||proposal);
