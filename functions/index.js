@@ -210,6 +210,32 @@ exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true },
   return { applicationId: applicationRef.key, status: "awaiting_admin_approval" };
 });
 
+
+exports.listRenewalApplications = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const snap = await db.ref("renewalApplications").limitToLast(100).get();
+  const value = snap.val() || {};
+  const applications = Object.entries(value).map(([id, item]) => ({
+    id, studentId: item.studentId || "", applicationType: "renewal",
+    status: item.status || "awaiting_admin_approval",
+    parentName: item.changes?.parentName || "",
+    parentPhone: item.changes?.parentPhone || "",
+    createdAt: item.createdAt || null
+  }));
+  logger.info("Admin listed renewal applications", { adminUid, count: applications.length });
+  return { applications, limit: 100, hasMore: applications.length === 100 };
+});
+
+exports.getRenewalApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const id = cleanText(request.data?.applicationId, 100);
+  if (!id || id.includes("/") || id.includes(".")) throw new HttpsError("invalid-argument", "Yenileme başvuru numarası geçersiz.");
+  const snap = await db.ref("renewalApplications/" + id).get();
+  if (!snap.exists()) throw new HttpsError("not-found", "Yenileme başvurusu bulunamadı.");
+  logger.info("Admin opened renewal application", { adminUid, applicationId: id });
+  return { application: { id, ...snap.val() } };
+});
+
 exports.listApplications = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
   const snap = await db.ref("applications").limitToLast(100).get();
