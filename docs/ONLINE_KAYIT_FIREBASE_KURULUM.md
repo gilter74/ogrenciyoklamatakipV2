@@ -131,3 +131,25 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - Yönetici arşivinden seçilen belge; başvuru bilgileri, ücret özeti, imza ve tam kabul koşullarıyla tarayıcı yazdırma penceresinde PDF olarak kaydedilebilir.
 - Bu çıktı tarayıcı üzerinden oluşturulur. PDF'nin Firebase Storage'a otomatik yüklenmesi veya sunucuda dosya olarak saklanması henüz yapılmamıştır.
 - Yenileme alan eşleştirmesi yalnızca JSON taslağıdır; mevcut öğrenci takip projesine yazma işlemi yoktur.
+
+
+## Son paket: yenileme imzası, güvenli alan farkı ve tarife aktarımı
+
+### Kayıt yenileme imzası
+- Veli yenileme talebinde imza sahibi ad-soyadını girer, dokunmatik/fare ile imza çizer ve onay kutusunu işaretler.
+- Sunucu imza PNG verisini, imza sahibini, koşul sürümünü, KVKK sürümünü ve koşul metnini zorunlu doğrular.
+- Yenileme başvurusu bu kanıtlarla ayrı `renewalApplications` alanında tutulur; öğrenci kartına yazılmaz.
+- Bu dijital çizim, tek başına ıslak imza veya nitelikli elektronik imza yerine geçtiği iddiasıyla kullanılmamalıdır; hukuki metin ayrıca incelenmelidir.
+
+### Yenileme alan eşleştirme
+- Yenileme bağlantısı oluşturulurken yönetici tarafından girilen ön doldurma görüntüsü `baseSnapshot` olarak başvuruya eklenir.
+- Onaylanan yenilemede sadece değişen izinli iletişim/program tercih alanları için önce/sonra farkı hazırlanır.
+- Yönetici ekranı farkları gösterir ve JSON taslağı indirir.
+- Bu karşılaştırma canlı öğrenci kartını okumaz; yalnızca bağlantı anındaki görüntüyle karşılaştırır. Aktif öğrenci kaydına otomatik aktarım kesinlikle yoktur.
+
+### Fiyat tarifesi aktarımı
+- Online Kayıt Merkezi yöneticisi, Fiyat Güncelleyici'den dışa aktarılan tarife JSON içeriğini yönetici ekranına yapıştırıp yayınlayabilir.
+- Sunucu tarife yapısını, 10 branşın varlığını ve kategori fiyatlarını doğrular; sürüm hash'i ve yayın zamanı ayrı Online Kayıt Firebase projesinde saklanır.
+- Veli ekranı App Check hazırsa yayınlanmış sunucu tarifesini alır. Başvuru sırasında fiyat yine sunucuda yeniden hesaplanır.
+- Bu yöntem canlı öğrenci Firebase'ine bağlanmaz; tarife aktarımı şu aşamada yönetici tarafından manuel JSON dışa/içe aktarımdır, otomatik eşitleme değildir.
+- Canlı yönetici işlemleri kapalı ve Firebase fonksiyonları dağıtılmamış olduğundan bu özellik kaynak kodunda hazırdır, henüz çalışır ortamda etkin değildir.
