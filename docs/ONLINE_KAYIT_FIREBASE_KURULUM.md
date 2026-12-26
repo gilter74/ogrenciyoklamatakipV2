@@ -105,3 +105,19 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - `archiveApplicationDocument` yalnızca yönetici yetkisiyle ve onaylanmış başvurular için çalışır. İmza, tam kural metni ve kabul kayıtları eksikse arşivleme reddedilir.
 - Arşiv kaydı aynı başvuru numarası için bir kez oluşturulur; mevcut arşivin üzerine yazılmaz.
 - Arşiv, Firebase Realtime Database içinde imzalı başvuru verilerinin metinsel/görsel anlık görüntüsüdür; henüz PDF ikili dosyası veya harici belge deposu değildir.
+
+
+## Sunucu tarafı tarife doğrulaması
+
+- `functions/tarife-2027.json`, veli sayfasındaki `online-kayit/tarife-2027.json` dosyasının sunucu tarafında kullanılan aynı sürüm kopyasıdır.
+- `getApplicationQuote` callable fonksiyonu branş, süre, haftalık sıklık ve ödeme taahhüt gününe göre sunucu fiyatını hesaplar.
+- `submitApplication`, istemciden gelen fiyatı güvenilir kabul etmez; başvuruyu kaydetmeden önce sunucu tarifesinden tutarı yeniden hesaplar ve `server_calculated` olarak kaydeder.
+- 1 Şubat 2027 öncesinde indirim %0; bu tarihten itibaren taahhüt günü 1–5 için %7, 6–10 için %4, 11–20 için %0 uygulanır.
+- Tarife dosyası başlangıçta mevcut Fiyat Güncelleyici durumundan elle aktarılmış bir anlık görüntüdür. Canlı fiyat kaynağına otomatik senkronizasyon henüz yoktur; her tarife güncellemesinde iki JSON dosyası birlikte ve karşılaştırılarak yenilenmelidir.
+
+## Arşiv görüntüleme ve yenileme alan eşlemesi
+
+- Yönetici arşiv ekranı son 100 belgeyi listeler; seçilen belge ayrıntısı güvenli callable üzerinden okunur ve JSON anlık görüntüsü indirilebilir.
+- Arşivlenen içerik Firebase Realtime Database içindeki imzalı başvuru anlık görüntüsüdür. Bu özellik PDF dosyasını Firebase Storage'a yüklemez.
+- Onaylanmış yenileme başvurusu için `prepareRenewalStudentUpdate` alan eşleştirme taslağı üretir. Taslak mevcut öğrenci sistemine yazılmaz; JSON olarak indirilip ayrıca kontrol edilir.
+- Online kayıt Firebase projesi ile mevcut öğrenci takip Firebase projesi birbirinden ayrıdır. Öğrenci kartına otomatik aktarım bu pakette özellikle yapılmamıştır.
