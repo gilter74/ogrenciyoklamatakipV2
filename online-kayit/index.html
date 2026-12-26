@@ -278,6 +278,15 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
     if(categories.length)return [...new Set(categories.map(x=>Number(x.sure)))].sort((a,b)=>a-b);
     return Object.keys(fallbackCombinations[branchSelect.value]||{}).map(Number).sort((a,b)=>a-b);
   }
+  function resetSelect(select,placeholder){
+    select.replaceChildren(new Option(placeholder,''));
+    select.value='';
+  }
+  function setSelectOptions(select,placeholder,values,label){
+    resetSelect(select,placeholder);
+    values.forEach(value=>select.add(new Option(label(value),String(value))));
+    select.disabled=values.length===0;
+  }
   function getWeeklyForDuration(duration){
     const categories=getCategories().filter(x=>Number(x.sure)===Number(duration));
     if(categories.length)return [...new Set(categories.map(x=>Number(x.tekrar)))].sort((a,b)=>a-b);
@@ -310,26 +319,26 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
     pricePreview.innerHTML='<div><b>'+money(gross)+'</b> / ay · KDV '+(meta.kdvDahil?'dâhil':'hariç')+'</div><div>'+selected.duration+' dakika · '+lessonText+'</div><div>Ödeme taahhüt günü: '+(day?day+'. gün':'henüz seçilmedi')+'</div><div>İndirim: '+(discount?('%'+discount):'%0')+(newRulesActive?'':' (yeni indirim sistemi 1 Şubat 2027’de başlar)')+'</div><div style="font-size:1.08em;margin-top:6px"><b>İndirim sonrası tahmini tutar: '+money(payable)+'</b></div><small>Kesin ücret kurum onayıyla belirlenir.</small>';
   }
   function refreshWeeklyOptions(){
-    const allowed=getWeeklyForDuration(durationSelect.value);
-    const previous=Number(weeklySelect.value);
-    weeklySelect.innerHTML='<option value="">Önce haftalık ders sayısını seçiniz</option>'+allowed.map(n=>'<option value="'+n+'">Haftada '+n+' ders</option>').join('');
-    if(allowed.includes(previous))weeklySelect.value=String(previous);
+    const allowed=durationSelect.value?getWeeklyForDuration(durationSelect.value):[];
+    setSelectOptions(weeklySelect,'Önce haftalık ders sayısını seçiniz',allowed,n=>'Haftada '+n+' ders');
     updatePricePreview();
   }
   function refreshDurationOptions(){
-    const allowed=getDurations();
-    const previous=Number(durationSelect.value);
-    durationSelect.innerHTML='<option value="">Ders süresi seçiniz</option>'+allowed.map(n=>'<option value="'+n+'">'+n+' dakika</option>').join('');
-    if(allowed.includes(previous))durationSelect.value=String(previous);
+    const allowed=branchSelect.value?getDurations():[];
+    setSelectOptions(durationSelect,'Önce ders süresini seçiniz',allowed,n=>n+' dakika');
     refreshWeeklyOptions();
   }
-  branchSelect.addEventListener('change',refreshDurationOptions);
+  branchSelect.addEventListener('change',()=>{
+    resetSelect(durationSelect,'Önce ders süresini seçiniz');
+    resetSelect(weeklySelect,'Önce haftalık ders sayısını seçiniz');
+    refreshDurationOptions();
+  });
   durationSelect.addEventListener('change',refreshWeeklyOptions);
   weeklySelect.addEventListener('change',updatePricePreview);
   paymentDaySelect.addEventListener('change',updatePricePreview);
   // Populate options immediately; do not leave the fields blank while waiting for the network.
   refreshDurationOptions();
-  fetch('/ogrenciyoklamatakipV2/online-kayit/tarife-2027.json',{cache:'no-store'})
+  fetch(new URL('./tarife-2027.json',window.location.href).toString(),{cache:'no-store'})
     .then(response=>{if(!response.ok)throw new Error('Tarife dosyası HTTP '+response.status);return response.json();})
     .then(data=>{
       if(!Array.isArray(data.branches)||!data.branches.length)throw new Error('Tarife dosyasında branş bulunamadı');
