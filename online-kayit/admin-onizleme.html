@@ -47,7 +47,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
  <strong>Güvenli kayıt yenileme bağlantısı oluştur</strong>
  <p style="font-size:12px;color:var(--muted)">Mevcut öğrenci kartından bilgileri girin. Bağlantı 24 saat geçerlidir ve tek kullanımlıdır. SMS/e-posta gönderimi henüz bağlı değildir.</p>
  <div class="toolbar" style="margin:10px 0"><input id="renewStudentId" placeholder="Mevcut öğrenci ID / kayıt numarası"><textarea id="renewPrefill" rows="4" style="flex:1;min-width:100%;font:12px/1.4 monospace" placeholder='{"studentName":"...","birthDate":"YYYY-MM-DD","parentName":"...","parentPhone":"...","parentEmail":"..."}'></textarea><button class="btn primary" id="createRenewalLink" type="button">24 saatlik bağlantı oluştur</button></div>
- <div id="renewLinkResult" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+ <div id="renewLinkResult" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><div style="margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>Fiyat Güncelleyici tarife aktarımı</strong><p style="font-size:12px;color:var(--muted)">Mevcut öğrenci sisteminden yalnızca Fiyat Güncelleyici tarife JSON çıktısını buraya yapıştırın. Öğrenci kayıtları okunmaz veya değiştirilmez. Yayınlanan tarife yalnızca ayrı Online Kayıt Firebase projesinde kullanılır.</p><textarea id="tariffSnapshotJson" rows="7" placeholder="Fiyat Güncelleyici tarife JSON içeriği" style="width:100%;font-family:monospace;font-size:11px"></textarea><button class="btn secondary" id="publishTariffSnapshot" type="button">Tarifeyi doğrula ve yayınla</button><div id="tariffPublishResult" class="toast" style="white-space:pre-wrap"></div></div>
  <div style="margin-top:12px"><strong>Bekleyen kayıt yenilemeleri</strong><div id="renewalApplicationList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div></div>
  <div style="margin-top:18px"><strong>Onaylı belge arşivi</strong><p style="font-size:12px;color:var(--muted)">İmzalı başvuru ve kabul edilen koşul kayıtları. En fazla son 100 arşiv gösterilir.</p><div id="archivedDocumentList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div id="archiveDocumentDetail" style="margin-top:10px"></div><button class="btn secondary" id="downloadArchiveDocument" type="button" disabled>Arşiv belgesini JSON indir</button> <button class="btn secondary" id="printArchiveDocument" type="button" disabled>Arşiv belgesini PDF yazdır</button></div>
 </section>
@@ -348,6 +348,16 @@ $("printApplication").addEventListener("click",()=>{
   w.document.close();
 });
 
+$("publishTariffSnapshot").addEventListener("click",async()=>{
+  const status=$("tariffPublishResult");let tariff;
+  try{tariff=JSON.parse($("tariffSnapshotJson").value);}catch(e){status.textContent="JSON okunamadı. Fiyat Güncelleyici dışa aktarımını kontrol edin.";return;}
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){status.textContent="Canlı yönetici işlemleri kapalı veya App Check hazır değil. Tarife yayınlanmadı.";return;}
+  if(!window.confirm("Bu tarife ayrı Online Kayıt Merkezi projesinde aktif fiyat kaynağı olacak. Devam edilsin mi?"))return;
+  try{
+    const result=await call("publishTariffSnapshot")({tariff});
+    status.textContent="Tarife doğrulandı ve yayınlandı. Sürüm: "+result.data.version+" · Kaynak tarihi: "+(result.data.sourceDate||"belirtilmedi")+". Mevcut öğrenci sistemi değiştirilmedi.";
+  }catch(error){status.textContent="Tarife yayınlanamadı: "+(error.message||"Bilinmeyen hata");}
+});
 $("createRenewalLink").addEventListener("click",async()=>{
   const studentId=$("renewStudentId").value.trim();let prefill;
   try{prefill=JSON.parse($("renewPrefill").value);}catch(e){notify("Ön doldurma bilgileri geçerli JSON olmalı.");return;}
