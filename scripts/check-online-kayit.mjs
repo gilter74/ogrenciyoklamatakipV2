@@ -69,4 +69,14 @@ for (const file of ["online-kayit/index.html", "online-kayit/admin.html"]) {
   }
 }
 
+
+const restClient = readFileSync("online-kayit/firebase-rest.js", "utf8");
+const restSyntax = spawnSync(process.execPath, ["--check", "--input-type=module", "-"], { input: restClient, encoding: "utf8" });
+if (restSyntax.status === 0) pass("Firebase REST client module syntax");
+else fail("Firebase REST client syntax\\n" + (restSyntax.stderr || restSyntax.stdout));
+if (!/firebase-functions|httpsCallable|firebase-admin/.test(restClient)) pass("REST client has no Functions or Admin SDK dependency");
+else fail("REST client must not import Functions or Admin SDK");
+if (restClient.includes("X-Firebase-ETag") && restClient.includes("if-match")) pass("REST client includes conditional-write primitive for concurrency control");
+else fail("REST client must include ETag conditional writes");
+
 if (process.exitCode) process.exit(process.exitCode);
