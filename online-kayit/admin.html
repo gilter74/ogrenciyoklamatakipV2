@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a33">
+<title>RockJazz | Yönetici Başvuru İnceleme Önizlemesi</title>
+<style>
+:root{--navy:#101a33;--navy2:#1b2b4b;--gold:#d9b76b;--ink:#202a3b;--muted:#68758a;--paper:#f3f5f8;--line:#e0e5ed;--white:#fff;--green:#176b45;--amber:#8a5b13;--red:#a33a36;--blue:#315b91}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px 24px}.top{max-width:1250px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:850;letter-spacing:.12em}.brand small{display:block;color:#c4ccda;font-size:10px;letter-spacing:.16em}.demo{border:1px solid #e0c783;color:#f3d995;border-radius:99px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.07em}
+main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.intro h1{font-size:clamp(25px,3vw,34px);margin:0 0 5px}.intro p{margin:0;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #ecd9a9;color:#6e5420;border-radius:12px;padding:12px 15px;font-size:13px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:4px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:15px}.toolbar input,.toolbar select{min-height:40px;border:1px solid #ccd4e0;border-radius:9px;padding:8px 11px;font:inherit;background:white}.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:155px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:15px;align-items:start}.list,.detail{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.list-head,.detail-head{padding:16px 18px;border-bottom:1px solid var(--line)}.list-head strong,.detail-head strong{font-size:15px}.list-head small,.detail-head small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.application{display:block;width:100%;text-align:left;padding:15px 17px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;color:inherit}.application:hover,.application.active{background:#f6f8fb}.application.active{box-shadow:inset 3px 0 var(--gold)}.app-row{display:flex;justify-content:space-between;gap:8px;align-items:center}.app-name{font-weight:800}.app-meta{color:var(--muted);font-size:12px;margin-top:4px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800;white-space:nowrap;background:#edf1f6;color:#47566c}.pill.amber{background:#fff3d9;color:#81570f}.pill.green{background:#e8f5ed;color:#176b45}.pill.red{background:#ffeded;color:#a33a36}.pill.blue{background:#eaf1fb;color:#315b91}
+.detail-body{padding:18px}.person{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.info{background:#f7f8fa;border:1px solid #e8ebf0;border-radius:10px;padding:11px}.info span{display:block;color:var(--muted);font-size:11px}.info strong{display:block;margin-top:3px;font-size:13px;overflow-wrap:anywhere}
+.section-label{font-size:12px;font-weight:850;letter-spacing:.06em;color:#4b5870;margin:19px 0 9px;text-transform:uppercase}.language-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-panel{border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}.text-panel h3{font-size:13px;margin:0;padding:10px 12px;background:#f5f7fa;border-bottom:1px solid var(--line)}.text-panel .content{padding:13px;min-height:118px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.text-panel textarea{width:100%;min-height:118px;border:0;padding:13px;font:inherit;resize:vertical;outline:none}.translation-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--line);background:#fbfcfd}.translation-tools small{color:var(--muted);font-size:11px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}.btn.primary{background:var(--navy);color:#fff}.btn.secondary{background:#edf1f6;color:#344158}.btn.warning{background:#fff1d4;color:#79510e}.btn:disabled{opacity:.5;cursor:not-allowed}.history{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;color:var(--muted);font-size:12px}.history ul{margin:7px 0 0;padding-left:18px}.foot{color:var(--muted);font-size:11px;margin-top:22px}
+.toast{display:none;margin-top:12px;border-radius:9px;padding:10px 12px;background:#edf7f0;color:#176b45;font-size:12px}.toast.show{display:block}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.list{max-height:290px;overflow:auto}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){header{padding:18px}.intro{display:block}.demo{margin-top:12px;display:inline-block}.person{grid-template-columns:1fr 1fr}.language-pair{grid-template-columns:1fr}.detail-body{padding:13px}.stats{gap:8px}.stat{padding:11px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">ROCKJAZZ<small>YÖNETİCİ BAŞVURU İNCELEME</small></div><div style="display:flex;align-items:center;gap:10px"><span id="authBadge" class="demo">GİRİŞ GEREKLİ</span><button id="signOut" class="btn secondary" type="button" style="display:none">Çıkış</button></div></div></header>
+<main>
+<section id="loginPanel" class="detail" style="max-width:440px;margin:30px auto;padding:24px">
+  <h1 style="margin:0 0 6px;font-size:25px">Yönetici girişi</h1>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 18px">RockJazz Online Kayıt Merkezi yönetici hesabınızla giriş yapın. Yetkili yönetici rolü olmayan hesaplar panele alınmaz.</p>
+  <form id="loginForm">
+    <label for="adminEmail" style="display:block;font-size:12px;font-weight:750;margin:10px 0 5px">E-posta</label>
+    <input id="adminEmail" type="email" autocomplete="username" required style="width:100%;min-height:44px;border:1px solid #ccd4e0;border-radius:9px;padding:10px;font:inherit">
+    <label for="adminPassword" style="display:block;font-size:12px;font-weight:750;margin:12px 0 5px">Şifre</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" required style="width:100%;min-height:44px;border:1px solid #ccd4e0;border-radius:9px;padding:10px;font:inherit">
+    <button class="btn primary" type="submit" style="width:100%;margin-top:16px">Güvenli giriş yap</button>
+  </form>
+  <div id="authMessage" class="toast" style="display:block" role="status" aria-live="polite">Giriş yapmadan başvuru ekranı görüntülenemez.</div>
+</section>
+<div id="adminWorkspace" hidden>
+<div class="intro"><div><h1>Online Kayıt Başvuruları</h1><p>Başvuruları inceleyin, orijinal metinleri Türkçe çevirileriyle karşılaştırın.</p></div></div>
+<div class="notice"><strong>Önemli:</strong> Bu ekran yalnızca örnek arayüzdür. Örnek öğrenci ve başvuru bilgileri temsili veridir. Giriş doğrulaması, Firebase bağlantısı, kayıt, çeviri ve onay işlemleri henüz etkin değildir.</div>
+<div class="stats" id="stats">
+ <div class="stat"><span>Yeni başvuru</span><strong>03</strong></div><div class="stat"><span>Çeviri kontrolü bekleyen</span><strong>02</strong></div><div class="stat"><span>Yönetici onayı bekleyen</span><strong>03</strong></div><div class="stat"><span>Rezervasyon</span><strong>01</strong></div>
+</div>
+<section class="detail" style="padding:16px;margin:14px 0">
+ <strong>Güvenli kayıt yenileme bağlantısı oluştur</strong>
+ <p style="font-size:12px;color:var(--muted)">Mevcut öğrenci kartından bilgileri girin. Bağlantı 24 saat geçerlidir ve tek kullanımlıdır. SMS/e-posta gönderimi henüz bağlı değildir.</p>
+ <div class="toolbar" style="margin:10px 0"><input id="renewStudentId" placeholder="Mevcut öğrenci ID / kayıt numarası"><textarea id="renewPrefill" rows="4" style="flex:1;min-width:100%;font:12px/1.4 monospace" placeholder='{"studentName":"...","birthDate":"YYYY-MM-DD","parentName":"...","parentPhone":"...","parentEmail":"..."}'></textarea><button class="btn primary" id="createRenewalLink" type="button">24 saatlik bağlantı oluştur</button></div>
+ <div id="renewLinkResult" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div><div style="margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>Fiyat Güncelleyici tarife aktarımı</strong><p style="font-size:12px;color:var(--muted)">Mevcut öğrenci sisteminden yalnızca Fiyat Güncelleyici tarife JSON çıktısını buraya yapıştırın. Öğrenci kayıtları okunmaz veya değiştirilmez. Yayınlanan tarife yalnızca ayrı Online Kayıt Firebase projesinde kullanılır.</p><textarea id="tariffSnapshotJson" rows="7" placeholder="Fiyat Güncelleyici tarife JSON içeriği" style="width:100%;font-family:monospace;font-size:11px"></textarea><button class="btn secondary" id="publishTariffSnapshot" type="button">Tarifeyi doğrula ve yayınla</button><div id="tariffPublishResult" class="toast" style="white-space:pre-wrap"></div></div>
+ <div style="margin-top:12px"><strong>Bekleyen kayıt yenilemeleri</strong><div id="renewalApplicationList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div style="margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>Haftalık ders kontenjanı</strong><p style="font-size:12px;color:var(--muted)">Her satır bir açık ders başlangıç saatidir. Yalnızca hafta içi günler; ders bitişi en geç 21:20. Kaydetmek mevcut haftalık listeyi yeniler.</p><textarea id="weeklyAvailabilityJson" rows="7" style="width:100%;font-family:monospace;font-size:11px" placeholder='[{"day":"Pazartesi","start":"10:00","duration":30},{"day":"Salı","start":"14:00","duration":40}]'></textarea><button class="btn secondary" id="saveWeeklyAvailability" type="button">Ders saatlerini kaydet</button><div id="availabilitySaveResult" class="toast" style="white-space:pre-wrap"></div></div></div>
+ <div style="margin-top:18px;padding:12px;border:1px solid var(--line);border-radius:12px"><strong>Veli bildirim kuyruğu</strong><p style="font-size:12px;color:var(--muted)">Başvuru ve durum değişiklikleri için hazır WhatsApp/e-posta metinleri. Bu ekran mesajı göndermez; metni kopyalayıp bağlı iletişim kanalından iletirsiniz.</p><div id="notificationQueue" style="margin-top:8px">Yönetici girişi sonrasında yüklenir.</div></div><div style="margin-top:18px"><strong>Onaylı belge arşivi</strong><p style="font-size:12px;color:var(--muted)">İmzalı başvuru ve kabul edilen koşul kayıtları. En fazla son 100 arşiv gösterilir.</p><div id="archivedDocumentList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div id="archiveDocumentDetail" style="margin-top:10px"></div><button class="btn secondary" id="downloadArchiveDocument" type="button" disabled>Arşiv belgesini JSON indir</button> <button class="btn secondary" id="printArchiveDocument" type="button" disabled>Arşiv belgesini PDF yazdır</button></div>
+</section>
+<div class="toolbar"><input id="search" type="search" placeholder="Öğrenci veya veli ara…"><select id="statusFilter"><option value="all">Tüm durumlar</option><option value="translation">Çeviri kontrolü</option><option value="approval">Onay bekliyor</option><option value="failed">Çeviri başarısız</option></select><select id="languageFilter"><option value="all">Tüm diller</option><option value="ru">Rusça</option><option value="en">İngilizce</option><option value="tr">Türkçe</option></select></div>
+<div class="layout">
+ <aside class="list"><div class="list-head"><strong>Başvuru listesi</strong><small>Örnek kayıtlar · seçerek ayrıntıyı görüntüleyin</small></div><div id="applicationList">
+  <button class="application active" data-id="0" data-lang="ru" data-status="translation"><div class="app-row"><span class="app-name">Örnek Öğrenci A.</span><span class="pill amber">Çeviri kontrolü</span></div><div class="app-meta">Yeni kayıt · Rusça · 26.12.2026</div></button>
+  <button class="application" data-id="1" data-lang="en" data-status="approval"><div class="app-row"><span class="app-name">Sample Student B.</span><span class="pill blue">Onay bekliyor</span></div><div class="app-meta">Yeni kayıt · İngilizce · 25.12.2026</div></button>
+  <button class="application" data-id="2" data-lang="ru" data-status="failed"><div class="app-row"><span class="app-name">Örnek Öğrenci C.</span><span class="pill red">Çeviri başarısız</span></div><div class="app-meta">Kayıt yenileme · Rusça · 24.12.2026</div></button>
+ </div></aside>
+ <section class="detail"><div class="detail-head"><div class="app-row"><strong id="detailTitle">Örnek Öğrenci A. — Yeni kayıt</strong><span class="pill amber" id="detailStatus">Çeviri kontrolü</span></div><small id="detailMeta">Gönderim dili: Rusça · Başvuru tarihi: 26.12.2026 · Kayıt no: DEMO-001</small></div>
+ <div class="detail-body">
+  <div class="person"><div class="info"><span>1. Veli</span><strong>Örnek Veli A.</strong></div><div class="info"><span>Branş</span><strong>Piyano</strong></div><div class="info"><span>Haftalık ders</span><strong>1 ders · 40 dk.</strong></div></div>
+  <div class="section-label">Veli açıklaması · Orijinal ve Türkçe</div>
+  <div class="language-pair">
+   <div class="text-panel"><h3>Orijinal metin · Rusça</h3><div class="content" id="originalText">Здравствуйте. Ребёнок раньше занимался музыкой. Нам удобнее заниматься после 17:00. Пожалуйста, сообщите о свободных днях.</div><div class="translation-tools"><small>Orijinal beyan · Salt okunur</small><button class="btn secondary" id="copyOriginal" type="button">Kopyala</button></div></div>
+   <div class="text-panel"><h3>Türkçe çeviri</h3><textarea id="translationText">Merhaba. Çocuğum daha önce müzik eğitimi aldı. 17.00'den sonra ders yapmak bizim için daha uygun. Lütfen uygun günleri bildirin.</textarea><div class="translation-tools"><small id="translationState">Otomatik çeviri · Yönetici kontrolü bekliyor</small><button class="btn secondary" id="copyTranslation" type="button">Kopyala</button></div></div>
+  </div>
+  <div class="section-label">Yönetici işlemleri</div>
+  <p style="font-size:13px;color:#68758a;margin:0">Çeviriyi düzenleyip taslak arayüzde kaydetmeyi deneyebilirsiniz. Bu işlem gerçek sunucuya veya veritabanına yazmaz.</p>
+  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button><button class="btn secondary" id="printApplication" type="button">Başvuru PDF / Yazdır</button><button class="btn secondary" id="archiveApplication" type="button">Onaylı belgeyi arşivle</button><button class="btn secondary" id="prepareRenewalUpdate" type="button">Yenileme alan eşlemesini hazırla</button></div><div id="renewalMappingPreview" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
+ </div></section>
+</div>
+<p class="foot">RockJazz Online Kayıt Merkezi · Giriş kontrolü Firebase Authentication ile yapılır. Başvuru alanı hâlâ temsili veridir; gerçek başvurulara bağlanmamıştır.</p>
+</div>
+</main>
+<script>
+const samples=[
+ {name:"Örnek Öğrenci A.",kind:"Yeni kayıt",lang:"ru",language:"Rusça",status:"Çeviri kontrolü",code:"DEMO-001",date:"26.12.2026",original:"Здравствуйте. Ребёнок раньше занимался музыкой. Нам удобнее заниматься после 17:00. Пожалуйста, сообщите о свободных днях.",translation:"Merhaba. Çocuğum daha önce müzik eğitimi aldı. 17.00'den sonra ders yapmak bizim için daha uygun. Lütfen uygun günleri bildirin.",state:"Otomatik çeviri · Yönetici kontrolü bekliyor",filter:"translation"},
+ {name:"Sample Student B.",kind:"Yeni kayıt",lang:"en",language:"İngilizce",status:"Onay bekliyor",code:"DEMO-002",date:"25.12.2026",original:"Hello. We would prefer two lessons per week, ideally on weekdays after 16:00.",translation:"Merhaba. Haftada iki ders tercih ediyoruz; mümkünse hafta içi 16.00'dan sonra.",state:"Otomatik çeviri · Yönetici kontrolü bekliyor",filter:"approval"},
+ {name:"Örnek Öğrenci C.",kind:"Kayıt yenileme",lang:"ru",language:"Rusça",status:"Çeviri başarısız",code:"DEMO-003",date:"24.12.2026",original:"В следующем семестре мы хотели бы изменить день занятий.",translation:"",state:"Çeviri oluşturulamadı · Manuel kontrol gerekli",filter:"failed"}
+];
+let selected=0;
+const $=id=>document.getElementById(id);
+function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");}
+function showSample(i){selected=i;const s=samples[i];$("detailTitle").textContent=s.name+" — "+s.kind;$("detailStatus").textContent=s.status;$("detailMeta").textContent="Gönderim dili: "+s.language+" · Başvuru tarihi: "+s.date+" · Kayıt no: "+s.code;$("originalText").textContent=s.original;$("translationText").value=s.translation;$("translationState").textContent=s.state;document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",Number(b.dataset.id)===i));}
+document.querySelectorAll(".application").forEach(b=>b.addEventListener("click",()=>showSample(Number(b.dataset.id))));
+function filterList(){const q=$("search").value.toLocaleLowerCase("tr"),st=$("statusFilter").value,lang=$("languageFilter").value;document.querySelectorAll(".application").forEach(b=>{const s=samples[Number(b.dataset.id)];if(!s){b.style.display="block";return;}const ok=s.name.toLocaleLowerCase("tr").includes(q)&& (st==="all"||s.filter===st)&&(lang==="all"||s.lang===lang);b.style.display=ok?"block":"none";});}
+["search","statusFilter","languageFilter"].forEach(id=>$(id).addEventListener("input",filterList));
+$("copyOriginal").addEventListener("click",()=>navigator.clipboard?.writeText($("originalText").textContent).then(()=>notify("Orijinal metin panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
+$("copyTranslation").addEventListener("click",()=>navigator.clipboard?.writeText($("translationText").value).then(()=>notify("Çeviri panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
+$("saveTranslation").addEventListener("click",()=>{samples[selected].translation=$("translationText").value;notify("Yalnızca bu sayfadaki örnek taslak güncellendi. Sunucuya kaydedilmedi.");});
+$("markReviewed").addEventListener("click",()=>{samples[selected].state="Yönetici kontrolü (önizleme)";$("translationState").textContent=samples[selected].state;notify("Örnek durum değişti. Gerçek başvuruya veya veritabanına yazılmadı.");});
+$("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme bağlantısı gönderme özelliği henüz bağlı değil."));
+</script>
+
+<script type="module">
+import { auth, functions, appCheckReady } from "./firebase-config.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+// Güvenlik kapısı: App Check ve yönetici yetkileri sunucuda doğrulanana kadar kapalı kalır.
+const ADMIN_LIVE_DATA_ENABLED = false;
+const call = name => httpsCallable(functions, name);
+const loginPanel=document.getElementById("loginPanel");
+const workspace=document.getElementById("adminWorkspace");
+const loginForm=document.getElementById("loginForm");
+const authMessage=document.getElementById("authMessage");
+const authBadge=document.getElementById("authBadge");
+const signOutButton=document.getElementById("signOut");
+const $=id=>document.getElementById(id);
+let liveApplications=[];
+let selectedApplicationId=null;
+let selectedRenewalApplicationId=null;
+let selectedRenewalApplication=null;
+let selectedApplication=null;
+
+function showAuthMessage(message, error=false){
+  authMessage.textContent=message;
+  authMessage.style.background=error?"#ffeded":"#edf7f0";
+  authMessage.style.color=error?"#a33a36":"#176b45";
+}
+function showLoggedOut(){
+  loginPanel.hidden=false; workspace.hidden=true;
+  signOutButton.style.display="none"; authBadge.textContent="GİRİŞ GEREKLİ";
+}
+function statusLabel(status){
+  return ({new_application:"Yeni başvuru",under_review:"İncelemede",correction_requested:"Düzeltme bekliyor",awaiting_admin_approval:"Yönetici onayı bekliyor",approved:"Onaylandı",rejected:"Reddedildi"})[status]||status||"Durum belirtilmedi";
+}
+function languageLabel(lang){return ({tr:"Türkçe",ru:"Rusça",en:"İngilizce"})[lang]||lang||"Belirtilmedi";}
+function dateLabel(value){
+  if(!value)return "Tarih yok";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"Tarih yok":d.toLocaleString("tr-TR");
+}
+function pillClass(status){return status==="approved"?"green":status==="rejected"?"red":status==="correction_requested"?"amber":"blue";}
+function renderList(){
+  const list=$("applicationList"); list.replaceChildren();
+  liveApplications.forEach(app=>{
+    const b=document.createElement("button"); b.type="button"; b.className="application";
+    b.dataset.applicationId=app.id;
+    const row=document.createElement("div"); row.className="app-row";
+    const name=document.createElement("span"); name.className="app-name"; name.textContent=app.studentName||"İsimsiz başvuru";
+    const pill=document.createElement("span"); pill.className="pill "+pillClass(app.status); pill.textContent=statusLabel(app.status);
+    row.append(name,pill);
+    const meta=document.createElement("div"); meta.className="app-meta";
+    meta.textContent=(app.applicationType==="renewal"?"Kayıt yenileme":"Yeni kayıt")+" · "+languageLabel(app.submittedLanguage)+" · "+dateLabel(app.createdAt);
+    b.append(row,meta);
+    b.addEventListener("click",()=>openApplication(app.id));
+    list.append(b);
+  });
+  $("detailTitle").textContent="Bir başvuru seçin";
+  $("detailMeta").textContent=liveApplications.length+" gerçek başvuru listelendi.";
+  $("originalText").textContent="Başvuru ayrıntılarını görmek için soldan bir kayıt seçin.";
+  $("translationText").value="";
+  $("detailStatus").textContent="—";
+  $("translationState").textContent="Henüz başvuru seçilmedi.";
+  document.querySelector(".person").replaceChildren();
+}
+let selectedArchiveDocument=null;
+async function loadArchivedDocuments(){
+  const host=$("archivedDocumentList");host.textContent="Arşiv kayıtları yükleniyor…";
+  const result=await call("listArchivedApplicationDocuments")({});
+  const docs=result.data?.documents||[];host.replaceChildren();
+  if(!docs.length){host.textContent="Henüz arşivlenmiş belge yok.";return;}
+  docs.forEach(item=>{
+    const b=document.createElement("button");b.type="button";b.className="application";
+    const title=document.createElement("strong");title.textContent=(item.studentName||"Öğrenci")+" · "+item.applicationId;
+    const meta=document.createElement("div");meta.className="app-meta";meta.textContent=(item.branch||"Branş yok")+" · Arşiv: "+dateLabel(item.archivedAt);
+    b.append(title,meta);b.addEventListener("click",async()=>{
+      try{
+        const detail=await call("getArchivedApplicationDocument")({applicationId:item.applicationId});
+        selectedArchiveDocument=detail.data.document;
+        $("archiveDocumentDetail").textContent="Seçili arşiv: "+selectedArchiveDocument.studentName+" · Koşul sürümü: "+selectedArchiveDocument.termsVersion+" · İmza ve kabul kayıtları mevcut.";
+        $("downloadArchiveDocument").disabled=false;$("printArchiveDocument").disabled=false;
+      }catch(e){notify("Arşiv belgesi açılamadı: "+e.message);}
+    });host.append(b);
+  });
+}
+async function loadNotificationQueue(){
+  const host=$("notificationQueue");host.textContent="Bildirimler yükleniyor…";
+  const result=await call("listNotificationQueue")({}),items=result.data?.notifications||[];
+  host.replaceChildren();
+  if(!items.length){host.textContent="Bekleyen bildirim yok.";return;}
+  items.forEach(item=>{
+    const card=document.createElement("div");card.className="application";card.style.marginBottom="8px";
+    const title=document.createElement("strong");title.textContent=(item.parentName||"Veli")+" · "+(item.applicationType==="renewal"?"Yenileme":"Yeni kayıt")+" · "+(item.status==="handled"?"İşlendi":"Gönderim bekliyor");
+    const meta=document.createElement("div");meta.className="app-meta";meta.textContent=(item.parentPhone||item.parentEmail||"İletişim bilgisi yok")+" · "+dateLabel(item.createdAt);
+    const message=document.createElement("p");message.textContent=item.message||"";message.style.cssText="white-space:pre-wrap;font-size:12px";
+    const copy=document.createElement("button");copy.type="button";copy.className="btn secondary";copy.textContent="Mesajı kopyala";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.message||"");notify("Bildirim metni kopyalandı.");}catch(e){notify("Kopyalama başarısız; metni seçerek kopyalayın.");}});
+    card.append(title,meta,message,copy);
+    if(item.status!=="handled"){
+      const done=document.createElement("button");done.type="button";done.className="btn secondary";done.textContent="Gönderildi olarak işaretle";
+      done.addEventListener("click",async()=>{try{await call("markNotificationHandled")({notificationId:item.id});await loadNotificationQueue();}catch(e){notify("Bildirim güncellenemedi: "+e.message);}});
+      card.append(done);
+    }
+    host.append(card);
+  });
+}
+async function loadApplications(){
+  $("applicationList").textContent="Başvurular yükleniyor…";
+  const result=await call("listApplications")({});
+  liveApplications=result.data?.applications||[];
+  renderList();
+  try{
+    const renewals=await call("listRenewalApplications")({});
+    const host=$("renewalApplicationList");host.replaceChildren();
+    const items=renewals.data?.applications||[];
+    if(!items.length)host.textContent="Bekleyen yenileme başvurusu yok.";
+    items.forEach(item=>{
+      const b=document.createElement("button");b.type="button";b.className="application";
+      const title=document.createElement("strong");title.textContent=(item.parentName||"Veli bilgisi yok")+" · "+item.studentId;
+      const meta=document.createElement("div");meta.className="app-meta";meta.textContent="Yenileme · "+statusLabel(item.status)+" · "+dateLabel(item.createdAt);
+      b.append(title,meta);b.addEventListener("click",async()=>{
+        try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;
+          selectedRenewalApplicationId=item.id;selectedRenewalApplication=a;selectedApplicationId=null;selectedApplication=null;
+          $("detailTitle").textContent="Kayıt yenileme — "+(a.changes?.parentName||"Veli");
+          $("detailStatus").textContent=statusLabel(a.status);
+          $("detailMeta").textContent="Mevcut öğrenci ID: "+a.studentId+" · Başvuru no: "+a.id+" · "+dateLabel(a.createdAt);
+          $("originalText").textContent="Yenileme talebinde gönderilen alanlar:";
+          $("translationText").value=JSON.stringify(a.changes||{},null,2);
+          $("translationState").textContent="Mevcut öğrenci kartına aktarılmadı; yönetici incelemesi bekliyor.";
+          const person=document.querySelector(".person");person.replaceChildren();
+          Object.entries(a.changes||{}).forEach(([key,value])=>{const box=document.createElement("div");box.className="info";const l=document.createElement("span");l.textContent=key;const v=document.createElement("strong");v.textContent=String(value??"");box.append(l,v);person.append(box);});
+        }catch(e){notify("Yenileme başvurusu açılamadı: "+e.message);}
+      });host.append(b);
+    });
+  }catch(e){$("renewalApplicationList").textContent="Yenileme kuyruğu yüklenemedi: "+e.message;}
+  const statValues=[liveApplications.filter(x=>x.status==="new_application").length,
+    liveApplications.filter(x=>x.translationStatus==="pending").length,
+    liveApplications.filter(x=>["under_review","correction_requested"].includes(x.status)).length,
+    0];
+  document.querySelectorAll(".stat strong").forEach((el,i)=>{el.textContent=String(statValues[i]??0);});
+  const notice=document.querySelector(".notice");
+  notice.textContent="CANLI VERİ MODU: Başvurular ayrı RockJazz Online Kayıt Merkezi Firebase projesinden okunuyor. Bu ekran mevcut öğrenci kayıt sistemine bağlı değildir.";
+  document.querySelector(".list-head small").textContent="Gerçek başvurular · seçerek ayrıntıyı görüntüleyin";
+  if(result.data?.hasMore) notice.textContent+=" İlk 100 kayıt listeleniyor; daha eski kayıtlar için sayfalama gerekir.";
+  try{await loadArchivedDocuments();}catch(e){$("archivedDocumentList").textContent="Arşiv listesi yüklenemedi: "+e.message;}
+  try{await loadNotificationQueue();}catch(e){$("notificationQueue").textContent="Bildirim kuyruğu yüklenemedi: "+e.message;}
+}
+async function openApplication(id){
+  selectedApplicationId=id;
+  $("originalText").textContent="Başvuru ayrıntıları yükleniyor…";
+  const result=await call("getApplication")({applicationId:id});
+  selectedApplication=result.data?.application;
+  if(!selectedApplication) throw new Error("Başvuru ayrıntısı alınamadı.");
+  const a=selectedApplication, notes=a.notes||{};
+  $("detailTitle").textContent=(a.studentName||"İsimsiz başvuru")+" — "+(a.applicationType==="renewal"?"Kayıt yenileme":"Yeni kayıt");
+  $("detailStatus").textContent=statusLabel(a.status);
+  $("detailMeta").textContent="Gönderim dili: "+languageLabel(a.submittedLanguage)+" · Başvuru tarihi: "+dateLabel(a.createdAt)+" · Kayıt no: "+a.id;
+  $("originalText").textContent=notes.originalText||"Veli açıklaması girilmemiş.";
+  $("translationText").value=notes.turkishTranslation||"";
+  $("translationState").textContent=notes.translationStatus==="admin_reviewed"?"Yönetici tarafından kontrol edildi":notes.translationStatus==="pending"?"Çeviri kontrolü bekliyor":"Çeviri gerekmiyor";
+  const fields=[["1. Veli",a.parentName],["Veli telefonu",a.parentPhone],["Branş",a.branch],["Ders sıklığı",(a.weeklyLessons||"")+" ders/hafta"],["Ders süresi",(a.lessonDuration||"")+" dk."],["Tercih edilen gün",a.preferredDay],["Tercih edilen saat",a.preferredTime],["Ödeme günü",a.paymentDay]];
+  const person=document.querySelector(".person"); person.replaceChildren();
+  fields.forEach(([label,value])=>{const box=document.createElement("div");box.className="info";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value||"Belirtilmedi";box.append(l,v);person.append(box);});
+  document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",b.dataset.applicationId===id));
+}
+async function updateStatus(status){
+  if(selectedRenewalApplicationId){
+    await call("updateRenewalApplicationStatus")({applicationId:selectedRenewalApplicationId,status});
+    await loadApplications();
+    notify("Yenileme başvurusu durumu kaydedildi. Öğrenci kartı değiştirilmedi.");
+    return;
+  }
+  if(!selectedApplicationId) throw new Error("Önce bir başvuru seçin.");
+  await call("updateApplicationStatus")({applicationId:selectedApplicationId,status});
+  await loadApplications();
+  await openApplication(selectedApplicationId);
+  notify("Başvuru durumu sunucuya kaydedildi: "+statusLabel(status));
+}
+function notify(message){$("toast").textContent=message;$("toast").classList.add("show");}
+onAuthStateChanged(auth,async user=>{
+  if(!user){showLoggedOut();return;}
+  try{
+    const token=await user.getIdTokenResult(true);
+    if(token.claims.admin!==true){await signOut(auth);showLoggedOut();showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor.",true);return;}
+    loginPanel.hidden=true; workspace.hidden=false; signOutButton.style.display="inline-block"; authBadge.textContent="YÖNETİCİ OTURUMU";
+    if(ADMIN_LIVE_DATA_ENABLED){
+      if(!appCheckReady) throw new Error("Firebase App Check yapılandırılmamış; canlı başvuru erişimi kapalı tutuldu.");
+      await loadApplications();
+    }else{
+      showAuthMessage("Kimlik doğrulandı. Canlı başvuru bağlantısı güvenlik kontrolleri tamamlanana kadar kapalı.");
+    }
+  }catch(error){
+    await signOut(auth);showLoggedOut();
+    showAuthMessage("Oturum veya başvuru bağlantısı doğrulanamadı: "+(error.message||"Bilinmeyen hata"),true);
+  }
+});
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
+  const submit=loginForm.querySelector('button[type="submit"]'); submit.disabled=true;
+  showAuthMessage("Giriş doğrulanıyor…");
+  try{await signInWithEmailAndPassword(auth,email,password);showAuthMessage("Kimlik doğrulandı. Yönetici yetkisi kontrol ediliyor…");}
+  catch(error){
+    const messages={"auth/invalid-credential":"E-posta veya şifre hatalı.","auth/user-disabled":"Bu yönetici hesabı devre dışı bırakılmış.","auth/too-many-requests":"Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.","auth/network-request-failed":"Bağlantı kurulamadı."};
+    showAuthMessage(messages[error.code]||"Giriş yapılamadı. Firebase Authentication ayarlarını kontrol edin.",true);
+  }finally{submit.disabled=false;}
+});
+signOutButton.addEventListener("click",()=>signOut(auth));
+
+$("printArchiveDocument").addEventListener("click",()=>{
+  if(!selectedArchiveDocument){notify("Önce arşiv belgesi seçin.");return;}
+  const d=selectedArchiveDocument,esc=v=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const changes=d.changes||{};const rows=[["Başvuru numarası",d.applicationId],["Başvuru türü",d.applicationType==="renewal"?"Kayıt yenileme":"Yeni kayıt"],["Öğrenci",d.studentName||d.studentId],["Veli",d.parentName||changes.parentName],["Telefon",d.parentPhone||changes.parentPhone],["E-posta",d.parentEmail||changes.parentEmail],["Branş",d.branch||changes.branch],["Ders süresi",(d.lessonDuration||changes.lessonDuration||"")+" dk."],["Haftalık ders",d.weeklyLessons||changes.weeklyLessons],["Tercih edilen gün",d.preferredDay||changes.preferredDay],["Tercih edilen saat",d.preferredTime||changes.preferredTime],["Ödeme günü",d.paymentDay||changes.paymentDay],["Koşul sürümü",d.termsVersion],["KVKK sürümü",d.privacyNoticeVersion],["Başvuru tarihi",dateLabel(d.submittedAt||d.createdAt)],["Onay tarihi",dateLabel(d.approvedAt)],["Arşiv tarihi",dateLabel(d.archivedAt)]];
+  const table=rows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
+  const q=d.priceQuote||{},quote="<tr><th>Ücret</th><td>"+esc(q.gross??"—")+"</td></tr><tr><th>İndirim</th><td>"+esc(q.discountRate??"—")+"%</td></tr><tr><th>Ödenecek</th><td>"+esc(q.net??"—")+"</td></tr><tr><th>Hesap durumu</th><td>"+esc(q.quoteStatus||"—")+"</td></tr>";
+  const signature=d.signatureData?'<img style="max-width:260px;max-height:100px" src="'+d.signatureData+'">':"İmza kaydı yok";
+  const terms="<h2>Kabul edilen çalışma koşulları</h2><pre>"+esc(d.termsText||"Koşul metni bulunamadı.")+"</pre>";
+  const w=window.open("","_blank");if(!w){notify("Açılır pencereye izin verin.");return;}
+  w.document.write("<!doctype html><html lang='tr'><meta charset='utf-8'><title>RockJazz Arşiv Belgesi</title><style>body{font:13px Arial;padding:28px;color:#202a3b}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ddd;padding:8px}th{width:32%;color:#657085}pre{white-space:pre-wrap;font:11px/1.5 Arial}</style><h1>ROCKJAZZ · Onaylı Başvuru Arşivi</h1><table>"+table+"</table><h2>Ücret özeti</h2><table>"+quote+"</table><h2>İmza</h2>"+signature+"<p>"+esc(d.signerName||"")+"</p>"+terms+"<p>Arşiv anlık görüntüsüdür. Üretim PDF dosyası olarak sunucu depolamasına yüklenmemiştir.</p><script>window.onload=function(){window.print()}<\\/script></html>");
+  w.document.close();
+});
+$("downloadArchiveDocument").addEventListener("click",()=>{
+  if(!selectedArchiveDocument)return;
+  const blob=new Blob([JSON.stringify(selectedArchiveDocument,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="rockjazz-arsiv-"+selectedArchiveDocument.applicationId+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("prepareRenewalUpdate").addEventListener("click",async()=>{
+  if(!selectedRenewalApplicationId){notify("Önce bir yenileme başvurusu seçin.");return;}
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){notify("Canlı yönetici işlemleri kapalı veya App Check hazır değil.");return;}
+  try{
+    const result=await call("prepareRenewalStudentUpdate")({applicationId:selectedRenewalApplicationId});
+    const proposal=result.data.proposal;
+    const preview=$("renewalMappingPreview");preview.replaceChildren();
+    const heading=document.createElement("strong");heading.textContent="Alan değişikliği ön izlemesi (bağlantı oluşturulurken alınan kayıt görüntüsüne göre)";preview.append(heading);
+    const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;margin-top:8px";
+    const header=document.createElement("tr");
+    ["Alan","Önceki bilgi","Yeni talep"].forEach(label=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="text-align:left;padding:6px;border-bottom:1px solid #ccd";header.append(th);});
+    table.append(header);
+    const diffs=proposal.beforeAfter||{};
+    Object.entries(diffs).forEach(([field,value])=>{const row=document.createElement("tr");[field,value.before,value.after].forEach(v=>{const td=document.createElement("td");td.textContent=String(v??"");td.style.cssText="padding:6px;border-bottom:1px solid #e2e8f0;vertical-align:top";row.append(td);});table.append(row);});
+    if(!Object.keys(diffs).length){const p=document.createElement("p");p.textContent="Ön doldurma görüntüsüne göre değişen alan bulunamadı.";preview.append(p);}else preview.append(table);
+    const warning=document.createElement("p");warning.textContent=proposal.warning||"Bu eşleme mevcut öğrenci kartına uygulanmaz.";preview.append(warning);
+    const blob=new Blob([JSON.stringify(proposal,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=url;a.download="rockjazz-yenileme-esleme-"+proposal.studentId+".json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    notify("Alan eşleme taslağı indirildi. Mevcut öğrenci kartı değiştirilmedi.");
+  }catch(e){notify("Alan eşleme taslağı hazırlanamadı: "+e.message);}
+});
+$("archiveApplication").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){notify("Canlı yönetici işlemleri kapalı veya App Check hazır değil.");return;}
+  try{
+    if(selectedRenewalApplicationId){
+      if(selectedRenewalApplication?.status!=="approved"){notify("Yenileme belgesi için başvuru önce onaylanmalı.");return;}
+      const result=await call("archiveRenewalApplicationDocument")({applicationId:selectedRenewalApplicationId});
+      notify("Onaylı yenileme belgesi arşivlendi: "+result.data.applicationId);
+    }else{
+      if(!selectedApplication){notify("Önce gerçek bir başvuru seçin.");return;}
+      if(selectedApplication.status!=="approved"){notify("Belgeyi arşivlemek için başvuru önce onaylanmalı.");return;}
+      const result=await call("archiveApplicationDocument")({applicationId:selectedApplication.id});
+      notify("Onaylı başvuru belgesi arşivlendi: "+result.data.applicationId);
+    }
+    await loadArchivedDocuments();
+  }catch(error){notify("Belge arşivlenemedi: "+error.message);}
+});
+$("printApplication").addEventListener("click",()=>{
+  const a=selectedApplication;
+  if(!a){notify("Önce gerçek bir başvuru seçin.");return;}
+  const esc=v=>String(v??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const rows=[["Başvuru numarası",a.id],["Öğrenci",a.studentName],["Doğum tarihi",a.birthDate],["Veli",a.parentName],["Veli telefonu",a.parentPhone],["Veli e-posta",a.parentEmail],["Branş",a.branch],["Ders süresi",a.lessonDuration+" dk."],["Haftalık ders",a.weeklyLessons],["Gün",a.preferredDay],["Saat",a.preferredTime],["Ödeme taahhüt günü",a.paymentDay],["Program süresi",a.programLength+" ay"],["Koşul sürümü",a.termsVersion],["KVKK sürümü",a.privacyNoticeVersion]];
+  const table=rows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
+  const q=a.priceQuote||{};
+  const moneyLabel=value=>Number(value).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
+  const quoteRows=[["Aylık ücret (KDV dâhil)",q.gross==null?"Teklif bekleniyor":moneyLabel(q.gross)],["İndirim",q.discountRate==null?"—":"%"+q.discountRate],["Ödenecek tutar",q.net==null?"Teklif bekleniyor":moneyLabel(q.net)],["Tarife sürümü",q.tariffVersion||"—"],["Hesap durumu",q.quoteStatus||"İlk teklif"]];
+  const quoteTable=quoteRows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
+  const terms="<h2>Başvuru tarihinde kabul edilen 11 çalışma kuralı</h2><pre style='white-space:pre-wrap;font:11px/1.45 Arial'>"+esc(a.termsText||"Koşul metni arşivlenmemiş.")+"</pre>";
+  const signature=a.signatureData?'<img style="max-width:260px;max-height:100px" src="'+a.signatureData+'">':"İmza verisi bulunamadı";
+  const w=window.open("","_blank");if(!w){notify("Açılır pencereye izin verin.");return;}
+  w.document.write(["<!doctype html><html lang='tr'><meta charset='utf-8'><title>RockJazz Başvuru</title>","<style>body{font:13px Arial;padding:28px;color:#202a3b}h1{color:#101a33}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ddd;padding:8px}th{width:32%;color:#657085}</style>","<h1>ROCKJAZZ · Öğrenci Başvuru Belgesi</h1><p>Başvuru tarihi: "+esc(dateLabel(a.createdAt))+"</p><table>"+table+"</table><h2>Ücret ve indirim özeti</h2><table>"+quoteTable+"</table>","<h2>Veli açıklaması</h2><p>"+esc(a.notes?.originalText||"—")+"</p><h2>Veli imzası</h2>"+signature+"<p>"+esc(a.signerName||"")+"</p>",terms,"<p>Bu çıktı başvuru kaydının özetidir; nihai sözleşme değildir.</p><script>window.onload=function(){window.print()}<\\/script></html>"].join(""));
+  w.document.close();
+});
+
+$("saveWeeklyAvailability").addEventListener("click",async()=>{
+  const status=$("availabilitySaveResult");let slots;
+  try{slots=JSON.parse($("weeklyAvailabilityJson").value);}catch(e){status.textContent="JSON biçimi geçersiz.";return;}
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){status.textContent="Canlı yönetici işlemleri kapalı veya App Check hazır değil. Saatler kaydedilmedi.";return;}
+  if(!window.confirm("Bu işlem Online Kayıt Merkezi haftalık açık saat listesini tamamen yenileyecek. Devam edilsin mi?"))return;
+  try{const result=await call("saveWeeklyAvailability")({slots});status.textContent=result.data.count+" ders saati kaydedildi. Mevcut öğrenci sistemi etkilenmedi.";}
+  catch(error){status.textContent="Saatler kaydedilemedi: "+(error.message||"Bilinmeyen hata");}
+});
+$("publishTariffSnapshot").addEventListener("click",async()=>{
+  const status=$("tariffPublishResult");let tariff;
+  try{tariff=JSON.parse($("tariffSnapshotJson").value);}catch(e){status.textContent="JSON okunamadı. Fiyat Güncelleyici dışa aktarımını kontrol edin.";return;}
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){status.textContent="Canlı yönetici işlemleri kapalı veya App Check hazır değil. Tarife yayınlanmadı.";return;}
+  if(!window.confirm("Bu tarife ayrı Online Kayıt Merkezi projesinde aktif fiyat kaynağı olacak. Devam edilsin mi?"))return;
+  try{
+    const result=await call("publishTariffSnapshot")({tariff});
+    status.textContent="Tarife doğrulandı ve yayınlandı. Sürüm: "+result.data.version+" · Kaynak tarihi: "+(result.data.sourceDate||"belirtilmedi")+". Mevcut öğrenci sistemi değiştirilmedi.";
+  }catch(error){status.textContent="Tarife yayınlanamadı: "+(error.message||"Bilinmeyen hata");}
+});
+$("createRenewalLink").addEventListener("click",async()=>{
+  const studentId=$("renewStudentId").value.trim();let prefill;
+  try{prefill=JSON.parse($("renewPrefill").value);}catch(e){notify("Ön doldurma bilgileri geçerli JSON olmalı.");return;}
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı yönetici işlemleri kapalı. Bağlantı oluşturulmadı.");return;}
+  if(!appCheckReady){notify("App Check hazır değil; bağlantı oluşturulmadı.");return;}
+  try{
+    const result=await call("createRenewalLink")({studentId,prefill});
+    const box=$("renewLinkResult");box.textContent="24 saat geçerli, tek kullanımlık bağlantı:\n"+result.data.link+"\nSon geçerlilik: "+dateLabel(result.data.expiresAt);box.classList.add("show");
+  }catch(e){notify("Bağlantı oluşturulamadı: "+e.message);}
+});
+
+$("saveTranslation").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; değişiklik örnek ekranda kalır.");return;}
+  try{if(!selectedApplicationId)throw new Error("Önce başvuru seçin.");await call("saveTurkishTranslation")({applicationId:selectedApplicationId,turkishTranslation:$("translationText").value});await openApplication(selectedApplicationId);notify("Türkçe çeviri sunucuya kaydedildi.");}
+  catch(e){notify("Çeviri kaydedilemedi: "+e.message);}
+});
+$("markReviewed").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; örnek durum değiştirilemez.");return;}
+  try{if(!selectedApplicationId)throw new Error("Önce başvuru seçin.");await call("saveTurkishTranslation")({applicationId:selectedApplicationId,turkishTranslation:$("translationText").value});notify("Çeviri kontrolü kaydedildi.");await loadApplications();await openApplication(selectedApplicationId);}
+  catch(e){notify("İşlem yapılamadı: "+e.message);}
+});
+$("requestCorrection").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; düzeltme durumu gönderilmedi.");return;}
+  try{await updateStatus("correction_requested");}catch(e){notify("Durum güncellenemedi: "+e.message);}
+});
+$("approveApplication").addEventListener("click",async()=>{if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; onay verilmedi.");return;}try{await updateStatus("approved");}catch(e){notify("Onay verilemedi: "+e.message);}});
+$("rejectApplication").addEventListener("click",async()=>{if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; ret işlemi yapılmadı.");return;}try{await updateStatus("rejected");}catch(e){notify("Ret işlemi yapılamadı: "+e.message);}});
+</script>
+
+</body>
+</html>
