@@ -21,6 +21,7 @@ export const functions = getFunctions(app, "europe-west1");
 export const getPublicTariff = httpsCallable(functions, "getPublicTariff");
 export const getAvailableLessonSlots = httpsCallable(functions, "getAvailableLessonSlots");
 export const reserveLessonSlots = httpsCallable(functions, "reserveLessonSlots");
+export const setWeeklyAvailability = httpsCallable(functions, "saveWeeklyAvailability");
 export const getApplicationQuote = httpsCallable(functions, "getApplicationQuote");
 export const submitApplication = httpsCallable(functions, "submitApplication");
 export const getRenewalDetails = httpsCallable(functions, "getRenewalDetails");
