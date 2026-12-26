@@ -2,7 +2,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getDatabase, ServerValue } = require("firebase-admin/database");
 const { logger } = require("firebase-functions");
-const { createHash } = require("crypto");
+const { createHash, randomBytes } = require("crypto");
 
 initializeApp({
   databaseURL: "https://rockjazz-onlinekayit-default-rtdb.europe-west1.firebasedatabase.app"
@@ -116,6 +116,51 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
  * Token issuance/verification delivery must be completed by an authenticated admin
  * workflow before this callable can be used in production.
  */
+
+exports.createRenewalLink = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const studentId = cleanText(request.data?.studentId, 100);
+  const prefill = request.data?.prefill;
+  if (!studentId || studentId.includes("/") || studentId.includes(".") ||
+      !prefill || typeof prefill !== "object" || Array.isArray(prefill)) {
+    throw new HttpsError("invalid-argument", "Öğrenci numarası ve ön doldurma bilgileri gereklidir.");
+  }
+  const fields = ["studentName","birthDate","parentName","parentPhone","parentEmail","studentPhone","studentEmail","branch","lessonDuration","weeklyLessons","preferredDay","preferredTime","paymentDay"];
+  const safePrefill = {};
+  for (const field of fields) {
+    if (prefill[field] !== undefined) safePrefill[field] = cleanText(String(prefill[field]), 150);
+  }
+  if (!safePrefill.studentName || !safePrefill.parentName || !safePrefill.parentPhone) {
+    throw new HttpsError("invalid-argument", "Öğrenci ve veli temel bilgileri eksik.");
+  }
+  const rawToken = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  const now = Date.now();
+  const expiresAt = now + 24 * 60 * 60 * 1000;
+  await db.ref("renewalTokens/" + tokenHash).set({
+    studentId, prefill: safePrefill, createdAt: now, expiresAt,
+    createdBy: adminUid, usedAt: null, revokedAt: null
+  });
+  await db.ref("audit/renewalLinks").push({
+    action: "renewal_link_created", studentId, actor: adminUid,
+    createdAt: ServerValue.TIMESTAMP, expiresAt
+  });
+  const link = "https://gilter74.github.io/ogrenciyoklamatakipV2/online-kayit/?renew=" + encodeURIComponent(rawToken);
+  return { link, expiresAt, expiresInHours: 24 };
+});
+
+exports.getRenewalDetails = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const token = cleanText(request.data?.renewalToken, 256);
+  if (token.length < 32) throw new HttpsError("invalid-argument", "Yenileme bağlantısı geçersiz.");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const snap = await db.ref("renewalTokens/" + tokenHash).get();
+  const record = snap.val();
+  if (!record || record.usedAt || record.revokedAt || !record.expiresAt || Number(record.expiresAt) < Date.now()) {
+    throw new HttpsError("permission-denied", "Yenileme bağlantısı geçersiz veya süresi dolmuş.");
+  }
+  return { prefill: record.prefill || {}, expiresAt: record.expiresAt };
+});
+
 exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const data = request.data || {};
   const token = cleanText(data.renewalToken, 256);
