@@ -2595,6 +2595,10 @@ body{
     <p style="font-size:11px;color:var(--muted);font-weight:600;margin-top:5px;line-height:1.5">Ödev ve öğretmen notu yazmayı bıraktığınızda otomatik kaydedilir. Aynı gün yapılan son değişiklik arşivde görünür. Gün bitince bu alan boşalır.</p>
     <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)">
       <div class="section-lbl" style="margin-bottom:10px">🗂️ Ödev &amp; Not Arşivi <span id="hwarc-count" style="color:var(--muted);font-weight:700;text-transform:none;letter-spacing:0"></span></div>
+      <div style="display:flex;gap:7px;margin-bottom:10px;align-items:center">
+        <input id="hwarc-search" type="search" autocomplete="off" placeholder="Ödev, öğretmen notu veya tarih ara…" oninput="renderHwArchive0()" style="flex:1;min-width:0;margin:0">
+        <button type="button" onclick="clearHwArchiveSearch()" title="Aramayı temizle" style="padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text2);font-weight:700;cursor:pointer">Temizle</button>
+      </div>
       <div id="hwarc-list" style="max-height:420px;overflow-y:auto;padding-right:2px"></div>
     </div>
     <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)">
@@ -6386,9 +6390,16 @@ function renderHwArchive(){
   try{renderHwMonthly();}catch(e){console.warn('hwmonthly',e);}
   renderHwArchive0();
 }
+function clearHwArchiveSearch(){
+  const input=document.getElementById('hwarc-search');
+  if(input)input.value='';
+  renderHwArchive0();
+  if(input)input.focus();
+}
 function renderHwArchive0(){
   const el=document.getElementById('hwarc-list');if(!el)return;
   const cnt=document.getElementById('hwarc-count');
+  const query=(document.getElementById('hwarc-search')?.value||'').trim().toLocaleLowerCase('tr-TR');
   const items0=Object.entries(notesLogData||{})
     .filter(([k,l])=>l&&l.date&&(l.hw||l.gr))
     .map(([k,l])=>({k,date:l.date,time:l.time||'',hw:l.hw||'',gr:l.gr||''}));
@@ -6398,18 +6409,23 @@ function renderHwArchive0(){
     const c=byDate[it.date];
     if(!c||(it.time||'')>(c.time||'')||((it.time||'')===(c.time||'')&&it.k===it.date))byDate[it.date]=it;
   });
-  const items=Object.values(byDate).sort((a,b)=>b.date.localeCompare(a.date));
-  if(cnt)cnt.textContent=items.length?'('+items.length+' kayıt)':'';
+  const allItems=Object.values(byDate).sort((a,b)=>b.date.localeCompare(a.date));
+  const items=query?allItems.filter(it=>{
+    const d=new Date(it.date+'T12:00:00');
+    const dateText=d.getDate()+' '+(MONTHS[d.getMonth()]||'')+' '+d.getFullYear()+' '+HW_DAYS[d.getDay()];
+    return [it.hw,it.gr,it.date,dateText,it.time].join(' ').toLocaleLowerCase('tr-TR').includes(query);
+  }):allItems;
+  if(cnt)cnt.textContent=query?'('+items.length+'/'+allItems.length+' sonuç)':'('+allItems.length+' kayıt)';
   if(!items.length){
-    el.innerHTML='<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;font-weight:700;background:var(--bg);border-radius:10px">Henüz kaydedilmiş ödev/not yok.</div>';
+    el.innerHTML='<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;font-weight:700;background:var(--bg);border-radius:10px">'+(query?'Aramanızla eşleşen ödev veya not bulunamadı.':'Henüz kaydedilmiş ödev/not yok.')+'</div>';
     return;
   }
   const today=todays();
-  el.innerHTML=items.map(it=>{
+  el.innerHTML=items.map((it,index)=>{
     const d=new Date(it.date+'T12:00:00');
     const dl=d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' · '+HW_DAYS[d.getDay()];
     const isToday=it.date===today;
-    const latest=it===items[0];
+    const latest=!query&&index===0;
     return '<div style="background:'+(latest?'#f5f6fb':'var(--bg)')+';border:1px solid '+(latest?'#b4bddb':'var(--border)')+';border-radius:12px;padding:10px 12px;margin-bottom:8px">'+
       (latest?'<div style="font-size:10px;font-weight:700;color:#2f3f73;margin-bottom:4px">⭐ EN SON KAYDEDİLEN</div>':'')+
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">'+
