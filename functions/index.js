@@ -207,7 +207,7 @@ exports.getApplicationQuote = onCall({ region: REGION, enforceAppCheck: true }, 
 });
 
 const ALLOWED_DAYS = new Set(["Pazartesi","Salı","Çarşamba","Perşembe","Cuma"]);
-function validClock(value) { return /^([01]\\d|2[01]):[0-5]\\d$/.test(value) && value <= "21:20"; }
+function validClock(value) { return typeof value === "string" && /^([01]\d|2[01]):[0-5]\d$/.test(value) && value <= "21:20"; }
 function slotKey(slot) { return slot.day + "_" + slot.start.replace(":",""); }
 
 exports.saveWeeklyAvailability = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
@@ -221,7 +221,7 @@ exports.saveWeeklyAvailability = onCall({ region: REGION, enforceAppCheck: true 
     const day = cleanText(raw?.day, 20), start = cleanText(raw?.start, 5), duration = Number(raw?.duration);
     if (!ALLOWED_DAYS.has(day) || !validClock(start) || ![10,20,30,40].includes(duration)) throw new HttpsError("invalid-argument", "Gün, başlangıç saati veya ders süresi geçersiz.");
     const [hh,mm] = start.split(":").map(Number), startMinutes = hh*60+mm, endMinutes = startMinutes+duration;
-    if (endMinutes > 21*60+20) throw new HttpsError("invalid-argument", "Ders 21:20'den sonra bitemez.");
+    // 21:20 is the latest permitted lesson START, not the lesson end time.
     const key = slotKey({day,start});
     if (seen.has(key)) throw new HttpsError("already-exists", "Aynı gün ve başlangıç saati birden fazla eklenemez.");
     const dayIntervals = intervalsByDay.get(day) || [];
