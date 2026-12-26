@@ -1,6 +1,6 @@
 {
   "rules": {
-    ".read": false,
-    ".write": false
+    ".read": "auth != null && auth.token.email === 'gilter74@gmail.com' && auth.token.email_verified === true",
+    ".write": "auth != null && auth.token.email === 'gilter74@gmail.com' && auth.token.email_verified === true"
   }
 }
