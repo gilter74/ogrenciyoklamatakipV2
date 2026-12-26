@@ -47,10 +47,15 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
     </div>
     <h3 class="section-title">2. Veli / iletişim bilgileri</h3>
     <div class="form-grid">
-      <div class="field"><label for="parentName">Veli adı soyadı <span class="required">*</span></label><input id="parentName" name="parentName" autocomplete="name" required maxlength="100"></div>
-      <div class="field"><label for="parentPhone">Veli telefon <span class="required">*</span></label><input id="parentPhone" name="parentPhone" type="tel" autocomplete="tel" required maxlength="25"></div>
-      <div class="field"><label for="parentEmail">Veli e-posta <span class="required">*</span></label><input id="parentEmail" name="parentEmail" type="email" autocomplete="email" required maxlength="120"></div>
-      <div class="field"><label for="relation">Öğrenciye yakınlığı</label><select id="relation" name="relation"><option value="">Seçiniz</option><option>Anne</option><option>Baba</option><option>Yasal veli</option><option>Diğer</option></select></div>
+      <div class="field"><label for="parentName">1. veli adı soyadı <span class="required">*</span></label><input id="parentName" name="parentName" autocomplete="name" required maxlength="100"></div>
+      <div class="field"><label for="parentPhone">1. veli telefon <span class="required">*</span></label><input id="parentPhone" name="parentPhone" type="tel" autocomplete="tel" required maxlength="25"></div>
+      <div class="field"><label for="parentEmail">1. veli e-posta <span class="required">*</span></label><input id="parentEmail" name="parentEmail" type="email" autocomplete="email" required maxlength="120"></div>
+      <div class="field"><label for="relation">1. velinin öğrenciye yakınlığı</label><select id="relation" name="relation"><option value="">Seçiniz</option><option>Anne</option><option>Baba</option><option>Yasal veli</option><option>Diğer</option></select></div>
+      <div class="field"><label for="secondParentName">2. veli adı soyadı</label><input id="secondParentName" name="secondParentName" maxlength="100" autocomplete="off"></div>
+      <div class="field"><label for="secondParentPhone">2. veli telefon</label><input id="secondParentPhone" name="secondParentPhone" type="tel" maxlength="25" autocomplete="off"></div>
+      <div class="field"><label for="emergencyName">Acil durumda aranacak yakının adı soyadı</label><input id="emergencyName" name="emergencyName" maxlength="100" autocomplete="off"></div>
+      <div class="field"><label for="emergencyPhone">Acil durumda aranacak yakının telefonu</label><input id="emergencyPhone" name="emergencyPhone" type="tel" maxlength="25" autocomplete="off"></div>
+      <div class="field full"><span class="hint">2. veli ve acil durumda aranacak kişi bilgileri isteğe bağlıdır. Bu kişiler için e-posta adresi istenmez.</span></div>
     </div>
     <h3 class="section-title">3. Eğitim tercihleri</h3>
     <div class="form-grid">
@@ -68,10 +73,29 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
       <div class="field"><label for="programLength">Başvuru dönemi</label><select id="programLength" name="programLength"><option value="1">1 aylık program</option><option value="3">3 aylık program (yeni sistem yürürlük tarihinden itibaren)</option><option value="6">6 aylık program (yeni sistem yürürlük tarihinden itibaren)</option></select></div>
     </div>
     <div class="notice">Ders günü ve saati başvuru sırasında kesinleşmez. Kurum; ders programı, kontenjan ve öğretmen uygunluğunu kontrol eder. Gerekirse sizinle iletişime geçerek alternatif zaman önerir. Ücret, KDV ve uygulanabilecek indirim bilgisi kurum onayında yazılı olarak bildirilir.</div>
-    <h3 class="section-title">5. Onay ve imza</h3>
-    <div style="display:grid;gap:12px">
-      <label class="checkline"><input type="checkbox" id="terms" required><span><strong>Ödeme ve ders işleyiş koşullarını</strong> okuduğumu, başvuru bilgilerimin doğru olduğunu ve kurumun başvuruyu inceleyip onaylayacağını kabul ediyorum. <span class="required">*</span></span></label>
-      <label class="checkline"><input type="checkbox" id="privacy" required><span>Kişisel verilerimin başvuru ve kayıt sürecinin yürütülmesi amacıyla işlenmesine ilişkin bilgilendirmeyi okudum. <span class="required">*</span></span></label>
+    <h3 class="section-title">5. Koşullar, bilgilendirme ve imza</h3>
+    <div class="notice">Onay kutularını işaretlemeden önce aşağıdaki bağlantılara tıklayarak metinleri açıp okuyabilirsiniz. Metinler şu anda hazırlık taslağıdır; canlı başvurular açılmadan önce işletme uygulamaları ve KVKK yükümlülükleri bakımından son kontrolü yapılacaktır.</div>
+    <details class="notice" style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:#263550">Ödeme ve ders işleyiş koşullarını görüntüle</summary>
+      <div style="padding-top:12px">
+        <p><strong>1. Başvurunun niteliği:</strong> Bu form ön başvurudur. Başvuru gönderilmesi tek başına kesin kayıt veya belirli bir ders saati garantisi oluşturmaz. Kesin kayıt, ders programı ve kontenjan kontrolü sonrasında kurum onayıyla tamamlanır.</p>
+        <p><strong>2. Program ve ders planı:</strong> Aylık program 4 haftalık plan üzerinden düzenlenir. Haftalık ders sıklığı ve ders süresi, kurumun yazılı teklifinde ve öğrenci programında belirtilir. Ders günü ve saati kurum onayıyla kesinleşir.</p>
+        <p><strong>3. Ücret ve ödeme:</strong> Aylık ücret, KDV bilgisi, ödeme günü ve varsa indirim başvuruya özel olarak kurum tarafından yazılı bildirilir. Ay başladıktan sonra en az bir derse katılım gerçekleşmişse ilgili ayın aylık program ücreti tam olarak uygulanır. Ödeme ve gecikme koşulları, kayıt tarihinde geçerli program metni/sözleşmesinde gösterilir.</p>
+        <p><strong>4. İndirimler:</strong> İndirim ancak kurumun yazılı teklifinde belirtilmişse geçerlidir. 1 Şubat 2027 itibarıyla yürürlüğe girecek sistemde, uygun ödeme koşulları sağlandığında 1–5. gün %7, 6–10. gün %4 erken ödeme indirimi; 11–20. gün normal ödeme uygulanır. İndirim taahhüt edilen ödeme gününde ödeme yapılmasına bağlıdır; toplam indirim üst sınırı %10'dur. Bu tarih öncesindeki kayıt ve ödemelere eski sistem koşulları uygulanır.</p>
+        <p><strong>5. Ders saatinin kesinleşmesi:</strong> Tercih edilen gün/saat talep niteliğindedir. Kurum; öğretmen, kontenjan ve mevcut ders programını kontrol ederek onaylar veya alternatif zaman için veliyle iletişime geçer.</p>
+        <p><strong>6. İletişim ve belge:</strong> Başvuru sürecine ilişkin bilgilendirmeler, başvuruda verilen veli iletişim bilgileri üzerinden yapılır. Kesin kayıt koşulları ve varsa sözleşme, onay aşamasında ayrıca paylaşılır.</p>
+        <p><strong>7. İptal, telafi ve özel durumlar:</strong> Bu konulardaki kesin hükümler, kayıt tarihinde veliye sunulup kabul ettirilen güncel kurum sözleşmesinde yer alır. Bu ön bilgilendirme tek başına sözleşmenin yerine geçmez.</p>
+      </div>
+    </details>
+    <details class="notice" style="margin-top:10px"><summary style="cursor:pointer;font-weight:750;color:#263550">Kişisel verilerin korunması bilgilendirmesini görüntüle</summary>
+      <div style="padding-top:12px">
+        <p>Başvuru formunda paylaşılan öğrenci, veli ve iletişim bilgileri; başvurunun değerlendirilmesi, veliyle iletişim kurulması, ders planlaması ve kayıt işlemlerinin yürütülmesi amaçlarıyla işlenmek üzere talep edilmektedir.</p>
+        <p>Bilgiler yalnızca bu amaçlar için gerekli yetkili kişiler ve hizmet sağlayıcılarla, ilgili mevzuatın izin verdiği ölçüde paylaşılmalıdır. Verilere erişim yetkisi sınırlandırılmalı; saklama süresi, silme/imha yöntemi, veri sorumlusu iletişim bilgileri, ilgili kişi hakları ve varsa yurt dışına aktarım koşulları kurumun yayımlayacağı nihai aydınlatma metninde açıkça belirtilmelidir.</p>
+        <p><strong>Önemli:</strong> Bu bölüm henüz nihai KVKK aydınlatma metni değildir. Veri sorumlusu bilgileri, iletişim kanalı, saklama süreleri ve kullanılan altyapı/hizmet sağlayıcılar doğrulanarak yayından önce tamamlanmalıdır. Aydınlatma yükümlülüğü, açık rıza gerekiyorsa ondan ayrı yürütülmelidir.</p>
+      </div>
+    </details>
+    <div style="display:grid;gap:12px;margin-top:14px">
+      <label class="checkline"><input type="checkbox" id="terms" required><span><strong>Ödeme ve ders işleyiş koşullarını</strong> açıp okuduğumu, başvuru bilgilerimin doğru olduğunu ve bu işlemin ön başvuru olduğunu kabul ediyorum. <span class="required">*</span></span></label>
+      <label class="checkline"><input type="checkbox" id="privacy" required><span>Kişisel verilerimin işlenmesine ilişkin bilgilendirme metnini açıp okudum. <span class="required">*</span></span></label>
       <div class="field"><label for="signerName">İmza sahibinin adı soyadı <span class="required">*</span></label><input id="signerName" name="signerName" required maxlength="100" autocomplete="name"></div>
       <div class="field"><span class="group-label">Veli / başvuru sahibi imzası <span class="required">*</span></span><div class="signature-wrap"><canvas id="signature" aria-label="Parmak veya fare ile imza alanı"></canvas><div class="signature-tools"><span class="hint" id="signature-state">İmzanızı kutu içine çizin.</span><button type="button" id="clear-signature">İmzayı temizle</button></div></div></div>
     </div>
