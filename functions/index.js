@@ -2,6 +2,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getDatabase, ServerValue } = require("firebase-admin/database");
 const { logger } = require("firebase-functions");
+const { createHash } = require("crypto");
 
 initializeApp({
   databaseURL: "https://rockjazz-onlinekayit-default-rtdb.europe-west1.firebasedatabase.app"
@@ -106,6 +107,62 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
     audit: [{ action: "application_submitted", actor: "applicant", at: ServerValue.TIMESTAMP }] });
   logger.info("Online application received", { applicationId: ref.key, language: application.submittedLanguage });
   return { applicationId: ref.key, status: "new_application" };
+});
+
+
+/**
+ * Renewal requests are deliberately stored separately from active student data.
+ * A renewal token is a random, single-use secret; only its SHA-256 hash is stored.
+ * Token issuance/verification delivery must be completed by an authenticated admin
+ * workflow before this callable can be used in production.
+ */
+exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const data = request.data || {};
+  const token = cleanText(data.renewalToken, 256);
+  if (token.length < 32) throw new HttpsError("invalid-argument", "Yenileme bağlantısı geçersiz.");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const tokenRef = db.ref("renewalTokens/" + tokenHash);
+  const tokenSnap = await tokenRef.get();
+  if (!tokenSnap.exists()) throw new HttpsError("permission-denied", "Yenileme bağlantısı geçersiz veya süresi dolmuş.");
+  const tokenRecord = tokenSnap.val() || {};
+  if (tokenRecord.usedAt || tokenRecord.revokedAt || !tokenRecord.studentId ||
+      !tokenRecord.expiresAt || Number(tokenRecord.expiresAt) < Date.now()) {
+    throw new HttpsError("failed-precondition", "Yenileme bağlantısı kullanılmış veya süresi dolmuş.");
+  }
+  const changes = data.changes;
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+    throw new HttpsError("invalid-argument", "Yenileme bilgileri geçersiz.");
+  }
+  const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime","branch","lessonDuration","weeklyLessons","paymentDay","notes"];
+  const sanitized = {};
+  for (const field of allowedFields) {
+    if (changes[field] !== undefined) sanitized[field] = cleanText(changes[field], field === "notes" ? 700 : 150);
+  }
+  if (!sanitized.parentName || !sanitized.parentPhone || !sanitized.parentEmail ||
+      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(sanitized.parentEmail)) {
+    throw new HttpsError("invalid-argument", "Veli adı, telefonu ve geçerli e-posta adresi zorunludur.");
+  }
+  // Atomically consume the one-time token and attach the pending request to it.
+  const applicationRef = db.ref("renewalApplications").push();
+  const pending = {
+    studentId: tokenRecord.studentId,
+    applicationType: "renewal",
+    status: "awaiting_admin_approval",
+    changes: sanitized,
+    createdAt: ServerValue.TIMESTAMP,
+    updatedAt: ServerValue.TIMESTAMP,
+    audit: [{ action: "renewal_submitted", actor: "parent", at: ServerValue.TIMESTAMP }]
+  };
+  const transaction = await tokenRef.transaction(current => {
+    if (!current || current.usedAt || current.revokedAt ||
+        !current.expiresAt || Number(current.expiresAt) < Date.now() ||
+        current.studentId !== tokenRecord.studentId) return;
+    return { ...current, usedAt: Date.now(), renewalApplicationId: applicationRef.key };
+  }, undefined, false);
+  if (!transaction.committed) throw new HttpsError("already-exists", "Bu yenileme bağlantısı daha önce kullanılmış veya artık geçerli değil.");
+  await applicationRef.set(pending);
+  logger.info("Renewal request received", { renewalApplicationId: applicationRef.key });
+  return { applicationId: applicationRef.key, status: "awaiting_admin_approval" };
 });
 
 exports.listApplications = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
