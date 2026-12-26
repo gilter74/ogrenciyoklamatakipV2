@@ -173,7 +173,7 @@ async function loadApplications(){
       const meta=document.createElement("div");meta.className="app-meta";meta.textContent="Yenileme · "+statusLabel(item.status)+" · "+dateLabel(item.createdAt);
       b.append(title,meta);b.addEventListener("click",async()=>{
         try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;
-          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;\n          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;
+          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;
           $("detailTitle").textContent="Kayıt yenileme — "+(a.changes?.parentName||"Veli");
           $("detailStatus").textContent=statusLabel(a.status);
           $("detailMeta").textContent="Mevcut öğrenci ID: "+a.studentId+" · Başvuru no: "+a.id+" · "+dateLabel(a.createdAt);
