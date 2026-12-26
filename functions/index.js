@@ -336,7 +336,7 @@ exports.createRenewalLink = onCall({ region: REGION, enforceAppCheck: true }, as
     action: "renewal_link_created", studentId, actor: adminUid,
     createdAt: ServerValue.TIMESTAMP, expiresAt
   });
-  const link = "https://gilter74.github.io/ogrenciyoklamatakipV2/online-kayit/?renew=" + encodeURIComponent(rawToken);
+  const link = "https://rockjazz-onlinekayit.web.app/?renew=" + encodeURIComponent(rawToken);
   return { link, expiresAt, expiresInHours: 24 };
 });
 
