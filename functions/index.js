@@ -94,6 +94,19 @@ function validateApplication(data) {
     },
     status: "new_application", applicationType: "new", signatureData,
     termsVersion: cleanText(data.termsVersion, 40), privacyNoticeVersion: cleanText(data.privacyNoticeVersion, 40),
+    termsText: cleanText(data.termsText, 30000),
+    priceQuote: (() => {
+      const q = data.priceQuote && typeof data.priceQuote === "object" ? data.priceQuote : null;
+      if (!q) return null;
+      const gross = Number(q.gross), net = Number(q.net), discountRate = Number(q.discountRate);
+      if (![gross,net,discountRate].every(Number.isFinite) || gross <= 0 || net <= 0 ||
+          ![0,4,7].includes(discountRate) || net > gross || Number(q.paymentDay) !== Number(paymentDay)) return null;
+      return { branch: cleanText(q.branch,60), duration: cleanText(q.duration,3),
+        weekly: cleanText(q.weekly,1), monthly: cleanText(q.monthly,3),
+        vatIncluded: q.vatIncluded === true, vatRate: Number(q.vatRate) || 0,
+        gross, discountRate, net, paymentDay: Number(q.paymentDay),
+        tariffVersion: cleanText(q.tariffVersion,80), quoteStatus: "provisional_client_quote" };
+    })(),
     consent: { termsAccepted: data.termsAccepted === true, privacyNoticeRead: data.privacyNoticeRead === true }
   };
 }
@@ -102,6 +115,7 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
   const application = validateApplication(request.data);
   if (!application.consent.termsAccepted || !application.consent.privacyNoticeRead) throw new HttpsError("failed-precondition", "Gerekli bilgilendirme ve kabul alanları tamamlanmalı.");
   if (!application.termsVersion || !application.privacyNoticeVersion) throw new HttpsError("failed-precondition", "Koşul ve bilgilendirme metni sürümleri belirtilmeli.");
+  if (!application.termsText || application.termsText.length < 500) throw new HttpsError("failed-precondition", "Başvuru tarihinde geçerli çalışma koşullarının tam metni eksik.");
   const ref = db.ref("applications").push();
   await ref.set({ ...application, createdAt: ServerValue.TIMESTAMP, updatedAt: ServerValue.TIMESTAMP,
     audit: [{ action: "application_submitted", actor: "applicant", at: ServerValue.TIMESTAMP }] });
