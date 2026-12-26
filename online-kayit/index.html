@@ -74,10 +74,10 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
     <div class="notice" id="price-preview" aria-live="polite"><strong>Ücret bilgisi</strong><div id="price-preview-body">Branş, ders süresi ve haftalık ders sayısını seçtiğinizde ücret burada hesaplanır.</div></div>
     <h3 class="section-title">4. Ödeme taahhüdü ve bilgilendirme</h3>
     <div class="form-grid">
-      <div class="field"><label for="paymentDay">Ödeme taahhüt günü <span class="required">*</span></label><select id="paymentDay" name="paymentDay" required><option value="">Gün seçiniz</option><option value="1">Ayın 1'i</option><option value="5">Ayın 5'i</option><option value="10">Ayın 10'u</option><option value="15">Ayın 15'i</option><option value="20">Ayın 20'si</option></select><span class="hint">Kesin ücret ve varsa indirim, kurumun onaylı program teklifinde bildirilir.</span></div>
+      <div class="field"><label for="paymentDay">Ödeme taahhüt günü <span class="required">*</span></label><select id="paymentDay" name="paymentDay" required><option value="">Gün seçiniz</option><option value="1">Ayın 1'i</option><option value="5">Ayın 5'i</option><option value="10">Ayın 10'u</option><option value="15">Ayın 15'i</option><option value="20">Ayın 20'si</option></select><span class="hint">Ödeme gününü seçtiğinizde KDV dâhil ücret ve uygulanabilecek indirim otomatik hesaplanır.</span></div>
       <div class="field"><label for="programLength">Başvuru dönemi</label><select id="programLength" name="programLength"><option value="1">1 aylık program</option><option value="3">3 aylık program (yeni sistem yürürlük tarihinden itibaren)</option><option value="6">6 aylık program (yeni sistem yürürlük tarihinden itibaren)</option></select></div>
     </div>
-    <div class="notice">Ders günü ve saati başvuru sırasında kesinleşmez. Kurum; ders programı, kontenjan ve öğretmen uygunluğunu kontrol eder. Gerekirse sizinle iletişime geçerek alternatif zaman önerir. Ücret, KDV ve uygulanabilecek indirim bilgisi kurum onayında yazılı olarak bildirilir.</div>
+    <div class="notice">Ders günü ve saati başvuru sırasında kesinleşmez. Kurum; ders programı, kontenjan ve öğretmen uygunluğunu kontrol eder. Gerekirse sizinle iletişime geçerek alternatif zaman önerir. Ücret, KDV ve varsa indirim bilgisi; branş, ders süresi, haftalık ders sayısı ve ödeme günü seçildiğinde otomatik hesaplanarak ekranda gösterilir.</div>
     <h3 class="section-title">5. Koşullar, bilgilendirme ve imza</h3>
     <div class="notice">Onay kutularını işaretlemeden önce aşağıdaki bağlantılara tıklayarak metinleri açıp okuyabilirsiniz. Metinler şu anda hazırlık taslağıdır; canlı başvurular açılmadan önce işletme uygulamaları ve KVKK yükümlülükleri bakımından son kontrolü yapılacaktır.</div>
     <details class="notice" style="margin-top:12px"><summary style="cursor:pointer;font-weight:750;color:#263550">🎓 ROCKJAZZ – 11 TEMEL ÇALIŞMA KURALI (TAM METİN)</summary>
@@ -399,7 +399,9 @@ import { appCheckReady, getAvailableLessonSlots, reserveLessonSlots, getPublicTa
     const discount=newRulesActive?(day>=1&&day<=5?7:day>=6&&day<=10?4:0):0;
     const payable=gross*(1-discount/100);
     const lessonText=selected.branch.kategori==='ai'?'24 derslik program':selected.monthly+' ders/ay';
-    pricePreview.innerHTML='<div><b>'+money(gross)+'</b> / ay · KDV '+(meta.kdvDahil?'dâhil':'hariç')+'</div><div>'+selected.duration+' dakika · '+lessonText+'</div><div>Ödeme taahhüt günü: '+(day?day+'. gün':'henüz seçilmedi')+'</div><div>İndirim: '+(discount?('%'+discount):'%0')+(newRulesActive?'':' (yeni indirim sistemi 1 Şubat 2027’de başlar)')+'</div><div style="font-size:1.08em;margin-top:6px"><b>İndirim sonrası tahmini tutar: '+money(payable)+'</b></div><small>Kesin ücret kurum onayıyla belirlenir.</small>';
+    const vatPart=meta.kdvDahil?gross*Number(meta.kdvOrani||20)/(100+Number(meta.kdvOrani||20)):gross*Number(meta.kdvOrani||20)/100;
+    const discountAmount=gross-payable;
+    pricePreview.innerHTML='<div><b>Aylık liste ücreti: '+money(gross)+'</b> · '+(meta.kdvDahil?'KDV dâhil':'KDV hariç')+'</div><div>'+selected.duration+' dakika · '+lessonText+'</div><div>KDV ('+Number(meta.kdvOrani||20)+'%): '+money(vatPart)+'</div><div>Ödeme taahhüt günü: '+(day?day+'. gün':'henüz seçilmedi')+'</div><div>Uygulanan indirim: '+(discount?('%'+discount):'%0')+' · İndirim tutarı: '+money(discountAmount)+(newRulesActive?'':' (yeni indirim sistemi 1 Şubat 2027’de başlar)')+'</div><div style="font-size:1.08em;margin-top:6px"><b>Ödenecek aylık tutar: '+money(payable)+'</b></div><small>Bu hesap, seçilen tarife ve ödeme taahhüt gününe göre otomatik ön bilgilendirmedir.</small>';
     if(appCheckReady&&day){
       getApplicationQuote({branch:branchSelect.value,lessonDuration:durationSelect.value,weeklyLessons:weeklySelect.value,paymentDay:String(day)})
         .then(result=>{
@@ -482,7 +484,7 @@ import { appCheckReady, getAvailableLessonSlots, reserveLessonSlots, getPublicTa
         input.addEventListener("change",()=>{
           const chosen=[...slotHost.querySelectorAll('input[type="checkbox"]:checked')];
           if(chosen.length>weekly){input.checked=false;document.getElementById("slotReservationStatus").textContent="Haftalık ders sayınız kadar saat seçebilirsiniz.";return;}
-          selectedSlotIds=chosen.map(x=>x.value);reserveButton.disabled=selectedSlotIds.length!==weekly||!!activeReservationId;
+          selectedSlotIds=chosen.map(x=>x.value);reserveButton.disabled=selectedSlotIds.length!==weekly||!!activeReservationId;updatePricePreview();
         });
         const text=document.createElement("span");text.textContent=slot.day+" · "+slot.start+" ("+slot.duration+" dk)";
         label.append(input,text);slotHost.append(label);
@@ -495,7 +497,7 @@ import { appCheckReady, getAvailableLessonSlots, reserveLessonSlots, getPublicTa
     reserveButton.disabled=true;const info=document.getElementById("slotReservationStatus");info.textContent="Saatler rezerve ediliyor…";
     try{
       const result=await reserveLessonSlots({branch:branchSelect.value,duration:Number(durationSelect.value),slotIds:selectedSlotIds});
-      activeReservationId=result.data.reservationId;
+      activeReservationId=result.data.reservationId;updatePricePreview();
       document.getElementById("reservationId").value=activeReservationId;
       document.getElementById("selectedSlotIds").value=JSON.stringify(selectedSlotIds);
       const chosen=selectedSlotIds.map(id=>availableSlotCache.find(s=>s.id===id)).filter(Boolean);
