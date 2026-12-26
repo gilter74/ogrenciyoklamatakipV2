@@ -23,3 +23,5 @@ jobs:
       - name: Run project lint
         run: npm run lint
         working-directory: functions
+      - name: Validate registration pages and security gates
+        run: node scripts/check-online-kayit.mjs
