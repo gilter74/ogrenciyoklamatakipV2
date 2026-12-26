@@ -374,7 +374,7 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
       termsVersion:TERMS_VERSION,privacyNoticeVersion:PRIVACY_NOTICE_VERSION
     };
   }
-  form.addEventListener('submit',e=>{
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
     status.className='status show error';
     if(!form.reportValidity()){status.textContent='Lütfen zorunlu alanları kontrol edin.';return;}
@@ -391,9 +391,26 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
       status.textContent='Bilgiler, imza ve onaylar kontrol edildi. Güvenli başvuru gönderimi henüz açılmadı; bu aşamada hiçbir kişisel veri sunucuya gönderilmedi. Kurumun nihai KVKK metni, koşul sürümleri ve Firebase App Check yapılandırması tamamlanınca gönderim etkinleştirilecektir.';
       return;
     }
-    // Intentionally no client-side database write. The enabled path will call
-    // only the server-validated submitApplication callable after deployment.
-    status.textContent='Güvenli gönderim yapılandırması tamamlanmadı.';
+    if(!appCheckReady){
+      status.textContent='Güvenli gönderim açılamadı: Firebase App Check yapılandırması eksik.';
+      return;
+    }
+    const submitButton=form.querySelector('button[type="submit"]');
+    submitButton.disabled=true;
+    status.className='status show info';
+    status.textContent='Başvurunuz güvenli bağlantı üzerinden gönderiliyor…';
+    try{
+      const result=await submitApplication(payload);
+      status.className='status show ok';
+      status.textContent='Ön başvurunuz alındı. Başvuru numaranız: '+String(result.data?.applicationId||'')+'. Kayıt işleminiz kurum yönetiminin onayından sonra kesinleşecektir.';
+      form.reset();
+    }catch(error){
+      console.error('RockJazz başvuru gönderim hatası:',error);
+      status.className='status show error';
+      status.textContent=error.code==='functions/failed-precondition'?
+        (error.message||'Başvuru koşulları henüz karşılanmıyor. Lütfen kurumla iletişime geçin.'):
+        'Başvurunuz şu anda gönderilemedi. Bilgileriniz bu hata nedeniyle öğrenci kaydına aktarılmadı. Lütfen daha sonra tekrar deneyin.';
+    }finally{submitButton.disabled=false;}
   });
   form.addEventListener('reset',()=>{setTimeout(()=>{hasSignature=false;ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById('signature-state').textContent='İmzanızı kutu içine çizin.';status.className='status';status.textContent='';},0);});
 })();
