@@ -35,6 +35,9 @@ else fail("Weekly schedule must reject overlapping lessons");
 const clockValidator = backend.match(/function validClock\(value\) \{([^}]+)\}/)?.[1] || "";
 if (clockValidator.includes("/^([01]\\d|2[01]):[0-5]\\d$/") && clockValidator.includes('value <= "21:20"')) pass("Clock validation accepts real HH:MM values and caps lesson start at 21:20");
 else fail("Clock validation must use a working HH:MM regex and cap the start time at 21:20");
+const clockPattern = /^([01]\\d|2[01]):[0-5]\\d$/;
+if (clockPattern.test("09:00") && clockPattern.test("21:20") && !clockPattern.test("21:21")) pass("Clock boundary examples: 09:00 and 21:20 accepted; 21:21 rejected");
+else fail("Clock boundary examples failed");
 if (!backend.includes("endMinutes > 21*60+20")) pass("21:20 is treated as the latest lesson start, not the lesson end");
 else fail("A lesson starting at 21:20 must not be rejected because it ends later");
 
