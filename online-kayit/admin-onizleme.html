@@ -89,7 +89,7 @@ $("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme ba�
 </script>
 
 <script type="module">
-import { auth, functions } from "./firebase-config.js";
+import { auth, functions, appCheckReady } from "./firebase-config.js";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
@@ -197,6 +197,7 @@ onAuthStateChanged(auth,async user=>{
     if(token.claims.admin!==true){await signOut(auth);showLoggedOut();showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor.",true);return;}
     loginPanel.hidden=true; workspace.hidden=false; signOutButton.style.display="inline-block"; authBadge.textContent="YÖNETİCİ OTURUMU";
     if(ADMIN_LIVE_DATA_ENABLED){
+      if(!appCheckReady) throw new Error("Firebase App Check yapılandırılmamış; canlı başvuru erişimi kapalı tutuldu.");
       await loadApplications();
     }else{
       showAuthMessage("Kimlik doğrulandı. Canlı başvuru bağlantısı güvenlik kontrolleri tamamlanana kadar kapalı.");
