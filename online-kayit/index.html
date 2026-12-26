@@ -432,7 +432,17 @@ import { appCheckReady, submitApplication, getRenewalDetails, submitRenewalReque
       signerName:value('signerName'),signatureData:canvas.toDataURL('image/png'),
       termsAccepted:document.getElementById('terms').checked,
       privacyNoticeRead:document.getElementById('privacy').checked,
-      termsVersion:TERMS_VERSION,privacyNoticeVersion:PRIVACY_NOTICE_VERSION
+      termsVersion:TERMS_VERSION,privacyNoticeVersion:PRIVACY_NOTICE_VERSION,
+      termsText:document.querySelector('.rules-language[data-rules-lang="tr"]')?.innerText?.trim()||'',
+      priceQuote:(()=>{
+        const selected=selectedTariff();if(!selected||!tariffData)return null;
+        const meta=tariffData.meta||{};let gross=Number(selected.cat.fiyat);
+        if(meta.kdvDahil!==true)gross*=1+Number(meta.kdvOrani||20)/100;
+        gross=roundTo(gross,Number(meta.yuvarlama||0));
+        const day=Number(paymentDaySelect.value||0),active=new Date()>=new Date(2027,1,1);
+        const discount=active?(day>=1&&day<=5?7:day>=6&&day<=10?4:0):0;
+        return {branch:selected.branch.ad,duration:selected.duration,weekly:selected.weekly,monthly:selected.monthly,vatIncluded:meta.kdvDahil===true,vatRate:Number(meta.kdvOrani||20),gross,discountRate:discount,net:roundTo(gross*(1-discount/100),1),paymentDay:day,tariffVersion:meta.kaynak||meta.donem||'tarife-2027'};
+      })()
     };
   }
   form.addEventListener('submit',async e=>{
