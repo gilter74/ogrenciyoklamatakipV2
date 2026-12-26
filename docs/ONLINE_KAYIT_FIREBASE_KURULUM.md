@@ -153,3 +153,31 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - Veli ekranı App Check hazırsa yayınlanmış sunucu tarifesini alır. Başvuru sırasında fiyat yine sunucuda yeniden hesaplanır.
 - Bu yöntem canlı öğrenci Firebase'ine bağlanmaz; tarife aktarımı şu aşamada yönetici tarafından manuel JSON dışa/içe aktarımdır, otomatik eşitleme değildir.
 - Canlı yönetici işlemleri kapalı ve Firebase fonksiyonları dağıtılmamış olduğundan bu özellik kaynak kodunda hazırdır, henüz çalışır ortamda etkin değildir.
+
+
+## Son paket: ders kontenjanı, yenileme arşivi ve veli bildirim kuyruğu
+
+### Haftalık ders saatleri ve rezervasyon
+- Yönetici panelinde hafta içi açık ders başlangıç saatleri JSON listesiyle tanımlanır. Her satır gün, başlangıç saati ve ders süresini içerir.
+- Veli formu branş, ders süresi ve haftalık sıklık seçildikten sonra uygun saatleri sunucu fonksiyonundan alır.
+- Veli haftalık ders sayısı kadar farklı saat seçer ve 24 saatlik geçici rezervasyon talep eder.
+- Sunucu, tüm seçili saatleri tek bir Realtime Database transaction içinde kontrol edip birlikte rezerve eder; çakışmada tamamı reddedilir.
+- Başvuru gönderilince rezervasyonlar `pending_admin_approval` olur ve yönetici kararına kadar süresiz korunur. Onayda `confirmed`, ret durumunda `released` olur. Süresi dolmuş geçici rezervasyonlar yeni rezervasyona açık kabul edilir.
+- Bu ilk sürüm yeni öğrenci başvurusu için tasarlanmıştır. Kayıt yenilemede saat değişikliği için aynı canlı kontenjan/rezervasyon akışı ayrıca bağlanmalıdır.
+- Yönetici haftalık saat listesini kaydettiğinde listeyi tamamen değiştirir; canlıya geçmeden önce mevcut programdan doğru kontenjanlar hazırlanmalıdır.
+
+### Arşiv
+- Onaylı yenileme başvuruları da değiştirilemez arşiv anlık görüntüsü olarak kaydedilebilir.
+- Yeni kayıt ve yenileme arşivleri yönetici ekranında yazdırma/PDF çıktısı olarak hazırlanabilir.
+- PDF çıktısı tarayıcı yazdırma penceresinde oluşturulur; henüz Firebase Storage'a ikili PDF dosyası yüklenmez. Kalıcı sunucu PDF arşivi için Storage bucket, erişim kuralları, saklama politikası ve yükleme akışı ayrıca kurulmalıdır.
+
+### Veli bildirimleri
+- Yeni kayıt ve yenileme alındığında bildirim kuyruğuna hazır mesaj eklenir.
+- Yönetici başvuruyu incelemeye aldığında, onayladığında, düzeltme istediğinde veya reddettiğinde yeni bildirim kaydı oluşturulur.
+- Yönetici paneli mesajı kopyalama ve manuel gönderim sonrası işlendi işaretleme sağlar.
+- WhatsApp Business API veya e-posta sağlayıcısı henüz bağlanmamıştır; sistem kendiliğinden mesaj gönderdiğini iddia etmez.
+
+### Canlıya geçiş şartı
+- `LIVE_SUBMISSION_ENABLED=false` ve `ADMIN_LIVE_DATA_ENABLED=false` kapıları kapalı kalır.
+- App Check site anahtarı, Firebase Functions dağıtımı, yönetici custom claim, gerçek haftalık kontenjan, KVKK/koşul son metinleri ve uçtan uca testler tamamlanmadan açılmaz.
+- Mevcut öğrenci takip projesine, öğrenci kayıtlarına, ödeme geçmişine ve yoklamalara bağlantı/yazma yoktur.
