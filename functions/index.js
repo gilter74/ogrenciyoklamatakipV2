@@ -575,6 +575,26 @@ exports.archiveApplicationDocument = onCall({ region: REGION, enforceAppCheck: t
   return { archived: true, applicationId: id, archivedAt };
 });
 
+exports.archiveRenewalApplicationDocument = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid=requireAdmin(request), id=cleanText(request.data?.applicationId,100);
+  if(!id||id.includes("/")||id.includes("."))throw new HttpsError("invalid-argument","Yenileme başvurusu geçersiz.");
+  const snap=await db.ref("renewalApplications/"+id).get();
+  if(!snap.exists())throw new HttpsError("not-found","Yenileme başvurusu bulunamadı.");
+  const a=snap.val()||{};
+  if(a.status!=="approved")throw new HttpsError("failed-precondition","Yalnızca onaylı yenileme başvuruları arşivlenebilir.");
+  if(!a.signatureData||!a.termsText||!a.termsAccepted||!a.signerName)throw new HttpsError("failed-precondition","İmza veya kabul kanıtı eksik.");
+  const record={applicationId:id,applicationType:"renewal",documentType:"approved_renewal_and_terms_snapshot",
+    studentId:a.studentId,parentName:a.changes?.parentName||"",parentPhone:a.changes?.parentPhone||"",
+    parentEmail:a.changes?.parentEmail||"",changes:a.changes||{},baseSnapshot:a.baseSnapshot||{},
+    signerName:a.signerName,signatureData:a.signatureData,termsAccepted:a.termsAccepted,
+    termsText:a.termsText,termsVersion:a.termsVersion,privacyNoticeVersion:a.privacyNoticeVersion,
+    createdAt:a.createdAt||null,approvedAt:a.updatedAt||null,archivedAt:Date.now(),archivedBy:adminUid};
+  const result=await db.ref("applicationDocuments/renewal_"+id).transaction(current=>current?undefined:record);
+  if(!result.committed)throw new HttpsError("already-exists","Bu yenileme belgesi zaten arşivlenmiş.");
+  await db.ref("renewalApplications/"+id+"/audit").push({action:"renewal_document_archived",actor:adminUid,at:ServerValue.TIMESTAMP});
+  return {archived:true,applicationId:id,archivedAt:record.archivedAt};
+});
+
 exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
   const id = cleanText(request.data?.applicationId, 100);
