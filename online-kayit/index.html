@@ -164,8 +164,10 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
         <div class="field"><label>Tercih edilen hafta içi günü</label><select id="renewPreferredDay"><option value="">Değişiklik yok</option><option>Pazartesi</option><option>Salı</option><option>Çarşamba</option><option>Perşembe</option><option>Cuma</option></select></div>
         <div class="field"><label>Tercih edilen saat aralığı</label><select id="renewPreferredTime"><option value="">Değişiklik yok</option><option>09:00–12:00</option><option>12:00–15:00</option><option>15:00–18:00</option><option>18:00–21:20</option></select></div>
         <div class="field full"><label>Ek bilgi / değişiklik talebi</label><textarea id="renewNotes" maxlength="700"></textarea></div>
+        <div class="field full"><label>İmza sahibi ad soyad *</label><input id="renewSignerName" required maxlength="100"></div>
+        <div class="field full"><label>Veli imzası *</label><canvas id="renewSignature" width="900" height="150" style="width:100%;height:150px;border:1px solid #cbd5e1;border-radius:10px;touch-action:none;background:#fff"></canvas><small id="renewSignatureState">İmzanızı kutu içine çizin.</small><button type="button" class="secondary" id="clearRenewSignature">İmzayı temizle</button></div>
       </div>
-      <div class="checkline" style="margin-top:14px"><input id="renewConsent" type="checkbox" required><label for="renewConsent">Bilgilerimin kayıt yenileme başvurusu amacıyla iletilmesini ve kurum yönetiminin incelemesini kabul ediyorum.</label></div>
+      <div class="checkline" style="margin-top:14px"><input id="renewConsent" type="checkbox" required><label for="renewConsent">Kayıt yenileme talebimi, imzamı ve bilgileri kurum yönetimine iletmeyi; yürürlükteki çalışma kuralları ile KVKK bilgilendirmesini okuduğumu ve kabul ettiğimi onaylıyorum.</label></div>
       <div class="actions"><button class="primary" type="submit">Kayıt yenileme talebini gönder</button></div>
       <div id="renewStatus" class="status" role="status"></div>
     </form>
@@ -264,11 +266,20 @@ import { appCheckReady, getApplicationQuote, submitApplication, getRenewalDetail
         intro.textContent="Kişisel bağlantınız doğrulandı. Yalnızca değişen bilgileri güncelleyin. Mevcut öğrenci kaydınız, yönetici onayına kadar değiştirilmeyecektir.";
       }catch(error){intro.textContent=error.message||"Yenileme bağlantısı doğrulanamadı. RockJazz ile iletişime geçin.";}
     })();
+    const renewCanvas=document.getElementById("renewSignature"),renewCtx=renewCanvas.getContext("2d");
+    let renewDrawing=false,renewHasSignature=false,renewLast=null;
+    renewCtx.lineWidth=2.2;renewCtx.lineCap="round";renewCtx.lineJoin="round";renewCtx.strokeStyle="#17233d";
+    const renewPoint=e=>{const r=renewCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*renewCanvas.width/r.width,y:(e.clientY-r.top)*renewCanvas.height/r.height};};
+    renewCanvas.addEventListener("pointerdown",e=>{renewDrawing=true;renewLast=renewPoint(e);renewCanvas.setPointerCapture(e.pointerId);renewCtx.beginPath();renewCtx.moveTo(renewLast.x,renewLast.y);});
+    renewCanvas.addEventListener("pointermove",e=>{if(!renewDrawing)return;const p=renewPoint(e);renewCtx.lineTo(p.x,p.y);renewCtx.stroke();renewLast=p;renewHasSignature=true;document.getElementById("renewSignatureState").textContent="İmza alındı.";});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(n=>renewCanvas.addEventListener(n,()=>{renewDrawing=false;}));
+    document.getElementById("clearRenewSignature").addEventListener("click",()=>{renewCtx.clearRect(0,0,renewCanvas.width,renewCanvas.height);renewHasSignature=false;document.getElementById("renewSignatureState").textContent="İmzanızı kutu içine çizin.";});
     document.getElementById("renewal-form").addEventListener("submit",async e=>{
       e.preventDefault();
       const status=document.getElementById("renewStatus");
       if(!e.currentTarget.reportValidity())return;
       if(!document.getElementById("renewConsent").checked){status.className="status show error";status.textContent="Lütfen onay kutusunu işaretleyin.";return;}
+      if(!renewHasSignature){status.className="status show error";status.textContent="Lütfen veli imzasını ekleyin.";return;}
       if(!appCheckReady){status.className="status show error";status.textContent="Güvenli doğrulama hazır değil.";return;}
       const changes={
         parentName:document.getElementById("renewParentName").value.trim(),
@@ -276,7 +287,13 @@ import { appCheckReady, getApplicationQuote, submitApplication, getRenewalDetail
         parentEmail:document.getElementById("renewParentEmail").value.trim(),
         preferredDay:document.getElementById("renewPreferredDay").value,
         preferredTime:document.getElementById("renewPreferredTime").value,
-        notes:document.getElementById("renewNotes").value.trim()
+        notes:document.getElementById("renewNotes").value.trim(),
+        signerName:document.getElementById("renewSignerName").value.trim(),
+        signatureData:renewCanvas.toDataURL("image/png"),
+        termsAccepted:true,
+        termsVersion:"DRAFT-2026-12-26",
+        privacyNoticeVersion:"DRAFT-2026-12-26",
+        termsText:document.querySelector('.rules-language[data-rules-lang="tr"]')?.innerText?.trim()||""
       };
       const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
       status.className="status show info";status.textContent="Yenileme talebiniz güvenli şekilde gönderiliyor…";
@@ -285,6 +302,8 @@ import { appCheckReady, getApplicationQuote, submitApplication, getRenewalDetail
         status.className="status show ok";
         status.textContent="Yenileme talebiniz alındı. Başvuru numaranız: "+submitted.data.applicationId+". Mevcut öğrenci kaydınız yönetici onayına kadar değişmeyecektir.";
         e.currentTarget.reset();
+        renewCtx.clearRect(0,0,renewCanvas.width,renewCanvas.height);renewHasSignature=false;
+        document.getElementById("renewSignatureState").textContent="İmzanızı kutu içine çizin.";
       }catch(error){status.className="status show error";status.textContent=error.message||"Yenileme talebi gönderilemedi.";}
       finally{button.disabled=false;}
     });
