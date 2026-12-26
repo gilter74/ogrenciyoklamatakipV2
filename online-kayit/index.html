@@ -153,12 +153,28 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
 <section class="panel view" id="renew" aria-labelledby="renew-title">
   <button class="back" type="button" data-back>← Ana sayfaya dön</button><span class="tag">MEVCUT ÖĞRENCİ</span>
   <h2 id="renew-title">Kayıt yenileme</h2><p class="lead">Kayıt yenileme yalnızca RockJazz tarafından gönderilen kişiye özel, güvenli bağlantıyla yapılır.</p>
-  <div class="notice">Bu genel sayfadan öğrenci bilgisi sorgulanamaz. Size gönderilen kişisel yenileme bağlantısını kullanın. Bağlantınız yoksa RockJazz ile iletişime geçin.</div>
+  <div class="notice" id="renewIntro">Bu genel sayfadan öğrenci bilgisi sorgulanamaz. Size gönderilen kişisel yenileme bağlantısını kullanın. Bağlantınız yoksa RockJazz ile iletişime geçin.</div>
+  <div id="renewFormWrap" hidden>
+    <p class="lead" id="renewStudentSummary"></p>
+    <form id="renewal-form">
+      <div class="form-grid">
+        <div class="field"><label>Veli adı soyadı *</label><input id="renewParentName" required maxlength="100"></div>
+        <div class="field"><label>Veli telefonu *</label><input id="renewParentPhone" required maxlength="25"></div>
+        <div class="field full"><label>Veli e-posta *</label><input id="renewParentEmail" type="email" required maxlength="120"></div>
+        <div class="field"><label>Tercih edilen hafta içi günü</label><select id="renewPreferredDay"><option value="">Değişiklik yok</option><option>Pazartesi</option><option>Salı</option><option>Çarşamba</option><option>Perşembe</option><option>Cuma</option></select></div>
+        <div class="field"><label>Tercih edilen saat aralığı</label><select id="renewPreferredTime"><option value="">Değişiklik yok</option><option>09:00–12:00</option><option>12:00–15:00</option><option>15:00–18:00</option><option>18:00–21:20</option></select></div>
+        <div class="field full"><label>Ek bilgi / değişiklik talebi</label><textarea id="renewNotes" maxlength="700"></textarea></div>
+      </div>
+      <div class="checkline" style="margin-top:14px"><input id="renewConsent" type="checkbox" required><label for="renewConsent">Bilgilerimin kayıt yenileme başvurusu amacıyla iletilmesini ve kurum yönetiminin incelemesini kabul ediyorum.</label></div>
+      <div class="actions"><button class="primary" type="submit">Kayıt yenileme talebini gönder</button></div>
+      <div id="renewStatus" class="status" role="status"></div>
+    </form>
+  </div>
 </section>
 </main>
 <footer>© RockJazz • Online Kayıt Merkezi<br>Güvenli başvuru ve kayıt işlemleri</footer>
 <script type="module">
-import { appCheckReady, submitApplication } from "./firebase-config.js";
+import { appCheckReady, submitApplication, getRenewalDetails, submitRenewalRequest } from "./firebase-config.js";
 (function(){
   const translations={"ru":{"Online Kayıt Merkezi":"Онлайн-регистрация","Yeni bir başlangıç,":"Новое начало,","güzel bir gelişim.":"большие возможности.","RockJazz ailesine katılmak veya eğitimine kaldığın yerden devam etmek için kayıt işlemini başlat.":"Начните регистрацию, чтобы присоединиться к RockJazz или продолжить обучение.","Nasıl yardımcı olabiliriz?":"Чем мы можем помочь?","İşlem türünü seçerek devam edebilirsin.":"Выберите тип действия, чтобы продолжить.","Yeni Öğrenci Kaydı":"Регистрация нового ученика","RockJazz'da ilk kez eğitim alacak öğrenciler için ön başvuru.":"Предварительная заявка для новых учеников RockJazz.","Kayıt Yenileme":"Продление регистрации","Mevcut öğrencilerimizin kişiye özel bağlantıyla dönem işlemleri.":"Продление обучения по персональной ссылке.","Başvurular kurum yönetimi tarafından kontrol edilir. Ders günü ve saati, kurum onayı sonrasında kesinleşir.":"Заявки проверяются администрацией. День и время занятий подтверждаются после одобрения.","Yeni öğrenci ön başvurusu":"Предварительная заявка нового ученика","Lütfen bilgileri eksiksiz doldurun. Yıldızlı alanlar zorunludur.":"Пожалуйста, заполните все поля. Поля со звёздочкой обязательны.","1. Öğrenci bilgileri":"1. Данные ученика","Öğrencinin adı soyadı":"Имя и фамилия ученика","Doğum tarihi":"Дата рождения","Öğrenci telefon (varsa)":"Телефон ученика (если есть)","Öğrenci e-posta (varsa)":"Электронная почта ученика (если есть)","2. Veli / iletişim bilgileri":"2. Данные родителя / контактная информация","1. veli adı soyadı":"Имя и фамилия родителя 1","1. veli telefon":"Телефон родителя 1","1. veli e-posta":"Электронная почта родителя 1","1. velinin öğrenciye yakınlığı":"Кем приходится ученику родитель 1","2. veli adı soyadı":"Имя и фамилия родителя 2","2. veli telefon":"Телефон родителя 2","Acil durumda aranacak yakının adı soyadı":"Имя контактного лица на случай экстренной ситуации","Acil durumda aranacak yakının telefonu":"Телефон контактного лица","3. Eğitim tercihleri":"3. Пожелания по обучению","Branş":"Направление обучения","Ders süresi":"Продолжительность занятия","Haftalık ders sayısı":"Количество занятий в неделю","Tercih edilen hafta içi günü":"Предпочтительный будний день","Tercih edilen saat aralığı":"Предпочтительный временной интервал","İkinci gün tercihi (haftada 2–3 ders için)":"Второй день (для 2–3 занятий в неделю)","Ek not / özel talep":"Дополнительные примечания / пожелания","4. Ödeme taahhüdü ve bilgilendirme":"4. Обязательство по оплате и информация","Ödeme taahhüt günü":"Обязательная дата оплаты","Başvuru dönemi":"Период обучения","5. Koşullar, bilgilendirme ve imza":"5. Условия, информация и подпись","İmza sahibinin adı soyadı":"Имя и фамилия подписывающего","Veli / başvuru sahibi imzası":"Подпись родителя / заявителя","Ön başvuruyu kontrol et":"Проверить предварительную заявку","Formu temizle":"Очистить форму","Ana sayfaya dön":"Вернуться на главную","Kayıt yenileme":"Продление регистрации","Bu genel sayfadan öğrenci bilgisi sorgulanamaz. Size gönderilen kişisel yenileme bağlantısını kullanın. Bağlantınız yoksa RockJazz ile iletişime geçin.":"На этой странице нельзя искать данные ученика. Используйте персональную ссылку для продления. Если ссылки нет, свяжитесь с RockJazz.","İmzanızı kutu içine çizin.":"Поставьте подпись в поле.","İmzayı temizle":"Очистить подпись","Seçiniz":"Выберите","Branş seçiniz":"Выберите направление","Gün seçiniz":"Выберите день","Saat aralığı seçiniz":"Выберите время","Anne":"Мать","Baba":"Отец","Yasal veli":"Законный представитель","Diğer":"Другое","Gitar":"Гитара","Bağlama":"Баглама","Piyano":"Фортепиано","Org":"Орган","Ukulele":"Укулеле","Şan Eğitimi":"Вокал","MOH":"MOH","Satranç":"Шахматы","AI 1. Seviye":"ИИ — уровень 1","AI 2. Seviye":"ИИ — уровень 2","10 dakika":"10 минут","20 dakika":"20 минут","30 dakika":"30 минут","40 dakika":"40 минут","Haftada 1 ders":"1 занятие в неделю","Haftada 2 ders":"2 занятия в неделю","Haftada 3 ders":"3 занятия в неделю","Pazartesi":"Понедельник","Salı":"Вторник","Çarşamba":"Среда","Perşembe":"Четверг","Cuma":"Пятница","Esnek / fark etmez":"Гибкий график / неважно","Ayın 1'i":"1-го числа","Ayın 5'i":"5-го числа","Ayın 10'u":"10-го числа","Ayın 15'i":"15-го числа","Ayın 20'si":"20-го числа","1 aylık program":"Программа на 1 месяц","3 aylık program (yeni sistem yürürlük tarihinden itibaren)":"Программа на 3 месяца (с даты вступления новой системы)","6 aylık program (yeni sistem yürürlük tarihinden itibaren)":"Программа на 6 месяцев (с даты вступления новой системы)"},"en":{"Online Kayıt Merkezi":"Online Registration","Yeni bir başlangıç,":"A new beginning,","güzel bir gelişim.":"room to grow.","RockJazz ailesine katılmak veya eğitimine kaldığın yerden devam etmek için kayıt işlemini başlat.":"Start registration to join RockJazz or continue your lessons.","Nasıl yardımcı olabiliriz?":"How can we help?","İşlem türünü seçerek devam edebilirsin.":"Choose an option to continue.","Yeni Öğrenci Kaydı":"New Student Registration","RockJazz'da ilk kez eğitim alacak öğrenciler için ön başvuru.":"Pre-registration for students joining RockJazz for the first time.","Kayıt Yenileme":"Renew Registration","Mevcut öğrencilerimizin kişiye özel bağlantıyla dönem işlemleri.":"Renewal for current students using their personal link.","Başvurular kurum yönetimi tarafından kontrol edilir. Ders günü ve saati, kurum onayı sonrasında kesinleşir.":"Applications are reviewed by the administration. Lesson days and times are confirmed after approval.","Yeni öğrenci ön başvurusu":"New student pre-registration","Lütfen bilgileri eksiksiz doldurun. Yıldızlı alanlar zorunludur.":"Please complete all fields. Fields marked with an asterisk are required.","1. Öğrenci bilgileri":"1. Student information","Öğrencinin adı soyadı":"Student full name","Doğum tarihi":"Date of birth","Öğrenci telefon (varsa)":"Student phone (if available)","Öğrenci e-posta (varsa)":"Student email (if available)","2. Veli / iletişim bilgileri":"2. Parent / contact information","1. veli adı soyadı":"Parent 1 full name","1. veli telefon":"Parent 1 phone","1. veli e-posta":"Parent 1 email","1. velinin öğrenciye yakınlığı":"Relationship of parent 1 to student","2. veli adı soyadı":"Parent 2 full name","2. veli telefon":"Parent 2 phone","Acil durumda aranacak yakının adı soyadı":"Emergency contact full name","Acil durumda aranacak yakının telefonu":"Emergency contact phone","3. Eğitim tercihleri":"3. Lesson preferences","Branş":"Subject","Ders süresi":"Lesson duration","Haftalık ders sayısı":"Lessons per week","Tercih edilen hafta içi günü":"Preferred weekday","Tercih edilen saat aralığı":"Preferred time range","İkinci gün tercihi (haftada 2–3 ders için)":"Second preferred day (for 2–3 lessons/week)","Ek not / özel talep":"Additional notes / requests","4. Ödeme taahhüdü ve bilgilendirme":"4. Payment commitment and information","Ödeme taahhüt günü":"Agreed payment day","Başvuru dönemi":"Program duration","5. Koşullar, bilgilendirme ve imza":"5. Terms, information and signature","İmza sahibinin adı soyadı":"Signatory full name","Veli / başvuru sahibi imzası":"Parent / applicant signature","Ön başvuruyu kontrol et":"Review pre-registration","Formu temizle":"Clear form","Ana sayfaya dön":"Back to home","Kayıt yenileme":"Renew registration","Bu genel sayfadan öğrenci bilgisi sorgulanamaz. Size gönderilen kişisel yenileme bağlantısını kullanın. Bağlantınız yoksa RockJazz ile iletişime geçin.":"Student information cannot be searched on this public page. Use your personal renewal link. Contact RockJazz if you do not have one.","İmzanızı kutu içine çizin.":"Draw your signature in the box.","İmzayı temizle":"Clear signature","Seçiniz":"Select","Branş seçiniz":"Select a subject","Gün seçiniz":"Select a day","Saat aralığı seçiniz":"Select a time range","Anne":"Mother","Baba":"Father","Yasal veli":"Legal guardian","Diğer":"Other","Gitar":"Guitar","Bağlama":"Bağlama","Piyano":"Piano","Org":"Organ","Ukulele":"Ukulele","Şan Eğitimi":"Vocal training","MOH":"MOH","Satranç":"Chess","AI 1. Seviye":"AI Level 1","AI 2. Seviye":"AI Level 2","10 dakika":"10 minutes","20 dakika":"20 minutes","30 dakika":"30 minutes","40 dakika":"40 minutes","Haftada 1 ders":"1 lesson per week","Haftada 2 ders":"2 lessons per week","Haftada 3 ders":"3 lessons per week","Pazartesi":"Monday","Salı":"Tuesday","Çarşamba":"Wednesday","Perşembe":"Thursday","Cuma":"Friday","Esnek / fark etmez":"Flexible / no preference","Ayın 1'i":"1st of the month","Ayın 5'i":"5th of the month","Ayın 10'u":"10th of the month","Ayın 15'i":"15th of the month","Ayın 20'si":"20th of the month","1 aylık program":"1-month program","3 aylık program (yeni sistem yürürlük tarihinden itibaren)":"3-month program (from the new system's effective date)","6 aylık program (yeni sistem yürürlük tarihinden itibaren)":"6-month program (from the new system's effective date)"}};
 
@@ -230,6 +246,50 @@ import { appCheckReady, submitApplication } from "./firebase-config.js";
   function show(id){views.forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});}
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
   document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('home')));
+  const renewalToken=new URLSearchParams(window.location.search).get("renew");
+  if(renewalToken){
+    show("renew");
+    const intro=document.getElementById("renewIntro");
+    intro.textContent="Kişisel yenileme bağlantınız doğrulanıyor…";
+    (async()=>{
+      try{
+        if(!appCheckReady)throw new Error("Güvenli doğrulama şu anda hazır değil. Lütfen kurumla iletişime geçin.");
+        const result=await getRenewalDetails({renewalToken});
+        const p=result.data?.prefill||{};
+        document.getElementById("renewStudentSummary").textContent="Öğrenci: "+(p.studentName||"—")+" · Branş: "+(p.branch||"—")+" · Ders: "+(p.weeklyLessons||"—")+" / hafta · "+(p.lessonDuration||"—")+" dk.";
+        document.getElementById("renewParentName").value=p.parentName||"";
+        document.getElementById("renewParentPhone").value=p.parentPhone||"";
+        document.getElementById("renewParentEmail").value=p.parentEmail||"";
+        document.getElementById("renewFormWrap").hidden=false;
+        intro.textContent="Kişisel bağlantınız doğrulandı. Yalnızca değişen bilgileri güncelleyin. Mevcut öğrenci kaydınız, yönetici onayına kadar değiştirilmeyecektir.";
+      }catch(error){intro.textContent=error.message||"Yenileme bağlantısı doğrulanamadı. RockJazz ile iletişime geçin.";}
+    })();
+    document.getElementById("renewal-form").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const status=document.getElementById("renewStatus");
+      if(!e.currentTarget.reportValidity())return;
+      if(!document.getElementById("renewConsent").checked){status.className="status show error";status.textContent="Lütfen onay kutusunu işaretleyin.";return;}
+      if(!appCheckReady){status.className="status show error";status.textContent="Güvenli doğrulama hazır değil.";return;}
+      const changes={
+        parentName:document.getElementById("renewParentName").value.trim(),
+        parentPhone:document.getElementById("renewParentPhone").value.trim(),
+        parentEmail:document.getElementById("renewParentEmail").value.trim(),
+        preferredDay:document.getElementById("renewPreferredDay").value,
+        preferredTime:document.getElementById("renewPreferredTime").value,
+        notes:document.getElementById("renewNotes").value.trim()
+      };
+      const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+      status.className="status show info";status.textContent="Yenileme talebiniz güvenli şekilde gönderiliyor…";
+      try{
+        const submitted=await submitRenewalRequest({renewalToken,changes});
+        status.className="status show ok";
+        status.textContent="Yenileme talebiniz alındı. Başvuru numaranız: "+submitted.data.applicationId+". Mevcut öğrenci kaydınız yönetici onayına kadar değişmeyecektir.";
+        e.currentTarget.reset();
+      }catch(error){status.className="status show error";status.textContent=error.message||"Yenileme talebi gönderilemedi.";}
+      finally{button.disabled=false;}
+    });
+  }
+
 
   const canvas=document.getElementById('signature'),ctx=canvas.getContext('2d');
   let drawing=false,hasSignature=false,last=null;
