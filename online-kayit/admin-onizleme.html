@@ -274,11 +274,11 @@ $("printApplication").addEventListener("click",()=>{
   const rows=[["Başvuru numarası",a.id],["Öğrenci",a.studentName],["Doğum tarihi",a.birthDate],["Veli",a.parentName],["Veli telefonu",a.parentPhone],["Veli e-posta",a.parentEmail],["Branş",a.branch],["Ders süresi",a.lessonDuration+" dk."],["Haftalık ders",a.weeklyLessons],["Gün",a.preferredDay],["Saat",a.preferredTime],["Ödeme taahhüt günü",a.paymentDay],["Program süresi",a.programLength+" ay"],["Koşul sürümü",a.termsVersion],["KVKK sürümü",a.privacyNoticeVersion]];
   const table=rows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
   const q=a.priceQuote||{};
+  const moneyLabel=value=>Number(value).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
   const quoteRows=[["Aylık ücret (KDV dâhil)",q.gross==null?"Teklif bekleniyor":moneyLabel(q.gross)],["İndirim",q.discountRate==null?"—":"%"+q.discountRate],["Ödenecek tutar",q.net==null?"Teklif bekleniyor":moneyLabel(q.net)],["Tarife sürümü",q.tariffVersion||"—"]];
   const quoteTable=quoteRows.map(r=>"<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>").join("");
   const terms="<h2>Başvuru tarihinde kabul edilen 11 çalışma kuralı</h2><pre style='white-space:pre-wrap;font:11px/1.45 Arial'>"+esc(a.termsText||"Koşul metni arşivlenmemiş.")+"</pre>";
   const signature=a.signatureData?'<img style="max-width:260px;max-height:100px" src="'+a.signatureData+'">':"İmza verisi bulunamadı";
-  const moneyLabel=value=>Number(value).toLocaleString("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0});
   const w=window.open("","_blank");if(!w){notify("Açılır pencereye izin verin.");return;}
   w.document.write(["<!doctype html><html lang='tr'><meta charset='utf-8'><title>RockJazz Başvuru</title>","<style>body{font:13px Arial;padding:28px;color:#202a3b}h1{color:#101a33}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #ddd;padding:8px}th{width:32%;color:#657085}</style>","<h1>ROCKJAZZ · Öğrenci Başvuru Belgesi</h1><p>Başvuru tarihi: "+esc(dateLabel(a.createdAt))+"</p><table>"+table+"</table><h2>Ücret ve indirim özeti</h2><table>"+quoteTable+"</table>","<h2>Veli açıklaması</h2><p>"+esc(a.notes?.originalText||"—")+"</p><h2>Veli imzası</h2>"+signature+"<p>"+esc(a.signerName||"")+"</p>",terms,"<p>Bu çıktı başvuru kaydının özetidir; nihai sözleşme değildir.</p><script>window.onload=function(){window.print()}<\\/script></html>"].join(""));
   w.document.close();
