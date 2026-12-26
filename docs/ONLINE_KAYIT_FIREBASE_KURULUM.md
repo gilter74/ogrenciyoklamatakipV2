@@ -121,3 +121,13 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - Arşivlenen içerik Firebase Realtime Database içindeki imzalı başvuru anlık görüntüsüdür. Bu özellik PDF dosyasını Firebase Storage'a yüklemez.
 - Onaylanmış yenileme başvurusu için `prepareRenewalStudentUpdate` alan eşleştirme taslağı üretir. Taslak mevcut öğrenci sistemine yazılmaz; JSON olarak indirilip ayrıca kontrol edilir.
 - Online kayıt Firebase projesi ile mevcut öğrenci takip Firebase projesi birbirinden ayrıdır. Öğrenci kartına otomatik aktarım bu pakette özellikle yapılmamıştır.
+
+
+## Son paket: veli fiyat kontrolü ve arşiv çıktısı
+
+- Veli formu, App Check yapılandırması hazır olduğunda `getApplicationQuote` callable fonksiyonunu çağırarak sunucu tutarıyla kendi önizlemesini karşılaştırır. Tutarlar farklıysa uyarı gösterir.
+- App Check anahtarı henüz tanımlı olmadığı için şu an sunucu karşılaştırması kullanıcı ekranında devreye girmez; form yalnızca önizleme tutarı gösterir.
+- Başvuru gönderiminde sunucu fiyatı yeniden hesaplar. İstemcinin gönderdiği tutar esas alınmaz.
+- Yönetici arşivinden seçilen belge; başvuru bilgileri, ücret özeti, imza ve tam kabul koşullarıyla tarayıcı yazdırma penceresinde PDF olarak kaydedilebilir.
+- Bu çıktı tarayıcı üzerinden oluşturulur. PDF'nin Firebase Storage'a otomatik yüklenmesi veya sunucuda dosya olarak saklanması henüz yapılmamıştır.
+- Yenileme alan eşleştirmesi yalnızca JSON taslağıdır; mevcut öğrenci takip projesine yazma işlemi yoktur.
