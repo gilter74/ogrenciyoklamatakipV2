@@ -94,3 +94,14 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 ## Yazdırılabilir belge şablonu
 
 `online-kayit/belge-sablonu.html` A4 yazdırma düzeninde başvuru ve dijital sözleşme taslağıdır. Tarayıcıdan “Yazdır / PDF olarak kaydet” ile çıktı alınabilir. Yönetici ekranında seçilen yeni başvuru için imza görseli ve başvuru alanlarını içeren yazdırılabilir özet oluşturma eklendi. Bu çıktı henüz tam sözleşme değildir; geçerli 11 kuralın tam metni, ücret/indirim hesap özeti, onay zaman damgaları ve sözleşme arşivi entegrasyonu sonraki aşamadadır. Hukuki nihai sözleşme olarak kullanılmamalıdır.
+
+
+## Ücret teklifi, kabul edilen kurallar ve belge arşivi
+
+- Yeni kayıt formu, yüklenen tarife JSON dosyasından seçilen branş/süre/haftalık ders kombinasyonu için KDV ve indirim hesabını yapar.
+- Başvuruya brüt aylık tutar, indirim oranı, tahmini net tutar, ödeme günü ve tarife sürümü eklenir. Bu alanlar istemciden geldiği için sunucu kaydında `provisional_client_quote` olarak işaretlenir; yönetici kesin teklif onayı vermeden bağlayıcı fiyat kabul edilmemelidir.
+- Başvuru sırasında gösterilen Türkçe 11 çalışma kuralının tam metni ve sürüm numarası başvuru kaydına alınır. Eksik/çok kısa metinle başvuru sunucu tarafından reddedilir.
+- Yönetici yazdırma çıktısı ücret/indirim özetini, veli imzasını ve kabul edilen tam kural metnini içerir.
+- `archiveApplicationDocument` yalnızca yönetici yetkisiyle ve onaylanmış başvurular için çalışır. İmza, tam kural metni ve kabul kayıtları eksikse arşivleme reddedilir.
+- Arşiv kaydı aynı başvuru numarası için bir kez oluşturulur; mevcut arşivin üzerine yazılmaz.
+- Arşiv, Firebase Realtime Database içinde imzalı başvuru verilerinin metinsel/görsel anlık görüntüsüdür; henüz PDF ikili dosyası veya harici belge deposu değildir.
