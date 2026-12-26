@@ -245,6 +245,29 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
   document.getElementById('clear-signature').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;document.getElementById('signature-state').textContent='İmzanızı kutu içine çizin.';});
   window.addEventListener('resize',resizeCanvas);resizeCanvas();
 
+  const branchSelect=document.getElementById('branch');
+  const durationSelect=document.getElementById('lessonDuration');
+  const durationOptionsByBranch={
+    "Piyano":[10,20,30,40],
+    "Gitar":[30,40],
+    "Bağlama":[30,40],
+    "Org":[10,30,40],
+    "Ukulele":[30,40],
+    "Şan Eğitimi":[20,30],
+    "MOH":[30],
+    "Satranç":[20,30,40],
+    "AI 1. Seviye":[30,40],
+    "AI 2. Seviye":[30,40]
+  };
+  function refreshLessonDurations(){
+    const allowed=durationOptionsByBranch[branchSelect.value]||[];
+    const previous=durationSelect.value;
+    durationSelect.innerHTML='<option value="">Seçiniz</option>'+allowed.map(minutes=>'<option value="'+minutes+'">'+minutes+' dakika</option>').join('');
+    if(allowed.includes(Number(previous))) durationSelect.value=previous;
+  }
+  branchSelect.addEventListener('change',refreshLessonDurations);
+  refreshLessonDurations();
+
   const form=document.getElementById('application-form'),status=document.getElementById('form-status');
   form.addEventListener('submit',e=>{
     e.preventDefault();status.className='status show error';
