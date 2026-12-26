@@ -36,11 +36,37 @@ function requireAdmin(request) {
   }
   return request.auth.uid;
 }
+async function getActiveTariff() {
+  const snap = await db.ref("tariffSnapshots/active").get();
+  return snap.exists() ? snap.val().tariff : TARIFF;
+}
+function validateTariffSnapshot(value) {
+  if (!value || typeof value !== "object" || !value.meta || !Array.isArray(value.branches) ||
+      value.branches.length !== 10 || typeof value.tariffLabel !== "string" ||
+      !Number.isFinite(Number(value.meta.yuvarlama)) || Number(value.meta.yuvarlama) < 1) {
+    throw new HttpsError("invalid-argument", "Tarife dosyası beklenen biçimde değil.");
+  }
+  for (const branchName of ALLOWED_BRANCHES) {
+    const branch = value.branches.find(item => item.ad === branchName);
+    if (!branch || !Array.isArray(branch.categories) || !branch.categories.length) {
+      throw new HttpsError("invalid-argument", "Tarifede eksik branş veya kategori var: " + branchName);
+    }
+    for (const category of branch.categories) {
+      if (!Number.isFinite(Number(category.sure)) || !Number.isFinite(Number(category.tekrar)) ||
+          !Number.isFinite(Number(category.fiyat)) || Number(category.fiyat) <= 0 ||
+          !Number.isFinite(Number(category.ders))) {
+        throw new HttpsError("invalid-argument", "Tarifede geçersiz fiyat veya ders bilgisi var: " + branchName);
+      }
+    }
+  }
+  return value;
+}
+
 function calculateTrustedQuote(branchName, duration, weeklyLessons, paymentDay) {
   const branch = TARIFF.branches.find(item => item.ad === branchName);
   const category = branch?.categories.find(item => Number(item.sure) === Number(duration) && Number(item.tekrar) === Number(weeklyLessons));
   if (!category) throw new HttpsError("failed-precondition", "Seçilen ders paketi sunucu tarifesinde bulunamadı.");
-  const gross = Math.round(Number(category.fiyat) / Number(TARIFF.meta.yuvarlama || 1)) * Number(TARIFF.meta.yuvarlama || 1);
+  const gross = Math.round(Number(category.fiyat) / Number(tariff.meta.yuvarlama || 1)) * Number(TARIFF.meta.yuvarlama || 1);
   const effective = Date.now() >= Date.UTC(2027, 1, 1);
   const day = Number(paymentDay);
   const discountRate = effective ? (day >= 1 && day <= 5 ? 7 : day >= 6 && day <= 10 ? 4 : 0) : 0;
@@ -130,7 +156,23 @@ function validateApplication(data) {
   };
 }
 
+exports.getPublicTariff = onCall({ region: REGION, enforceAppCheck: true }, async () => {
+  const tariff = await getActiveTariff();
+  return { tariff };
+});
+
+exports.publishTariffSnapshot = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const tariff = validateTariffSnapshot(request.data?.tariff);
+  const publishedAt = Date.now();
+  const version = createHash("sha256").update(JSON.stringify(tariff)).digest("hex").slice(0,16);
+  await db.ref("tariffSnapshots/active").set({ tariff, version, publishedAt, publishedBy: adminUid });
+  await db.ref("audit/tariffSnapshots").push({ action:"tariff_snapshot_published", version, sourceDate:tariff.sourceDate||"", actor:adminUid, at:ServerValue.TIMESTAMP });
+  return { published:true, version, publishedAt, sourceDate:tariff.sourceDate||"" };
+});
+
 exports.getApplicationQuote = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const activeTariff = await getActiveTariff();
   const branch = cleanText(request.data?.branch, 60);
   const duration = cleanText(String(request.data?.lessonDuration || ""), 3);
   const weekly = cleanText(String(request.data?.weeklyLessons || ""), 1);
@@ -139,12 +181,13 @@ exports.getApplicationQuote = onCall({ region: REGION, enforceAppCheck: true }, 
       !new Set(["1","5","10","15","20"]).has(paymentDay)) {
     throw new HttpsError("invalid-argument", "Tarife sorgusu için branş, ders süresi, haftalık ders ve ödeme günü geçerli olmalı.");
   }
-  return calculateTrustedQuote(branch, duration, weekly, paymentDay);
+  return calculateTrustedQuote(branch, duration, weekly, paymentDay, activeTariff);
 });
 
 exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const application = validateApplication(request.data);
-  application.priceQuote = calculateTrustedQuote(application.branch, application.lessonDuration, application.weeklyLessons, application.paymentDay);
+  const activeTariff = await getActiveTariff();
+  application.priceQuote = calculateTrustedQuote(application.branch, application.lessonDuration, application.weeklyLessons, application.paymentDay, activeTariff);
   if (!application.consent.termsAccepted || !application.consent.privacyNoticeRead) throw new HttpsError("failed-precondition", "Gerekli bilgilendirme ve kabul alanları tamamlanmalı.");
   if (!application.termsVersion || !application.privacyNoticeVersion) throw new HttpsError("failed-precondition", "Koşul ve bilgilendirme metni sürümleri belirtilmeli.");
   if (!application.termsText || application.termsText.length < 500) throw new HttpsError("failed-precondition", "Başvuru tarihinde geçerli çalışma koşullarının tam metni eksik.");
