@@ -85,9 +85,12 @@ Bu engeller kapatılmadan veli başvurusu veya yönetici canlı veri ekranı aç
 - Kullanılmış, iptal edilmiş veya süresi dolmuş token reddedilir.
 - Yenileme verisi `renewalApplications` altında `awaiting_admin_approval` durumuyla ayrı saklanır.
 - Bu fonksiyon mevcut öğrenci kartına, ödeme geçmişine, yoklama kayıtlarına veya ders programına yazmaz.
-- Token üretimi/iptali, veliye güvenli ulaştırılması, SMS/e-posta doğrulaması ve yönetici ekranında yenileme kuyruğu entegrasyonu henüz tamamlanmadı. Bu nedenle yenileme callable canlıya açılmamalıdır.
+- Yönetici panelinde 24 saatlik tek kullanımlık yenileme bağlantısı oluşturma alanı eklendi. Yönetici mevcut öğrenci ID'si ve ön doldurma alanlarını JSON olarak sağlar; sistem token'ın yalnızca SHA-256 özetini saklar.
+- Veli bağlantıyı açtığında token doğrulanır ve izin verilen ön doldurma alanları gösterilir. Yenileme talebi ayrı kuyrukta bekler.
+- Yönetici panelinde yenileme başvurusu listesi, ayrıntısı ve durum güncellemesi eklendi. SMS/e-posta gönderimi henüz bağlı değildir; bağlantı güvenli kanaldan elle iletilmelidir.
+- Yenileme onayı yalnızca başvuru durumunu değiştirir; mevcut öğrenci kartına otomatik aktarım yapmaz. Bu nedenle canlı kullanımdan önce mevcut öğrenci verisiyle güvenli token üretimi, alan eşlemesi ve uçtan uca test ayrıca tamamlanmalıdır.
 - Yönetici onayı sonrası mevcut öğrenci kartına kontrollü alan eşlemesi ayrı bir geliştirme ve test paketi olacaktır. Hiçbir otomatik kart güncellemesi bu aşamada yoktur.
 
 ## Yazdırılabilir belge şablonu
 
-`online-kayit/belge-sablonu.html` A4 yazdırma düzeninde başvuru ve dijital sözleşme taslağıdır. Tarayıcıdan “Yazdır / PDF olarak kaydet” ile çıktı alınabilir. Şablon henüz başvuru verileriyle otomatik doldurulmaz; imza görseli, geçerli 11 kuralın tam metni ve onay zaman damgaları entegrasyonu sonraki aşamadadır. Hukuki nihai sözleşme olarak kullanılmamalıdır.
+`online-kayit/belge-sablonu.html` A4 yazdırma düzeninde başvuru ve dijital sözleşme taslağıdır. Tarayıcıdan “Yazdır / PDF olarak kaydet” ile çıktı alınabilir. Yönetici ekranında seçilen yeni başvuru için imza görseli ve başvuru alanlarını içeren yazdırılabilir özet oluşturma eklendi. Bu çıktı henüz tam sözleşme değildir; geçerli 11 kuralın tam metni, ücret/indirim hesap özeti, onay zaman damgaları ve sözleşme arşivi entegrasyonu sonraki aşamadadır. Hukuki nihai sözleşme olarak kullanılmamalıdır.
