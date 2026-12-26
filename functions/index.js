@@ -38,7 +38,7 @@ function requireAdmin(request) {
 }
 function calculateTrustedQuote(branchName, duration, weeklyLessons, paymentDay) {
   const branch = TARIFF.branches.find(item => item.ad === branchName);
-  const category = branch?.categories.find(item => Number(item.sure) === Number(duration) && Number(item.ders) === Number(weeklyLessons) * 4);
+  const category = branch?.categories.find(item => Number(item.sure) === Number(duration) && Number(item.tekrar) === Number(weeklyLessons));
   if (!category) throw new HttpsError("failed-precondition", "Seçilen ders paketi sunucu tarifesinde bulunamadı.");
   const gross = Math.round(Number(category.fiyat) / Number(TARIFF.meta.yuvarlama || 1)) * Number(TARIFF.meta.yuvarlama || 1);
   const effective = Date.now() >= Date.UTC(2027, 1, 1);
