@@ -179,6 +179,27 @@ async function loadArchivedDocuments(){
     });host.append(b);
   });
 }
+async function loadNotificationQueue(){
+  const host=$("notificationQueue");host.textContent="Bildirimler yükleniyor…";
+  const result=await call("listNotificationQueue")({}),items=result.data?.notifications||[];
+  host.replaceChildren();
+  if(!items.length){host.textContent="Bekleyen bildirim yok.";return;}
+  items.forEach(item=>{
+    const card=document.createElement("div");card.className="application";card.style.marginBottom="8px";
+    const title=document.createElement("strong");title.textContent=(item.parentName||"Veli")+" · "+(item.applicationType==="renewal"?"Yenileme":"Yeni kayıt")+" · "+(item.status==="handled"?"İşlendi":"Gönderim bekliyor");
+    const meta=document.createElement("div");meta.className="app-meta";meta.textContent=(item.parentPhone||item.parentEmail||"İletişim bilgisi yok")+" · "+dateLabel(item.createdAt);
+    const message=document.createElement("p");message.textContent=item.message||"";message.style.cssText="white-space:pre-wrap;font-size:12px";
+    const copy=document.createElement("button");copy.type="button";copy.className="btn secondary";copy.textContent="Mesajı kopyala";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.message||"");notify("Bildirim metni kopyalandı.");}catch(e){notify("Kopyalama başarısız; metni seçerek kopyalayın.");}});
+    card.append(title,meta,message,copy);
+    if(item.status!=="handled"){
+      const done=document.createElement("button");done.type="button";done.className="btn secondary";done.textContent="Gönderildi olarak işaretle";
+      done.addEventListener("click",async()=>{try{await call("markNotificationHandled")({notificationId:item.id});await loadNotificationQueue();}catch(e){notify("Bildirim güncellenemedi: "+e.message);}});
+      card.append(done);
+    }
+    host.append(card);
+  });
+}
 async function loadApplications(){
   $("applicationList").textContent="Başvurular yükleniyor…";
   const result=await call("listApplications")({});
@@ -218,6 +239,7 @@ async function loadApplications(){
   document.querySelector(".list-head small").textContent="Gerçek başvurular · seçerek ayrıntıyı görüntüleyin";
   if(result.data?.hasMore) notice.textContent+=" İlk 100 kayıt listeleniyor; daha eski kayıtlar için sayfalama gerekir.";
   try{await loadArchivedDocuments();}catch(e){$("archivedDocumentList").textContent="Arşiv listesi yüklenemedi: "+e.message;}
+  try{await loadNotificationQueue();}catch(e){$("notificationQueue").textContent="Bildirim kuyruğu yüklenemedi: "+e.message;}
 }
 async function openApplication(id){
   selectedApplicationId=id;
