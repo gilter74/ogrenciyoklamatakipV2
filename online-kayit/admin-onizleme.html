@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101a33">
+<title>RockJazz | Yönetici Başvuru İnceleme Önizlemesi</title>
+<style>
+:root{--navy:#101a33;--navy2:#1b2b4b;--gold:#d9b76b;--ink:#202a3b;--muted:#68758a;--paper:#f3f5f8;--line:#e0e5ed;--white:#fff;--green:#176b45;--amber:#8a5b13;--red:#a33a36;--blue:#315b91}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:22px 24px}.top{max-width:1250px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:850;letter-spacing:.12em}.brand small{display:block;color:#c4ccda;font-size:10px;letter-spacing:.16em}.demo{border:1px solid #e0c783;color:#f3d995;border-radius:99px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.07em}
+main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.intro h1{font-size:clamp(25px,3vw,34px);margin:0 0 5px}.intro p{margin:0;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #ecd9a9;color:#6e5420;border-radius:12px;padding:12px 15px;font-size:13px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:4px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:15px}.toolbar input,.toolbar select{min-height:40px;border:1px solid #ccd4e0;border-radius:9px;padding:8px 11px;font:inherit;background:white}.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:155px}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:15px;align-items:start}.list,.detail{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.list-head,.detail-head{padding:16px 18px;border-bottom:1px solid var(--line)}.list-head strong,.detail-head strong{font-size:15px}.list-head small,.detail-head small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.application{display:block;width:100%;text-align:left;padding:15px 17px;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;color:inherit}.application:hover,.application.active{background:#f6f8fb}.application.active{box-shadow:inset 3px 0 var(--gold)}.app-row{display:flex;justify-content:space-between;gap:8px;align-items:center}.app-name{font-weight:800}.app-meta{color:var(--muted);font-size:12px;margin-top:4px}.pill{display:inline-block;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800;white-space:nowrap;background:#edf1f6;color:#47566c}.pill.amber{background:#fff3d9;color:#81570f}.pill.green{background:#e8f5ed;color:#176b45}.pill.red{background:#ffeded;color:#a33a36}.pill.blue{background:#eaf1fb;color:#315b91}
+.detail-body{padding:18px}.person{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.info{background:#f7f8fa;border:1px solid #e8ebf0;border-radius:10px;padding:11px}.info span{display:block;color:var(--muted);font-size:11px}.info strong{display:block;margin-top:3px;font-size:13px;overflow-wrap:anywhere}
+.section-label{font-size:12px;font-weight:850;letter-spacing:.06em;color:#4b5870;margin:19px 0 9px;text-transform:uppercase}.language-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-panel{border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}.text-panel h3{font-size:13px;margin:0;padding:10px 12px;background:#f5f7fa;border-bottom:1px solid var(--line)}.text-panel .content{padding:13px;min-height:118px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.text-panel textarea{width:100%;min-height:118px;border:0;padding:13px;font:inherit;resize:vertical;outline:none}.translation-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid var(--line);background:#fbfcfd}.translation-tools small{color:var(--muted);font-size:11px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:9px;padding:10px 14px;font:inherit;font-size:13px;font-weight:750;cursor:pointer}.btn.primary{background:var(--navy);color:#fff}.btn.secondary{background:#edf1f6;color:#344158}.btn.warning{background:#fff1d4;color:#79510e}.btn:disabled{opacity:.5;cursor:not-allowed}.history{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;color:var(--muted);font-size:12px}.history ul{margin:7px 0 0;padding-left:18px}.foot{color:var(--muted);font-size:11px;margin-top:22px}
+.toast{display:none;margin-top:12px;border-radius:9px;padding:10px 12px;background:#edf7f0;color:#176b45;font-size:12px}.toast.show{display:block}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.list{max-height:290px;overflow:auto}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){header{padding:18px}.intro{display:block}.demo{margin-top:12px;display:inline-block}.person{grid-template-columns:1fr 1fr}.language-pair{grid-template-columns:1fr}.detail-body{padding:13px}.stats{gap:8px}.stat{padding:11px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">ROCKJAZZ<small>YÖNETİCİ BAŞVURU İNCELEME</small></div><span class="demo">TASARIM ÖNİZLEMESİ · GERÇEK VERİ DEĞİL</span></div></header>
+<main>
+<div class="intro"><div><h1>Online Kayıt Başvuruları</h1><p>Başvuruları inceleyin, orijinal metinleri Türkçe çevirileriyle karşılaştırın.</p></div></div>
+<div class="notice"><strong>Önemli:</strong> Bu ekran yalnızca örnek arayüzdür. Örnek öğrenci ve başvuru bilgileri temsili veridir. Giriş doğrulaması, Firebase bağlantısı, kayıt, çeviri ve onay işlemleri henüz etkin değildir.</div>
+<div class="stats">
+ <div class="stat"><span>Yeni başvuru</span><strong>03</strong></div><div class="stat"><span>Çeviri kontrolü bekleyen</span><strong>02</strong></div><div class="stat"><span>Yönetici onayı bekleyen</span><strong>03</strong></div><div class="stat"><span>Rezervasyon</span><strong>01</strong></div>
+</div>
+<div class="toolbar"><input id="search" type="search" placeholder="Öğrenci veya veli ara…"><select id="statusFilter"><option value="all">Tüm durumlar</option><option value="translation">Çeviri kontrolü</option><option value="approval">Onay bekliyor</option><option value="failed">Çeviri başarısız</option></select><select id="languageFilter"><option value="all">Tüm diller</option><option value="ru">Rusça</option><option value="en">İngilizce</option><option value="tr">Türkçe</option></select></div>
+<div class="layout">
+ <aside class="list"><div class="list-head"><strong>Başvuru listesi</strong><small>Örnek kayıtlar · seçerek ayrıntıyı görüntüleyin</small></div><div id="applicationList">
+  <button class="application active" data-id="0" data-lang="ru" data-status="translation"><div class="app-row"><span class="app-name">Örnek Öğrenci A.</span><span class="pill amber">Çeviri kontrolü</span></div><div class="app-meta">Yeni kayıt · Rusça · 26.12.2026</div></button>
+  <button class="application" data-id="1" data-lang="en" data-status="approval"><div class="app-row"><span class="app-name">Sample Student B.</span><span class="pill blue">Onay bekliyor</span></div><div class="app-meta">Yeni kayıt · İngilizce · 25.12.2026</div></button>
+  <button class="application" data-id="2" data-lang="ru" data-status="failed"><div class="app-row"><span class="app-name">Örnek Öğrenci C.</span><span class="pill red">Çeviri başarısız</span></div><div class="app-meta">Kayıt yenileme · Rusça · 24.12.2026</div></button>
+ </div></aside>
+ <section class="detail"><div class="detail-head"><div class="app-row"><strong id="detailTitle">Örnek Öğrenci A. — Yeni kayıt</strong><span class="pill amber" id="detailStatus">Çeviri kontrolü</span></div><small id="detailMeta">Gönderim dili: Rusça · Başvuru tarihi: 26.12.2026 · Kayıt no: DEMO-001</small></div>
+ <div class="detail-body">
+  <div class="person"><div class="info"><span>1. Veli</span><strong>Örnek Veli A.</strong></div><div class="info"><span>Branş</span><strong>Piyano</strong></div><div class="info"><span>Haftalık ders</span><strong>1 ders · 40 dk.</strong></div></div>
+  <div class="section-label">Veli açıklaması · Orijinal ve Türkçe</div>
+  <div class="language-pair">
+   <div class="text-panel"><h3>Orijinal metin · Rusça</h3><div class="content" id="originalText">Здравствуйте. Ребёнок раньше занимался музыкой. Нам удобнее заниматься после 17:00. Пожалуйста, сообщите о свободных днях.</div><div class="translation-tools"><small>Orijinal beyan · Salt okunur</small><button class="btn secondary" id="copyOriginal" type="button">Kopyala</button></div></div>
+   <div class="text-panel"><h3>Türkçe çeviri</h3><textarea id="translationText">Merhaba. Çocuğum daha önce müzik eğitimi aldı. 17.00'den sonra ders yapmak bizim için daha uygun. Lütfen uygun günleri bildirin.</textarea><div class="translation-tools"><small id="translationState">Otomatik çeviri · Yönetici kontrolü bekliyor</small><button class="btn secondary" id="copyTranslation" type="button">Kopyala</button></div></div>
+  </div>
+  <div class="section-label">Yönetici işlemleri</div>
+  <p style="font-size:13px;color:#68758a;margin:0">Çeviriyi düzenleyip taslak arayüzde kaydetmeyi deneyebilirsiniz. Bu işlem gerçek sunucuya veya veritabanına yazmaz.</p>
+  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Veliden düzeltme iste</button></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
+ </div></section>
+</div>
+<p class="foot">RockJazz Online Kayıt Merkezi · Bu sayfa yalnızca arayüz prototipidir. Gerçek veli verisi girmeyin.</p>
+</main>
+<script>
+const samples=[
+ {name:"Örnek Öğrenci A.",kind:"Yeni kayıt",lang:"ru",language:"Rusça",status:"Çeviri kontrolü",code:"DEMO-001",date:"26.12.2026",original:"Здравствуйте. Ребёнок раньше занимался музыкой. Нам удобнее заниматься после 17:00. Пожалуйста, сообщите о свободных днях.",translation:"Merhaba. Çocuğum daha önce müzik eğitimi aldı. 17.00'den sonra ders yapmak bizim için daha uygun. Lütfen uygun günleri bildirin.",state:"Otomatik çeviri · Yönetici kontrolü bekliyor",filter:"translation"},
+ {name:"Sample Student B.",kind:"Yeni kayıt",lang:"en",language:"İngilizce",status:"Onay bekliyor",code:"DEMO-002",date:"25.12.2026",original:"Hello. We would prefer two lessons per week, ideally on weekdays after 16:00.",translation:"Merhaba. Haftada iki ders tercih ediyoruz; mümkünse hafta içi 16.00'dan sonra.",state:"Otomatik çeviri · Yönetici kontrolü bekliyor",filter:"approval"},
+ {name:"Örnek Öğrenci C.",kind:"Kayıt yenileme",lang:"ru",language:"Rusça",status:"Çeviri başarısız",code:"DEMO-003",date:"24.12.2026",original:"В следующем семестре мы хотели бы изменить день занятий.",translation:"",state:"Çeviri oluşturulamadı · Manuel kontrol gerekli",filter:"failed"}
+];
+let selected=0;
+const $=id=>document.getElementById(id);
+function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");}
+function showSample(i){selected=i;const s=samples[i];$("detailTitle").textContent=s.name+" — "+s.kind;$("detailStatus").textContent=s.status;$("detailMeta").textContent="Gönderim dili: "+s.language+" · Başvuru tarihi: "+s.date+" · Kayıt no: "+s.code;$("originalText").textContent=s.original;$("translationText").value=s.translation;$("translationState").textContent=s.state;document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",Number(b.dataset.id)===i));}
+document.querySelectorAll(".application").forEach(b=>b.addEventListener("click",()=>showSample(Number(b.dataset.id))));
+function filterList(){const q=$("search").value.toLocaleLowerCase("tr"),st=$("statusFilter").value,lang=$("languageFilter").value;document.querySelectorAll(".application").forEach(b=>{const s=samples[Number(b.dataset.id)];const ok=s.name.toLocaleLowerCase("tr").includes(q)&& (st==="all"||s.filter===st)&&(lang==="all"||s.lang===lang);b.style.display=ok?"block":"none";});}
+["search","statusFilter","languageFilter"].forEach(id=>$(id).addEventListener("input",filterList));
+$("copyOriginal").addEventListener("click",()=>navigator.clipboard?.writeText($("originalText").textContent).then(()=>notify("Orijinal metin panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
+$("copyTranslation").addEventListener("click",()=>navigator.clipboard?.writeText($("translationText").value).then(()=>notify("Çeviri panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
+$("saveTranslation").addEventListener("click",()=>{samples[selected].translation=$("translationText").value;notify("Yalnızca bu sayfadaki örnek taslak güncellendi. Sunucuya kaydedilmedi.");});
+$("markReviewed").addEventListener("click",()=>{samples[selected].state="Yönetici kontrolü (önizleme)";$("translationState").textContent=samples[selected].state;notify("Örnek durum değişti. Gerçek başvuruya veya veritabanına yazılmadı.");});
+$("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme bağlantısı gönderme özelliği henüz bağlı değil."));
+</script>
+</body>
+</html>
