@@ -399,7 +399,7 @@ import { appCheckReady, getAvailableLessonSlots, reserveLessonSlots, getPublicTa
     const discount=newRulesActive?(day>=1&&day<=5?7:day>=6&&day<=10?4:0):0;
     const payable=gross*(1-discount/100);
     const lessonText=selected.branch.kategori==='ai'?'24 derslik program':selected.monthly+' ders/ay';
-    const vatPart=meta.kdvDahil?gross*Number(meta.kdvOrani||20)/(100+Number(meta.kdvOrani||20)):gross*Number(meta.kdvOrani||20)/100;
+    const vatPart=gross*Number(meta.kdvOrani||20)/(100+Number(meta.kdvOrani||20));
     const discountAmount=gross-payable;
     pricePreview.innerHTML='<div><b>Aylık liste ücreti: '+money(gross)+'</b> · '+(meta.kdvDahil?'KDV dâhil':'KDV hariç')+'</div><div>'+selected.duration+' dakika · '+lessonText+'</div><div>KDV ('+Number(meta.kdvOrani||20)+'%): '+money(vatPart)+'</div><div>Ödeme taahhüt günü: '+(day?day+'. gün':'henüz seçilmedi')+'</div><div>Uygulanan indirim: '+(discount?('%'+discount):'%0')+' · İndirim tutarı: '+money(discountAmount)+(newRulesActive?'':' (yeni indirim sistemi 1 Şubat 2027’de başlar)')+'</div><div style="font-size:1.08em;margin-top:6px"><b>Ödenecek aylık tutar: '+money(payable)+'</b></div><small>Bu hesap, seçilen tarife ve ödeme taahhüt gününe göre otomatik ön bilgilendirmedir.</small>';
     if(appCheckReady&&day){
