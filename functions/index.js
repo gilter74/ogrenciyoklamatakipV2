@@ -273,6 +273,27 @@ exports.saveTurkishTranslation = onCall({ region: REGION, enforceAppCheck: true 
   return { saved: true, translationStatus: "admin_reviewed" };
 });
 
+
+exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const id = cleanText(request.data?.applicationId, 100);
+  const status = cleanText(request.data?.status, 40);
+  const allowed = new Set(["under_review", "correction_requested", "approved", "rejected"]);
+  if (!id || id.includes("/") || id.includes(".") || !allowed.has(status)) {
+    throw new HttpsError("invalid-argument", "Yenileme başvurusu veya durum bilgisi geçersiz.");
+  }
+  const ref = db.ref("renewalApplications/" + id);
+  const snap = await ref.get();
+  if (!snap.exists()) throw new HttpsError("not-found", "Yenileme başvurusu bulunamadı.");
+  const current = snap.val() || {};
+  if (["approved", "rejected"].includes(current.status)) {
+    throw new HttpsError("failed-precondition", "Sonuçlandırılmış yenileme başvurusu yeniden değiştirilemez.");
+  }
+  await ref.update({ status, updatedAt: ServerValue.TIMESTAMP });
+  await ref.child("audit").push({ action: "renewal_status_changed", status, actor: adminUid, at: ServerValue.TIMESTAMP });
+  return { updated: true, status, studentRecordChanged: false };
+});
+
 exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
   const id = cleanText(request.data?.applicationId, 100);
