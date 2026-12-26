@@ -23,8 +23,21 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand">ROCKJAZZ<small>YÖNETİCİ BAŞVURU İNCELEME</small></div><span class="demo">TASARIM ÖNİZLEMESİ · GERÇEK VERİ DEĞİL</span></div></header>
+<header><div class="top"><div class="brand">ROCKJAZZ<small>YÖNETİCİ BAŞVURU İNCELEME</small></div><div style="display:flex;align-items:center;gap:10px"><span id="authBadge" class="demo">GİRİŞ GEREKLİ</span><button id="signOut" class="btn secondary" type="button" style="display:none">Çıkış</button></div></div></header>
 <main>
+<section id="loginPanel" class="detail" style="max-width:440px;margin:30px auto;padding:24px">
+  <h1 style="margin:0 0 6px;font-size:25px">Yönetici girişi</h1>
+  <p style="color:var(--muted);font-size:13px;margin:0 0 18px">RockJazz Online Kayıt Merkezi yönetici hesabınızla giriş yapın. Yetkili yönetici rolü olmayan hesaplar panele alınmaz.</p>
+  <form id="loginForm">
+    <label for="adminEmail" style="display:block;font-size:12px;font-weight:750;margin:10px 0 5px">E-posta</label>
+    <input id="adminEmail" type="email" autocomplete="username" required style="width:100%;min-height:44px;border:1px solid #ccd4e0;border-radius:9px;padding:10px;font:inherit">
+    <label for="adminPassword" style="display:block;font-size:12px;font-weight:750;margin:12px 0 5px">Şifre</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" required style="width:100%;min-height:44px;border:1px solid #ccd4e0;border-radius:9px;padding:10px;font:inherit">
+    <button class="btn primary" type="submit" style="width:100%;margin-top:16px">Güvenli giriş yap</button>
+  </form>
+  <div id="authMessage" class="toast" style="display:block" role="status" aria-live="polite">Giriş yapmadan başvuru ekranı görüntülenemez.</div>
+</section>
+<div id="adminWorkspace" hidden>
 <div class="intro"><div><h1>Online Kayıt Başvuruları</h1><p>Başvuruları inceleyin, orijinal metinleri Türkçe çevirileriyle karşılaştırın.</p></div></div>
 <div class="notice"><strong>Önemli:</strong> Bu ekran yalnızca örnek arayüzdür. Örnek öğrenci ve başvuru bilgileri temsili veridir. Giriş doğrulaması, Firebase bağlantısı, kayıt, çeviri ve onay işlemleri henüz etkin değildir.</div>
 <div class="stats">
@@ -52,7 +65,8 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
   <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
  </div></section>
 </div>
-<p class="foot">RockJazz Online Kayıt Merkezi · Bu sayfa yalnızca arayüz prototipidir. Gerçek veli verisi girmeyin.</p>
+<p class="foot">RockJazz Online Kayıt Merkezi · Giriş kontrolü Firebase Authentication ile yapılır. Başvuru alanı hâlâ temsili veridir; gerçek başvurulara bağlanmamıştır.</p>
+</div>
 </main>
 <script>
 const samples=[
@@ -73,5 +87,74 @@ $("saveTranslation").addEventListener("click",()=>{samples[selected].translation
 $("markReviewed").addEventListener("click",()=>{samples[selected].state="Yönetici kontrolü (önizleme)";$("translationState").textContent=samples[selected].state;notify("Örnek durum değişti. Gerçek başvuruya veya veritabanına yazılmadı.");});
 $("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme bağlantısı gönderme özelliği henüz bağlı değil."));
 </script>
+
+<script type="module">
+import { auth } from "./firebase-config.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const loginPanel=document.getElementById("loginPanel");
+const workspace=document.getElementById("adminWorkspace");
+const loginForm=document.getElementById("loginForm");
+const authMessage=document.getElementById("authMessage");
+const authBadge=document.getElementById("authBadge");
+const signOutButton=document.getElementById("signOut");
+
+function showAuthMessage(message, error=false){
+  authMessage.textContent=message;
+  authMessage.style.background=error?"#ffeded":"#edf7f0";
+  authMessage.style.color=error?"#a33a36":"#176b45";
+}
+function showLoggedOut(){
+  loginPanel.hidden=false;
+  workspace.hidden=true;
+  signOutButton.style.display="none";
+  authBadge.textContent="GİRİŞ GEREKLİ";
+}
+onAuthStateChanged(auth, async user=>{
+  if(!user){showLoggedOut();return;}
+  try{
+    const token=await user.getIdTokenResult(true);
+    if(token.claims.admin!==true){
+      await signOut(auth);
+      showLoggedOut();
+      showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor. İşletme yöneticisi tarafından yetki tanımlanmalı.",true);
+      return;
+    }
+    loginPanel.hidden=true;
+    workspace.hidden=false;
+    signOutButton.style.display="inline-block";
+    authBadge.textContent="YÖNETİCİ OTURUMU";
+  }catch(error){
+    await signOut(auth);
+    showLoggedOut();
+    showAuthMessage("Oturum doğrulanamadı. Lütfen tekrar giriş yapın.",true);
+  }
+});
+
+loginForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const submit=loginForm.querySelector('button[type="submit"]');
+  submit.disabled=true;
+  showAuthMessage("Giriş doğrulanıyor…");
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+    showAuthMessage("Kimlik doğrulandı. Yönetici yetkisi kontrol ediliyor…");
+  }catch(error){
+    const messages={
+      "auth/invalid-credential":"E-posta veya şifre hatalı.",
+      "auth/user-disabled":"Bu yönetici hesabı devre dışı bırakılmış.",
+      "auth/too-many-requests":"Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.",
+      "auth/network-request-failed":"Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin."
+    };
+    showAuthMessage(messages[error.code]||"Giriş yapılamadı. Firebase Authentication ayarlarını kontrol edin.",true);
+  }finally{
+    submit.disabled=false;
+  }
+});
+signOutButton.addEventListener("click",()=>signOut(auth));
+</script>
+
 </body>
 </html>
