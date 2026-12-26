@@ -58,6 +58,16 @@ function validateTariffSnapshot(value) {
         throw new HttpsError("invalid-argument", "Tarifede geçersiz fiyat veya ders bilgisi var: " + branchName);
       }
     }
+    for (const [duration, weeklyOptions] of Object.entries(ALLOWED_COMBINATIONS_BY_BRANCH[branchName] || {})) {
+      for (const weekly of weeklyOptions) {
+        if (!branch.categories.some(item => Number(item.sure) === Number(duration) && Number(item.tekrar) === Number(weekly))) {
+          throw new HttpsError("invalid-argument", "Tarifede zorunlu ders paketi eksik: " + branchName + " / " + duration + " dk / haftada " + weekly);
+        }
+      }
+    }
+  }
+  if (typeof value.meta.kdvDahil !== "boolean" || !Number.isFinite(Number(value.meta.kdvOrani))) {
+    throw new HttpsError("invalid-argument", "Tarife KDV bilgisi geçersiz.");
   }
   return value;
 }
@@ -388,9 +398,10 @@ exports.prepareRenewalStudentUpdate = onCall({ region: REGION, enforceAppCheck: 
   const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime"];
   const mapped = {}, beforeAfter = {};
   allowedFields.forEach(field => {
-    if (changes[field] !== undefined && String(changes[field]) !== String(baseline[field] ?? "")) {
-      mapped[field] = cleanText(String(changes[field]), 150);
-      beforeAfter[field] = { before: cleanText(String(baseline[field] ?? ""), 150), after: mapped[field] };
+    const proposed = changes[field] === undefined ? "" : cleanText(String(changes[field]), 150);
+    if (proposed && proposed !== String(baseline[field] ?? "")) {
+      mapped[field] = proposed;
+      beforeAfter[field] = { before: cleanText(String(baseline[field] ?? ""), 150), after: proposed };
     }
   });
   const proposalId = createHash("sha256").update(id + ":" + String(a.studentId)).digest("hex").slice(0,24);
