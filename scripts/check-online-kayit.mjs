@@ -32,6 +32,11 @@ if ((submitBlock.match(/queueParentNotification\(/g) || []).length === 1) pass("
 else fail("New application must create exactly one receipt notification");
 if (backend.includes("dayIntervals.some(interval => startMinutes < interval.end && endMinutes > interval.start)")) pass("Weekly schedule rejects overlapping lessons");
 else fail("Weekly schedule must reject overlapping lessons");
+const clockValidator = backend.match(/function validClock\(value\) \{([^}]+)\}/)?.[1] || "";
+if (clockValidator.includes("/^([01]\\\\d|2[01]):[0-5]\\\\d$/") && clockValidator.includes('value <= "21:20"')) pass("Clock validation accepts real HH:MM values and caps lesson start at 21:20");
+else fail("Clock validation must use a working HH:MM regex and cap the start time at 21:20");
+if (!backend.includes("endMinutes > 21*60+20")) pass("21:20 is treated as the latest lesson start, not the lesson end");
+else fail("A lesson starting at 21:20 must not be rejected because it ends later");
 
 const parent = readFileSync("online-kayit/index.html", "utf8");
 const admin = readFileSync("online-kayit/admin.html", "utf8");
