@@ -57,6 +57,12 @@ function validateApplication(data) {
   if (!allowedDays.has(preferredDay) || !allowedTimes.has(preferredTime)) throw new HttpsError("invalid-argument", "Gün veya saat tercihi geçersiz.");
   if (!new Set(["1", "5", "10", "15", "20"]).has(paymentDay)) throw new HttpsError("invalid-argument", "Ödeme taahhüt günü geçersiz.");
   if (!new Set(["1", "3", "6"]).has(programLength)) throw new HttpsError("invalid-argument", "Program süresi geçersiz.");
+  // The new 3- and 6-month options become available only from 1 February 2027.
+  // Server time is authoritative; a client-side date check is not a security boundary.
+  const newProgramStart = Date.UTC(2027, 1, 1);
+  if (Date.now() < newProgramStart && programLength !== "1") {
+    throw new HttpsError("failed-precondition", "3 ve 6 aylık program seçenekleri 1 Şubat 2027 tarihinden itibaren kullanılabilir.");
+  }
   if (!signatureData.startsWith("data:image/png;base64,") || signatureData.length < 100) throw new HttpsError("invalid-argument", "İmza verisi geçersiz.");
 
   return {
