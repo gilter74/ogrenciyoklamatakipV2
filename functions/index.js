@@ -224,6 +224,15 @@ exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true },
   if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
     throw new HttpsError("invalid-argument", "Yenileme bilgileri geçersiz.");
   }
+  const signerName = cleanText(changes.signerName, 100);
+  const signatureData = cleanText(changes.signatureData, 200000);
+  const termsVersion = cleanText(changes.termsVersion, 40);
+  const privacyNoticeVersion = cleanText(changes.privacyNoticeVersion, 40);
+  const termsText = cleanText(changes.termsText, 30000);
+  if (!signerName || !signatureData.startsWith("data:image/png;base64,") || signatureData.length < 100 ||
+      changes.termsAccepted !== true || !termsVersion || !privacyNoticeVersion) {
+    throw new HttpsError("invalid-argument", "Yenileme için imza sahibi, imza ve koşul/KVKK onayları zorunludur.");
+  }
   const allowedFields = ["parentName","parentPhone","parentEmail","studentPhone","studentEmail","preferredDay","preferredTime","branch","lessonDuration","weeklyLessons","paymentDay","notes"];
   const sanitized = {};
   for (const field of allowedFields) {
@@ -240,6 +249,8 @@ exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true },
     applicationType: "renewal",
     status: "awaiting_admin_approval",
     changes: sanitized,
+    signerName, signatureData, termsAccepted: true, termsVersion, privacyNoticeVersion, termsText,
+    baseSnapshot: tokenRecord.prefill || {},
     createdAt: ServerValue.TIMESTAMP,
     updatedAt: ServerValue.TIMESTAMP,
     audit: [{ action: "renewal_submitted", actor: "parent", at: ServerValue.TIMESTAMP }]
