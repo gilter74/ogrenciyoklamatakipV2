@@ -111,6 +111,8 @@ function validateApplication(data) {
   const programLength = cleanText(data.programLength, 2) || "1";
   const notes = cleanText(data.notes, 700);
   const signatureData = cleanText(data.signatureData, 200000);
+  const reservationId = cleanText(data.reservationId, 100);
+  const selectedSlotIds = Array.isArray(data.selectedSlotIds) ? data.selectedSlotIds.map(x=>cleanText(x,40)) : [];
 
   const allowedDays = new Set(["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Esnek / fark etmez"]);
   const allowedTimes = new Set(["09:00–12:00", "12:00–15:00", "15:00–18:00", "18:00–21:20", "Esnek / fark etmez"]);
@@ -133,6 +135,9 @@ function validateApplication(data) {
     throw new HttpsError("failed-precondition", "3 ve 6 aylık program seçenekleri 1 Şubat 2027 tarihinden itibaren kullanılabilir.");
   }
   if (!signatureData.startsWith("data:image/png;base64,") || signatureData.length < 100) throw new HttpsError("invalid-argument", "İmza verisi geçersiz.");
+  if (reservationId.length < 20 || selectedSlotIds.length !== Number(weeklyLessons) || new Set(selectedSlotIds).size !== selectedSlotIds.length) {
+    throw new HttpsError("failed-precondition", "Başvuru için haftalık ders sayınıza uygun saatleri 24 saat rezerve etmelisiniz.");
+  }
 
   return {
     submittedLanguage: language,
@@ -141,7 +146,7 @@ function validateApplication(data) {
     relation: cleanText(data.relation, 30), secondParentName: cleanText(data.secondParentName, 100),
     secondParentPhone: cleanText(data.secondParentPhone, 25), emergencyName: cleanText(data.emergencyName, 100),
     emergencyPhone: cleanText(data.emergencyPhone, 25), branch,
-    lessonDuration, weeklyLessons, preferredDay, preferredTime,
+    lessonDuration, weeklyLessons, preferredDay, preferredTime, reservationId, selectedSlotIds,
     otherDay: cleanText(data.otherDay, 30), paymentDay, programLength,
     notes: {
       originalText: notes, originalLanguage: language, turkishTranslation: "",
@@ -269,10 +274,21 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
   if (!application.termsVersion || !application.privacyNoticeVersion) throw new HttpsError("failed-precondition", "Koşul ve bilgilendirme metni sürümleri belirtilmeli.");
   if (!application.termsText || application.termsText.length < 500) throw new HttpsError("failed-precondition", "Başvuru tarihinde geçerli çalışma koşullarının tam metni eksik.");
   const ref = db.ref("applications").push();
-  await ref.set({ ...application, createdAt: ServerValue.TIMESTAMP, updatedAt: ServerValue.TIMESTAMP,
+  await ref.set({ ...application, status:"awaiting_admin_approval", createdAt: ServerValue.TIMESTAMP, updatedAt: ServerValue.TIMESTAMP,
     audit: [{ action: "application_submitted", actor: "applicant", at: ServerValue.TIMESTAMP }] });
+  const reservationsRef = db.ref("slotReservations");
+  const committed = await reservationsRef.transaction(current => {
+    const all=current||{}, now=Date.now();
+    for(const id of application.selectedSlotIds){
+      const r=all[id];
+      if(!r||r.reservationId!==application.reservationId||r.status!=="temporary"||Number(r.expiresAt||0)<now)return;
+    }
+    application.selectedSlotIds.forEach(id=>{all[id]={...all[id],status:"pending_admin_approval",applicationId:ref.key,expiresAt:null,submittedAt:now};});
+    return all;
+  });
+  if(!committed.committed){await ref.remove();throw new HttpsError("failed-precondition","Ders saati rezervasyonunuzun süresi dolmuş veya geçersiz. Lütfen saatleri yeniden seçin.");}
   logger.info("Online application received", { applicationId: ref.key, language: application.submittedLanguage });
-  return { applicationId: ref.key, status: "new_application" };
+  return { applicationId: ref.key, status: "awaiting_admin_approval" };
 });
 
 
