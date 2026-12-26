@@ -195,6 +195,72 @@ exports.getApplicationQuote = onCall({ region: REGION, enforceAppCheck: true }, 
   return calculateTrustedQuote(branch, duration, weekly, paymentDay, activeTariff);
 });
 
+const ALLOWED_DAYS = new Set(["Pazartesi","Salı","Çarşamba","Perşembe","Cuma"]);
+function validClock(value) { return /^([01]\\d|2[01]):[0-5]\\d$/.test(value) && value <= "21:20"; }
+function slotKey(slot) { return slot.day + "_" + slot.start.replace(":",""); }
+
+exports.saveWeeklyAvailability = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const adminUid = requireAdmin(request);
+  const slots = request.data?.slots;
+  if (!Array.isArray(slots) || slots.length > 250) throw new HttpsError("invalid-argument", "Ders saatleri listesi geçersiz.");
+  const clean = [];
+  const seen = new Set();
+  for (const raw of slots) {
+    const day = cleanText(raw?.day, 20), start = cleanText(raw?.start, 5), duration = Number(raw?.duration);
+    if (!ALLOWED_DAYS.has(day) || !validClock(start) || ![10,20,30,40].includes(duration)) throw new HttpsError("invalid-argument", "Gün, başlangıç saati veya ders süresi geçersiz.");
+    const [hh,mm] = start.split(":").map(Number), endMinutes = hh*60+mm+duration;
+    if (endMinutes > 21*60+20) throw new HttpsError("invalid-argument", "Ders 21:20'den sonra bitemez.");
+    const key = slotKey({day,start});
+    if (seen.has(key)) throw new HttpsError("already-exists", "Aynı gün ve başlangıç saati birden fazla eklenemez.");
+    seen.add(key); clean.push({day,start,duration,active:true});
+  }
+  await db.ref("weeklyAvailability").set({ slots: clean, updatedAt: ServerValue.TIMESTAMP, updatedBy: adminUid });
+  await db.ref("audit/availability").push({action:"weekly_availability_replaced",count:clean.length,actor:adminUid,at:ServerValue.TIMESTAMP});
+  return { saved: true, count: clean.length };
+});
+
+exports.getAvailableLessonSlots = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const branch = cleanText(request.data?.branch,60), duration = Number(request.data?.duration);
+  if (!ALLOWED_BRANCHES.has(branch) || ![10,20,30,40].includes(duration)) throw new HttpsError("invalid-argument","Branş veya ders süresi geçersiz.");
+  const snap = await db.ref("weeklyAvailability/slots").get();
+  const slots = snap.val() || [];
+  const now = Date.now(), reservationsSnap = await db.ref("slotReservations").get();
+  const reservations = reservationsSnap.val() || {};
+  const available = slots.filter(s => s && s.active !== false && Number(s.duration) === duration && ALLOWED_DAYS.has(s.day))
+    .map(s => {
+      const id = slotKey(s), r = reservations[id];
+      const status = !r ? "available" : (r.status === "pending_admin_approval" || Number(r.expiresAt||0) > now) ? "reserved" : "available";
+      return {id,day:s.day,start:s.start,duration:s.duration,status};
+    });
+  return { slots: available };
+});
+
+exports.reserveLessonSlots = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
+  const slots = request.data?.slotIds, branch = cleanText(request.data?.branch,60), duration = Number(request.data?.duration);
+  if (!Array.isArray(slots) || slots.length < 1 || slots.length > 3 || !ALLOWED_BRANCHES.has(branch) || ![10,20,30,40].includes(duration) || new Set(slots).size !== slots.length) {
+    throw new HttpsError("invalid-argument","Ders saati seçimi geçersiz.");
+  }
+  const availabilitySnap = await db.ref("weeklyAvailability/slots").get(), configured = availabilitySnap.val() || [];
+  const byId = new Map(configured.filter(s=>s&&s.active!==false).map(s=>[slotKey(s),s]));
+  for (const id of slots) {
+    const slot = byId.get(id);
+    if (!slot || Number(slot.duration)!==duration) throw new HttpsError("failed-precondition","Seçilen ders saati artık uygun değil.");
+  }
+  const reservationId = randomBytes(24).toString("base64url"), expiresAt = Date.now()+24*60*60*1000;
+  const root = db.ref("slotReservations");
+  const result = await root.transaction(current => {
+    const all = current || {}, now=Date.now();
+    for (const id of slots) {
+      const r=all[id];
+      if (r && (r.status==="pending_admin_approval" || Number(r.expiresAt||0)>now)) return;
+    }
+    slots.forEach(id=>{all[id]={reservationId,branch,duration,status:"temporary",expiresAt,createdAt:now};});
+    return all;
+  });
+  if (!result.committed) throw new HttpsError("aborted","Seçtiğiniz saatlerden en az biri bu sırada başka bir veli tarafından rezerve edildi. Lütfen yeniden seçim yapın.");
+  return {reservationId,expiresAt,slots:slots.map(id=>({id,...byId.get(id)}))};
+});
+
 exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const application = validateApplication(request.data);
   const activeTariff = await getActiveTariff();
