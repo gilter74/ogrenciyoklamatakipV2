@@ -351,12 +351,49 @@ footer{text-align:center;padding:0 20px 30px;color:#778196;font-size:12px}
     });
 
   const form=document.getElementById('application-form'),status=document.getElementById('form-status');
+  // Safety gate: keep public submission disabled until the final KVKK text,
+  // terms version, Firebase App Check site key and deployed callable are verified.
+  const LIVE_SUBMISSION_ENABLED=false;
+  const TERMS_VERSION='DRAFT-2026-12-26';
+  const PRIVACY_NOTICE_VERSION='DRAFT-2026-12-26';
+  function buildApplicationPayload(){
+    const value=name=>String(form.elements.namedItem(name)?.value||'').trim();
+    return {
+      submittedLanguage:currentLang,
+      studentName:value('studentName'),birthDate:value('birthDate'),
+      studentPhone:value('studentPhone'),studentEmail:value('studentEmail'),
+      parentName:value('parentName'),parentPhone:value('parentPhone'),parentEmail:value('parentEmail'),
+      relation:value('relation'),secondParentName:value('secondParentName'),secondParentPhone:value('secondParentPhone'),
+      emergencyName:value('emergencyName'),emergencyPhone:value('emergencyPhone'),
+      branch:value('branch'),lessonDuration:value('lessonDuration'),weeklyLessons:value('weeklyLessons'),
+      preferredDay:value('preferredDay'),preferredTime:value('preferredTime'),otherDay:value('otherDay'),
+      paymentDay:value('paymentDay'),programLength:value('programLength'),notes:value('notes'),
+      signerName:value('signerName'),signatureData:canvas.toDataURL('image/png'),
+      termsAccepted:document.getElementById('terms').checked,
+      privacyNoticeRead:document.getElementById('privacy').checked,
+      termsVersion:TERMS_VERSION,privacyNoticeVersion:PRIVACY_NOTICE_VERSION
+    };
+  }
   form.addEventListener('submit',e=>{
-    e.preventDefault();status.className='status show error';
+    e.preventDefault();
+    status.className='status show error';
     if(!form.reportValidity()){status.textContent='Lütfen zorunlu alanları kontrol edin.';return;}
     if(!hasSignature){status.textContent='Lütfen imza alanını doldurun.';document.getElementById('signature').scrollIntoView({behavior:'smooth',block:'center'});return;}
-    status.className='status show info';
-    status.textContent='Form alanları ve imza kontrolünden geçti. Bu ekran şu anda yalnızca taslaktır: başvurunuz kaydedilmedi ve hiçbir veri Firebase’e veya başka bir sunucuya gönderilmedi. Gerçek gönderim, güvenli sunucu bağlantısı ve yönetici onayı akışı tamamlandıktan sonra açılacaktır.';
+    if(!document.getElementById('terms').checked||!document.getElementById('privacy').checked){
+      status.textContent='Koşulları ve bilgilendirme metnini okuduğunuzu onaylamalısınız.';return;
+    }
+    const payload=buildApplicationPayload();
+    if(!payload.branch||!payload.lessonDuration||!payload.weeklyLessons||!payload.paymentDay){
+      status.textContent='Branş, ders süresi, haftalık ders sayısı ve ödeme günü eksiksiz seçilmelidir.';return;
+    }
+    if(!LIVE_SUBMISSION_ENABLED){
+      status.className='status show info';
+      status.textContent='Bilgiler, imza ve onaylar kontrol edildi. Güvenli başvuru gönderimi henüz açılmadı; bu aşamada hiçbir kişisel veri sunucuya gönderilmedi. Kurumun nihai KVKK metni, koşul sürümleri ve Firebase App Check yapılandırması tamamlanınca gönderim etkinleştirilecektir.';
+      return;
+    }
+    // Intentionally no client-side database write. The enabled path will call
+    // only the server-validated submitApplication callable after deployment.
+    status.textContent='Güvenli gönderim yapılandırması tamamlanmadı.';
   });
   form.addEventListener('reset',()=>{setTimeout(()=>{hasSignature=false;ctx.clearRect(0,0,canvas.width,canvas.height);document.getElementById('signature-state').textContent='İmzanızı kutu içine çizin.';status.className='status';status.textContent='';},0);});
 })();
