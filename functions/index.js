@@ -26,33 +26,54 @@ function validateApplication(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpsError("invalid-argument", "Başvuru verisi geçersiz.");
   const language = cleanText(data.submittedLanguage, 2);
   if (!ALLOWED_LANGUAGES.has(language)) throw new HttpsError("invalid-argument", "Başvuru dili desteklenmiyor.");
+
   const studentName = cleanText(data.studentName, 100);
+  const birthDate = cleanText(data.birthDate, 10);
   const parentName = cleanText(data.parentName, 100);
   const parentPhone = cleanText(data.parentPhone, 25);
   const parentEmail = cleanText(data.parentEmail, 120);
+  const signerName = cleanText(data.signerName, 100);
   const branch = cleanText(data.branch, 60);
+  const lessonDuration = cleanText(data.lessonDuration, 3);
+  const weeklyLessons = cleanText(data.weeklyLessons, 1);
+  const preferredDay = cleanText(data.preferredDay, 30);
+  const preferredTime = cleanText(data.preferredTime, 30);
+  const paymentDay = cleanText(data.paymentDay, 2);
+  const programLength = cleanText(data.programLength, 2) || "1";
   const notes = cleanText(data.notes, 700);
-  if (!studentName || !parentName || !parentPhone || !parentEmail || !branch) throw new HttpsError("invalid-argument", "Zorunlu alanlardan biri eksik.");
+  const signatureData = cleanText(data.signatureData, 200000);
+
+  const allowedDays = new Set(["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Esnek / fark etmez"]);
+  const allowedTimes = new Set(["09:00–12:00", "12:00–15:00", "15:00–18:00", "18:00–21:20", "Esnek / fark etmez"]);
+  if (!studentName || !/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) || !parentName || !parentPhone || !parentEmail || !signerName || !branch || !lessonDuration || !weeklyLessons || !preferredDay || !preferredTime || !paymentDay) {
+    throw new HttpsError("invalid-argument", "Zorunlu alanlardan biri eksik veya geçersiz.");
+  }
+  const parsedBirthDate = new Date(birthDate + "T00:00:00Z");
+  if (Number.isNaN(parsedBirthDate.getTime()) || parsedBirthDate.toISOString().slice(0, 10) !== birthDate) throw new HttpsError("invalid-argument", "Doğum tarihi geçersiz.");
   if (!ALLOWED_BRANCHES.has(branch)) throw new HttpsError("invalid-argument", "Branş seçimi geçersiz.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) throw new HttpsError("invalid-argument", "E-posta adresi geçersiz.");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(parentEmail)) throw new HttpsError("invalid-argument", "E-posta adresi geçersiz.");
+  if (!new Set(["30", "40"]).has(lessonDuration)) throw new HttpsError("invalid-argument", "Ders süresi geçersiz.");
+  if (!new Set(["1", "2", "3"]).has(weeklyLessons)) throw new HttpsError("invalid-argument", "Haftalık ders sayısı geçersiz.");
+  if (!allowedDays.has(preferredDay) || !allowedTimes.has(preferredTime)) throw new HttpsError("invalid-argument", "Gün veya saat tercihi geçersiz.");
+  if (!new Set(["1", "5", "10", "15", "20"]).has(paymentDay)) throw new HttpsError("invalid-argument", "Ödeme taahhüt günü geçersiz.");
+  if (!new Set(["1", "3", "6"]).has(programLength)) throw new HttpsError("invalid-argument", "Program süresi geçersiz.");
+  if (!signatureData.startsWith("data:image/png;base64,") || signatureData.length < 100) throw new HttpsError("invalid-argument", "İmza verisi geçersiz.");
+
   return {
     submittedLanguage: language,
-    studentName, birthDate: cleanText(data.birthDate, 10), studentPhone: cleanText(data.studentPhone, 25),
-    studentEmail: cleanText(data.studentEmail, 120), parentName, parentPhone, parentEmail,
+    studentName, birthDate, studentPhone: cleanText(data.studentPhone, 25),
+    studentEmail: cleanText(data.studentEmail, 120), parentName, parentPhone, parentEmail, signerName,
     relation: cleanText(data.relation, 30), secondParentName: cleanText(data.secondParentName, 100),
     secondParentPhone: cleanText(data.secondParentPhone, 25), emergencyName: cleanText(data.emergencyName, 100),
     emergencyPhone: cleanText(data.emergencyPhone, 25), branch,
-    lessonDuration: cleanText(data.lessonDuration, 3), weeklyLessons: cleanText(data.weeklyLessons, 1),
-    preferredDay: cleanText(data.preferredDay, 30), preferredTime: cleanText(data.preferredTime, 30),
-    otherDay: cleanText(data.otherDay, 30), paymentDay: cleanText(data.paymentDay, 2),
-    programLength: cleanText(data.programLength, 2),
+    lessonDuration, weeklyLessons, preferredDay, preferredTime,
+    otherDay: cleanText(data.otherDay, 30), paymentDay, programLength,
     notes: {
       originalText: notes, originalLanguage: language, turkishTranslation: "",
       translationStatus: language === "tr" || !notes ? "not_required" : "pending",
       translationProvider: "", translatedAt: null, reviewedBy: null, reviewedAt: null, translationNote: ""
     },
-    status: "new_application", applicationType: "new",
-    signatureData: cleanText(data.signatureData, 200000),
+    status: "new_application", applicationType: "new", signatureData,
     termsVersion: cleanText(data.termsVersion, 40), privacyNoticeVersion: cleanText(data.privacyNoticeVersion, 40),
     consent: { termsAccepted: data.termsAccepted === true, privacyNoticeRead: data.privacyNoticeRead === true }
   };
@@ -61,7 +82,7 @@ function validateApplication(data) {
 exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const application = validateApplication(request.data);
   if (!application.consent.termsAccepted || !application.consent.privacyNoticeRead) throw new HttpsError("failed-precondition", "Gerekli bilgilendirme ve kabul alanları tamamlanmalı.");
-  if (!application.signatureData) throw new HttpsError("failed-precondition", "İmza alanı boş olamaz.");
+  if (!application.termsVersion || !application.privacyNoticeVersion) throw new HttpsError("failed-precondition", "Koşul ve bilgilendirme metni sürümleri belirtilmeli.");
   const ref = db.ref("applications").push();
   await ref.set({ ...application, createdAt: ServerValue.TIMESTAMP, updatedAt: ServerValue.TIMESTAMP,
     audit: [{ action: "application_submitted", actor: "applicant", at: ServerValue.TIMESTAMP }] });
