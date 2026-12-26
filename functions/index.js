@@ -295,6 +295,7 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
   if(!committed.committed){await ref.remove();throw new HttpsError("failed-precondition","Ders saati rezervasyonunuzun süresi dolmuş veya geçersiz. Lütfen saatleri yeniden seçin.");}
   await queueParentNotification({applicationId:ref.key,event:"application_received",parentName:application.parentName,parentPhone:application.parentPhone,parentEmail:application.parentEmail,
     message:"RockJazz ön kayıt başvurunuzu aldık. Seçtiğiniz ders saatleri kurum yönetiminin incelemesi tamamlanana kadar korunacaktır. Başvurunuz incelendikten sonra sizinle iletişime geçeceğiz."});
+  await queueParentNotification({applicationId:ref.key,event:"application_received",parentName:application.parentName,parentPhone:application.parentPhone,parentEmail:application.parentEmail,message:"RockJazz ön kayıt başvurunuzu aldık. Seçtiğiniz ders saatleri kurum yönetiminin incelemesi tamamlanana kadar korunacaktır. Başvurunuz incelendikten sonra sizinle iletişime geçeceğiz."});
   logger.info("Online application received", { applicationId: ref.key, language: application.submittedLanguage });
   return { applicationId: ref.key, status: "awaiting_admin_approval" };
 });
@@ -528,6 +529,8 @@ exports.updateRenewalApplicationStatus = onCall({ region: REGION, enforceAppChec
   }
   await ref.update({ status, updatedAt: ServerValue.TIMESTAMP });
   await ref.child("audit").push({ action: "renewal_status_changed", status, actor: adminUid, at: ServerValue.TIMESTAMP });
+  const msg=status==="approved"?"RockJazz kayıt yenileme talebiniz onaylandı. Yeni dönem programınızın kesinleşmesi için kurumumuz sizinle iletişime geçecektir.":status==="correction_requested"?"Kayıt yenileme talebinizde tamamlanması gereken bilgiler bulunuyor. Lütfen kurumumuzla iletişime geçin.":status==="rejected"?"Kayıt yenileme talebiniz kurum değerlendirmesi sonucunda onaylanamadı. Ayrıntı için kurumumuzla iletişime geçebilirsiniz.":"Kayıt yenileme talebiniz incelemeye alındı.";
+  await queueParentNotification({applicationId:id,applicationType:"renewal",event:"renewal_"+status,parentName:current.changes?.parentName||"",parentPhone:current.changes?.parentPhone||"",parentEmail:current.changes?.parentEmail||"",message:msg});
   return { updated: true, status, studentRecordChanged: false };
 });
 
@@ -630,5 +633,8 @@ exports.updateApplicationStatus = onCall({ region: REGION, enforceAppCheck: true
   if (!(await ref.get()).exists()) throw new HttpsError("not-found", "Başvuru bulunamadı.");
   await ref.update({ status, updatedAt: ServerValue.TIMESTAMP });
   await ref.child("audit").push({ action: "status_changed", status, actor: adminUid, at: ServerValue.TIMESTAMP });
+  const a=(await ref.get()).val()||{};
+  const msg=status==="approved"?"RockJazz başvurunuz onaylandı. Ders programınızın kesinleşmesi için kurumumuz sizinle iletişime geçecektir.":status==="correction_requested"?"RockJazz başvurunuzda tamamlanması gereken bilgiler bulunuyor. Lütfen kurumumuzla iletişime geçin.":status==="rejected"?"RockJazz başvurunuz kurum değerlendirmesi sonucunda onaylanamadı. Ayrıntı için kurumumuzla iletişime geçebilirsiniz.":"RockJazz başvurunuz incelemeye alındı.";
+  await queueParentNotification({applicationId:id,event:"application_"+status,parentName:a.parentName,parentPhone:a.parentPhone,parentEmail:a.parentEmail,message:msg});
   return { updated: true, status };
 });
