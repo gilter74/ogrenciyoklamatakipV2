@@ -18,6 +18,7 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const functions = getFunctions(app, "europe-west1");
+export const getApplicationQuote = httpsCallable(functions, "getApplicationQuote");
 export const submitApplication = httpsCallable(functions, "submitApplication");
 export const getRenewalDetails = httpsCallable(functions, "getRenewalDetails");
 export const submitRenewalRequest = httpsCallable(functions, "submitRenewalRequest");
