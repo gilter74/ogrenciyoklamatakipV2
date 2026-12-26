@@ -40,7 +40,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
 <div id="adminWorkspace" hidden>
 <div class="intro"><div><h1>Online Kayıt Başvuruları</h1><p>Başvuruları inceleyin, orijinal metinleri Türkçe çevirileriyle karşılaştırın.</p></div></div>
 <div class="notice"><strong>Önemli:</strong> Bu ekran yalnızca örnek arayüzdür. Örnek öğrenci ve başvuru bilgileri temsili veridir. Giriş doğrulaması, Firebase bağlantısı, kayıt, çeviri ve onay işlemleri henüz etkin değildir.</div>
-<div class="stats">
+<div class="stats" id="stats">
  <div class="stat"><span>Yeni başvuru</span><strong>03</strong></div><div class="stat"><span>Çeviri kontrolü bekleyen</span><strong>02</strong></div><div class="stat"><span>Yönetici onayı bekleyen</span><strong>03</strong></div><div class="stat"><span>Rezervasyon</span><strong>01</strong></div>
 </div>
 <div class="toolbar"><input id="search" type="search" placeholder="Öğrenci veya veli ara…"><select id="statusFilter"><option value="all">Tüm durumlar</option><option value="translation">Çeviri kontrolü</option><option value="approval">Onay bekliyor</option><option value="failed">Çeviri başarısız</option></select><select id="languageFilter"><option value="all">Tüm diller</option><option value="ru">Rusça</option><option value="en">İngilizce</option><option value="tr">Türkçe</option></select></div>
@@ -60,7 +60,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
   </div>
   <div class="section-label">Yönetici işlemleri</div>
   <p style="font-size:13px;color:#68758a;margin:0">Çeviriyi düzenleyip taslak arayüzde kaydetmeyi deneyebilirsiniz. Bu işlem gerçek sunucuya veya veritabanına yazmaz.</p>
-  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Veliden düzeltme iste</button></div>
+  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
  </div></section>
@@ -79,7 +79,7 @@ const $=id=>document.getElementById(id);
 function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");}
 function showSample(i){selected=i;const s=samples[i];$("detailTitle").textContent=s.name+" — "+s.kind;$("detailStatus").textContent=s.status;$("detailMeta").textContent="Gönderim dili: "+s.language+" · Başvuru tarihi: "+s.date+" · Kayıt no: "+s.code;$("originalText").textContent=s.original;$("translationText").value=s.translation;$("translationState").textContent=s.state;document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",Number(b.dataset.id)===i));}
 document.querySelectorAll(".application").forEach(b=>b.addEventListener("click",()=>showSample(Number(b.dataset.id))));
-function filterList(){const q=$("search").value.toLocaleLowerCase("tr"),st=$("statusFilter").value,lang=$("languageFilter").value;document.querySelectorAll(".application").forEach(b=>{const s=samples[Number(b.dataset.id)];const ok=s.name.toLocaleLowerCase("tr").includes(q)&& (st==="all"||s.filter===st)&&(lang==="all"||s.lang===lang);b.style.display=ok?"block":"none";});}
+function filterList(){const q=$("search").value.toLocaleLowerCase("tr"),st=$("statusFilter").value,lang=$("languageFilter").value;document.querySelectorAll(".application").forEach(b=>{const s=samples[Number(b.dataset.id)];if(!s){b.style.display="block";return;}const ok=s.name.toLocaleLowerCase("tr").includes(q)&& (st==="all"||s.filter===st)&&(lang==="all"||s.lang===lang);b.style.display=ok?"block":"none";});}
 ["search","statusFilter","languageFilter"].forEach(id=>$(id).addEventListener("input",filterList));
 $("copyOriginal").addEventListener("click",()=>navigator.clipboard?.writeText($("originalText").textContent).then(()=>notify("Orijinal metin panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
 $("copyTranslation").addEventListener("click",()=>navigator.clipboard?.writeText($("translationText").value).then(()=>notify("Çeviri panoya kopyalandı (önizleme).")).catch(()=>notify("Tarayıcı kopyalama izni vermedi.")));
@@ -89,15 +89,23 @@ $("requestCorrection").addEventListener("click",()=>notify("Veliye düzeltme ba�
 </script>
 
 <script type="module">
-import { auth } from "./firebase-config.js";
+import { auth, functions } from "./firebase-config.js";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
+// Güvenlik kapısı: App Check ve yönetici yetkileri sunucuda doğrulanana kadar kapalı kalır.
+const ADMIN_LIVE_DATA_ENABLED = false;
+const call = name => httpsCallable(functions, name);
 const loginPanel=document.getElementById("loginPanel");
 const workspace=document.getElementById("adminWorkspace");
 const loginForm=document.getElementById("loginForm");
 const authMessage=document.getElementById("authMessage");
 const authBadge=document.getElementById("authBadge");
 const signOutButton=document.getElementById("signOut");
+const $=id=>document.getElementById(id);
+let liveApplications=[];
+let selectedApplicationId=null;
+let selectedApplication=null;
 
 function showAuthMessage(message, error=false){
   authMessage.textContent=message;
@@ -105,55 +113,128 @@ function showAuthMessage(message, error=false){
   authMessage.style.color=error?"#a33a36":"#176b45";
 }
 function showLoggedOut(){
-  loginPanel.hidden=false;
-  workspace.hidden=true;
-  signOutButton.style.display="none";
-  authBadge.textContent="GİRİŞ GEREKLİ";
+  loginPanel.hidden=false; workspace.hidden=true;
+  signOutButton.style.display="none"; authBadge.textContent="GİRİŞ GEREKLİ";
 }
-onAuthStateChanged(auth, async user=>{
+function statusLabel(status){
+  return ({new_application:"Yeni başvuru",under_review:"İncelemede",correction_requested:"Düzeltme bekliyor",approved:"Onaylandı",rejected:"Reddedildi"})[status]||status||"Durum belirtilmedi";
+}
+function languageLabel(lang){return ({tr:"Türkçe",ru:"Rusça",en:"İngilizce"})[lang]||lang||"Belirtilmedi";}
+function dateLabel(value){
+  if(!value)return "Tarih yok";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?"Tarih yok":d.toLocaleString("tr-TR");
+}
+function pillClass(status){return status==="approved"?"green":status==="rejected"?"red":status==="correction_requested"?"amber":"blue";}
+function renderList(){
+  const list=$("applicationList"); list.replaceChildren();
+  liveApplications.forEach(app=>{
+    const b=document.createElement("button"); b.type="button"; b.className="application";
+    b.dataset.applicationId=app.id;
+    const row=document.createElement("div"); row.className="app-row";
+    const name=document.createElement("span"); name.className="app-name"; name.textContent=app.studentName||"İsimsiz başvuru";
+    const pill=document.createElement("span"); pill.className="pill "+pillClass(app.status); pill.textContent=statusLabel(app.status);
+    row.append(name,pill);
+    const meta=document.createElement("div"); meta.className="app-meta";
+    meta.textContent=(app.applicationType==="renewal"?"Kayıt yenileme":"Yeni kayıt")+" · "+languageLabel(app.submittedLanguage)+" · "+dateLabel(app.createdAt);
+    b.append(row,meta);
+    b.addEventListener("click",()=>openApplication(app.id));
+    list.append(b);
+  });
+  $("detailTitle").textContent="Bir başvuru seçin";
+  $("detailMeta").textContent=liveApplications.length+" gerçek başvuru listelendi.";
+  $("originalText").textContent="Başvuru ayrıntılarını görmek için soldan bir kayıt seçin.";
+  $("translationText").value="";
+  $("detailStatus").textContent="—";
+  $("translationState").textContent="Henüz başvuru seçilmedi.";
+  document.querySelector(".person").replaceChildren();
+  $("stats").textContent="";
+}
+async function loadApplications(){
+  $("applicationList").textContent="Başvurular yükleniyor…";
+  const result=await call("listApplications")({});
+  liveApplications=result.data?.applications||[];
+  renderList();
+  const statValues=[liveApplications.filter(x=>x.status==="new_application").length,
+    liveApplications.filter(x=>x.translationStatus==="pending").length,
+    liveApplications.filter(x=>["under_review","correction_requested"].includes(x.status)).length,
+    0];
+  document.querySelectorAll(".stat strong").forEach((el,i)=>{el.textContent=String(statValues[i]??0);});
+  const notice=document.querySelector(".notice");
+  notice.textContent="CANLI VERİ MODU: Başvurular ayrı RockJazz Online Kayıt Merkezi Firebase projesinden okunuyor. Bu ekran mevcut öğrenci kayıt sistemine bağlı değildir.";
+  document.querySelector(".list-head small").textContent="Gerçek başvurular · seçerek ayrıntıyı görüntüleyin";
+  if(result.data?.hasMore) notice.textContent+=" İlk 100 kayıt listeleniyor; daha eski kayıtlar için sayfalama gerekir.";
+}
+async function openApplication(id){
+  selectedApplicationId=id;
+  $("originalText").textContent="Başvuru ayrıntıları yükleniyor…";
+  const result=await call("getApplication")({applicationId:id});
+  selectedApplication=result.data?.application;
+  if(!selectedApplication) throw new Error("Başvuru ayrıntısı alınamadı.");
+  const a=selectedApplication, notes=a.notes||{};
+  $("detailTitle").textContent=(a.studentName||"İsimsiz başvuru")+" — "+(a.applicationType==="renewal"?"Kayıt yenileme":"Yeni kayıt");
+  $("detailStatus").textContent=statusLabel(a.status);
+  $("detailMeta").textContent="Gönderim dili: "+languageLabel(a.submittedLanguage)+" · Başvuru tarihi: "+dateLabel(a.createdAt)+" · Kayıt no: "+a.id;
+  $("originalText").textContent=notes.originalText||"Veli açıklaması girilmemiş.";
+  $("translationText").value=notes.turkishTranslation||"";
+  $("translationState").textContent=notes.translationStatus==="admin_reviewed"?"Yönetici tarafından kontrol edildi":notes.translationStatus==="pending"?"Çeviri kontrolü bekliyor":"Çeviri gerekmiyor";
+  const fields=[["1. Veli",a.parentName],["Veli telefonu",a.parentPhone],["Branş",a.branch],["Ders sıklığı",(a.weeklyLessons||"")+" ders/hafta"],["Ders süresi",(a.lessonDuration||"")+" dk."],["Tercih edilen gün",a.preferredDay],["Tercih edilen saat",a.preferredTime],["Ödeme günü",a.paymentDay]];
+  const person=document.querySelector(".person"); person.replaceChildren();
+  fields.forEach(([label,value])=>{const box=document.createElement("div");box.className="info";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value||"Belirtilmedi";box.append(l,v);person.append(box);});
+  document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",b.dataset.applicationId===id));
+}
+async function updateStatus(status){
+  if(!selectedApplicationId) throw new Error("Önce bir başvuru seçin.");
+  await call("updateApplicationStatus")({applicationId:selectedApplicationId,status});
+  await loadApplications();
+  await openApplication(selectedApplicationId);
+  notify("Başvuru durumu sunucuya kaydedildi: "+statusLabel(status));
+}
+function notify(message){$("toast").textContent=message;$("toast").classList.add("show");}
+onAuthStateChanged(auth,async user=>{
   if(!user){showLoggedOut();return;}
   try{
     const token=await user.getIdTokenResult(true);
-    if(token.claims.admin!==true){
-      await signOut(auth);
-      showLoggedOut();
-      showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor. İşletme yöneticisi tarafından yetki tanımlanmalı.",true);
-      return;
+    if(token.claims.admin!==true){await signOut(auth);showLoggedOut();showAuthMessage("Bu hesapta yönetici yetkisi bulunmuyor.",true);return;}
+    loginPanel.hidden=true; workspace.hidden=false; signOutButton.style.display="inline-block"; authBadge.textContent="YÖNETİCİ OTURUMU";
+    if(ADMIN_LIVE_DATA_ENABLED){
+      await loadApplications();
+    }else{
+      showAuthMessage("Kimlik doğrulandı. Canlı başvuru bağlantısı güvenlik kontrolleri tamamlanana kadar kapalı.");
     }
-    loginPanel.hidden=true;
-    workspace.hidden=false;
-    signOutButton.style.display="inline-block";
-    authBadge.textContent="YÖNETİCİ OTURUMU";
   }catch(error){
-    await signOut(auth);
-    showLoggedOut();
-    showAuthMessage("Oturum doğrulanamadı. Lütfen tekrar giriş yapın.",true);
+    await signOut(auth);showLoggedOut();
+    showAuthMessage("Oturum veya başvuru bağlantısı doğrulanamadı: "+(error.message||"Bilinmeyen hata"),true);
   }
 });
-
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
-  const email=document.getElementById("adminEmail").value.trim();
-  const password=document.getElementById("adminPassword").value;
-  const submit=loginForm.querySelector('button[type="submit"]');
-  submit.disabled=true;
+  const email=$("adminEmail").value.trim(),password=$("adminPassword").value;
+  const submit=loginForm.querySelector('button[type="submit"]'); submit.disabled=true;
   showAuthMessage("Giriş doğrulanıyor…");
-  try{
-    await signInWithEmailAndPassword(auth,email,password);
-    showAuthMessage("Kimlik doğrulandı. Yönetici yetkisi kontrol ediliyor…");
-  }catch(error){
-    const messages={
-      "auth/invalid-credential":"E-posta veya şifre hatalı.",
-      "auth/user-disabled":"Bu yönetici hesabı devre dışı bırakılmış.",
-      "auth/too-many-requests":"Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.",
-      "auth/network-request-failed":"Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin."
-    };
+  try{await signInWithEmailAndPassword(auth,email,password);showAuthMessage("Kimlik doğrulandı. Yönetici yetkisi kontrol ediliyor…");}
+  catch(error){
+    const messages={"auth/invalid-credential":"E-posta veya şifre hatalı.","auth/user-disabled":"Bu yönetici hesabı devre dışı bırakılmış.","auth/too-many-requests":"Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.","auth/network-request-failed":"Bağlantı kurulamadı."};
     showAuthMessage(messages[error.code]||"Giriş yapılamadı. Firebase Authentication ayarlarını kontrol edin.",true);
-  }finally{
-    submit.disabled=false;
-  }
+  }finally{submit.disabled=false;}
 });
 signOutButton.addEventListener("click",()=>signOut(auth));
+$("saveTranslation").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; değişiklik örnek ekranda kalır.");return;}
+  try{if(!selectedApplicationId)throw new Error("Önce başvuru seçin.");await call("saveTurkishTranslation")({applicationId:selectedApplicationId,turkishTranslation:$("translationText").value});await openApplication(selectedApplicationId);notify("Türkçe çeviri sunucuya kaydedildi.");}
+  catch(e){notify("Çeviri kaydedilemedi: "+e.message);}
+});
+$("markReviewed").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; örnek durum değiştirilemez.");return;}
+  try{if(!selectedApplicationId)throw new Error("Önce başvuru seçin.");await call("saveTurkishTranslation")({applicationId:selectedApplicationId,turkishTranslation:$("translationText").value});notify("Çeviri kontrolü kaydedildi.");await loadApplications();await openApplication(selectedApplicationId);}
+  catch(e){notify("İşlem yapılamadı: "+e.message);}
+});
+$("requestCorrection").addEventListener("click",async()=>{
+  if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; düzeltme durumu gönderilmedi.");return;}
+  try{await updateStatus("correction_requested");}catch(e){notify("Durum güncellenemedi: "+e.message);}
+});
+$("approveApplication").addEventListener("click",async()=>{if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; onay verilmedi.");return;}try{await updateStatus("approved");}catch(e){notify("Onay verilemedi: "+e.message);}});
+$("rejectApplication").addEventListener("click",async()=>{if(!ADMIN_LIVE_DATA_ENABLED){notify("Canlı kayıt kapalı; ret işlemi yapılmadı.");return;}try{await updateStatus("rejected");}catch(e){notify("Ret işlemi yapılamadı: "+e.message);}});
 </script>
 
 </body>
