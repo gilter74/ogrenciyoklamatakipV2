@@ -38,7 +38,7 @@ const clockValidator = backend.match(/function validClock\(value\) \{([^}]+)\}/)
 if (clockValidator.includes("typeof value") && clockValidator.includes("test(value)") && clockValidator.includes('value <= "21:20"')) pass("Clock validation accepts real HH:MM values and caps lesson start at 21:20");
 else fail("Clock validation must use a working HH:MM regex and cap lesson start at 21:20");
 
-const clockPattern = /^([01]\\d|2[01]):[0-5]\\d$/;
+const clockPattern = /^([01]\d|2[01]):[0-5]\d$/;
 const isAllowedClock = value => clockPattern.test(value) && value <= "21:20";
 if (isAllowedClock("09:00") && isAllowedClock("21:20") && !isAllowedClock("21:21")) pass("Clock boundary examples: 09:00 and 21:20 accepted; 21:21 rejected");
 else fail("Clock boundary examples failed");
