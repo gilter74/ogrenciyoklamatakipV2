@@ -139,7 +139,7 @@ exports.submitRenewalRequest = onCall({ region: REGION, enforceAppCheck: true },
     if (changes[field] !== undefined) sanitized[field] = cleanText(changes[field], field === "notes" ? 700 : 150);
   }
   if (!sanitized.parentName || !sanitized.parentPhone || !sanitized.parentEmail ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(sanitized.parentEmail)) {
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitized.parentEmail)) {
     throw new HttpsError("invalid-argument", "Veli adı, telefonu ve geçerli e-posta adresi zorunludur.");
   }
   // Atomically consume the one-time token and attach the pending request to it.
