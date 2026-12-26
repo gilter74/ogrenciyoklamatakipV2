@@ -49,6 +49,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
  <div class="toolbar" style="margin:10px 0"><input id="renewStudentId" placeholder="Mevcut öğrenci ID / kayıt numarası"><textarea id="renewPrefill" rows="4" style="flex:1;min-width:100%;font:12px/1.4 monospace" placeholder='{"studentName":"...","birthDate":"YYYY-MM-DD","parentName":"...","parentPhone":"...","parentEmail":"..."}'></textarea><button class="btn primary" id="createRenewalLink" type="button">24 saatlik bağlantı oluştur</button></div>
  <div id="renewLinkResult" class="toast" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
  <div style="margin-top:12px"><strong>Bekleyen kayıt yenilemeleri</strong><div id="renewalApplicationList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div></div>
+ <div style="margin-top:18px"><strong>Onaylı belge arşivi</strong><p style="font-size:12px;color:var(--muted)">İmzalı başvuru ve kabul edilen koşul kayıtları. En fazla son 100 arşiv gösterilir.</p><div id="archivedDocumentList" style="margin-top:8px;color:var(--muted);font-size:12px">Yönetici girişi sonrasında yüklenir.</div><div id="archiveDocumentDetail" style="margin-top:10px"></div><button class="btn secondary" id="downloadArchiveDocument" type="button" disabled>Arşiv belgesini JSON indir</button></div>
 </section>
 <div class="toolbar"><input id="search" type="search" placeholder="Öğrenci veya veli ara…"><select id="statusFilter"><option value="all">Tüm durumlar</option><option value="translation">Çeviri kontrolü</option><option value="approval">Onay bekliyor</option><option value="failed">Çeviri başarısız</option></select><select id="languageFilter"><option value="all">Tüm diller</option><option value="ru">Rusça</option><option value="en">İngilizce</option><option value="tr">Türkçe</option></select></div>
 <div class="layout">
@@ -67,7 +68,7 @@ main{max-width:1250px;margin:28px auto;padding:0 20px 55px}.intro{display:flex;a
   </div>
   <div class="section-label">Yönetici işlemleri</div>
   <p style="font-size:13px;color:#68758a;margin:0">Çeviriyi düzenleyip taslak arayüzde kaydetmeyi deneyebilirsiniz. Bu işlem gerçek sunucuya veya veritabanına yazmaz.</p>
-  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button><button class="btn secondary" id="printApplication" type="button">Başvuru PDF / Yazdır</button><button class="btn secondary" id="archiveApplication" type="button">Onaylı belgeyi arşivle</button></div>
+  <div class="actions"><button class="btn primary" id="saveTranslation" type="button">Çeviri taslağını kaydet</button><button class="btn secondary" id="markReviewed" type="button">Kontrol edildi olarak işaretle</button><button class="btn warning" id="requestCorrection" type="button">Düzeltme bekle</button><button class="btn primary" id="approveApplication" type="button">Başvuruyu onayla</button><button class="btn secondary" id="rejectApplication" type="button">Başvuruyu reddet</button><button class="btn secondary" id="printApplication" type="button">Başvuru PDF / Yazdır</button><button class="btn secondary" id="archiveApplication" type="button">Onaylı belgeyi arşivle</button><button class="btn secondary" id="prepareRenewalUpdate" type="button">Yenileme alan eşlemesini hazırla</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="history"><strong>İşlem geçmişi (temsili)</strong><ul><li>26.12.2026 14:05 — Başvuru alındı (örnek kayıt).</li><li>26.12.2026 14:06 — Türkçe çeviri oluşturuldu (örnek kayıt).</li></ul></div>
  </div></section>
@@ -157,6 +158,26 @@ function renderList(){
   $("translationState").textContent="Henüz başvuru seçilmedi.";
   document.querySelector(".person").replaceChildren();
 }
+let selectedArchiveDocument=null;
+async function loadArchivedDocuments(){
+  const host=$("archivedDocumentList");host.textContent="Arşiv kayıtları yükleniyor…";
+  const result=await call("listArchivedApplicationDocuments")({});
+  const docs=result.data?.documents||[];host.replaceChildren();
+  if(!docs.length){host.textContent="Henüz arşivlenmiş belge yok.";return;}
+  docs.forEach(item=>{
+    const b=document.createElement("button");b.type="button";b.className="application";
+    const title=document.createElement("strong");title.textContent=(item.studentName||"Öğrenci")+" · "+item.applicationId;
+    const meta=document.createElement("div");meta.className="app-meta";meta.textContent=(item.branch||"Branş yok")+" · Arşiv: "+dateLabel(item.archivedAt);
+    b.append(title,meta);b.addEventListener("click",async()=>{
+      try{
+        const detail=await call("getArchivedApplicationDocument")({applicationId:item.applicationId});
+        selectedArchiveDocument=detail.data.document;
+        $("archiveDocumentDetail").textContent="Seçili arşiv: "+selectedArchiveDocument.studentName+" · Koşul sürümü: "+selectedArchiveDocument.termsVersion+" · İmza ve kabul kayıtları mevcut.";
+        $("downloadArchiveDocument").disabled=false;
+      }catch(e){notify("Arşiv belgesi açılamadı: "+e.message);}
+    });host.append(b);
+  });
+}
 async function loadApplications(){
   $("applicationList").textContent="Başvurular yükleniyor…";
   const result=await call("listApplications")({});
@@ -195,6 +216,7 @@ async function loadApplications(){
   notice.textContent="CANLI VERİ MODU: Başvurular ayrı RockJazz Online Kayıt Merkezi Firebase projesinden okunuyor. Bu ekran mevcut öğrenci kayıt sistemine bağlı değildir.";
   document.querySelector(".list-head small").textContent="Gerçek başvurular · seçerek ayrıntıyı görüntüleyin";
   if(result.data?.hasMore) notice.textContent+=" İlk 100 kayıt listeleniyor; daha eski kayıtlar için sayfalama gerekir.";
+  try{await loadArchivedDocuments();}catch(e){$("archivedDocumentList").textContent="Arşiv listesi yüklenemedi: "+e.message;}
 }
 async function openApplication(id){
   selectedApplicationId=id;
@@ -258,6 +280,26 @@ loginForm.addEventListener("submit",async event=>{
 });
 signOutButton.addEventListener("click",()=>signOut(auth));
 
+$("downloadArchiveDocument").addEventListener("click",()=>{
+  if(!selectedArchiveDocument)return;
+  const blob=new Blob([JSON.stringify(selectedArchiveDocument,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="rockjazz-arsiv-"+selectedArchiveDocument.applicationId+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("prepareRenewalUpdate").addEventListener("click",async()=>{
+  if(!selectedRenewalApplicationId){notify("Önce bir yenileme başvurusu seçin.");return;}
+  if(!ADMIN_LIVE_DATA_ENABLED||!appCheckReady){notify("Canlı yönetici işlemleri kapalı veya App Check hazır değil.");return;}
+  try{
+    const result=await call("prepareRenewalStudentUpdate")({applicationId:selectedRenewalApplicationId});
+    const proposal=result.data.proposal;
+    const blob=new Blob([JSON.stringify(proposal,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");
+    a.href=url;a.download="rockjazz-yenileme-esleme-"+proposal.studentId+".json";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    notify("Alan eşleme taslağı indirildi. Mevcut öğrenci kartı değiştirilmedi.");
+  }catch(e){notify("Alan eşleme taslağı hazırlanamadı: "+e.message);}
+});
 $("archiveApplication").addEventListener("click",async()=>{
   if(!selectedApplication){notify("Önce gerçek bir yeni kayıt başvurusu seçin.");return;}
   if(selectedApplication.status!=="approved"){notify("Belgeyi arşivlemek için başvuru önce onaylanmalı.");return;}
