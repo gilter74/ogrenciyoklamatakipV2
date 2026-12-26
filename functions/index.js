@@ -3,7 +3,9 @@ const { initializeApp } = require("firebase-admin/app");
 const { getDatabase, ServerValue } = require("firebase-admin/database");
 const { logger } = require("firebase-functions");
 
-initializeApp();
+initializeApp({
+  databaseURL: "https://rockjazz-onlinekayit-default-rtdb.europe-west1.firebasedatabase.app"
+});
 const db = getDatabase();
 const REGION = "europe-west1";
 const MAX_TEXT = 1500;
@@ -69,7 +71,7 @@ exports.submitApplication = onCall({ region: REGION, enforceAppCheck: true }, as
 
 exports.listApplications = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
   const adminUid = requireAdmin(request);
-  const snap = await db.ref("applications").get();
+  const snap = await db.ref("applications").limitToLast(100).get();
   const value = snap.val() || {};
   const applications = Object.entries(value).map(([id, item]) => ({
     id, applicationType: item.applicationType || "new", status: item.status || "new_application",
@@ -77,8 +79,8 @@ exports.listApplications = onCall({ region: REGION, enforceAppCheck: true }, asy
     parentName: item.parentName || "", createdAt: item.createdAt || null,
     translationStatus: item.notes?.translationStatus || "not_required"
   }));
-  logger.info("Admin listed applications", { adminUid, count: applications.length });
-  return { applications };
+  logger.info("Admin listed applications", { adminUid, count: applications.length, capped: applications.length === 100 });
+  return { applications, limit: 100, hasMore: applications.length === 100 };
 });
 
 exports.getApplication = onCall({ region: REGION, enforceAppCheck: true }, async (request) => {
