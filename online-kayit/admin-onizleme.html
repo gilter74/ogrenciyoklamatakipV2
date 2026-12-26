@@ -111,7 +111,8 @@ const authBadge=document.getElementById("authBadge");
 const signOutButton=document.getElementById("signOut");
 const $=id=>document.getElementById(id);
 let liveApplications=[];
-let selectedApplicationId=null;\nlet selectedRenewalApplicationId=null;
+let selectedApplicationId=null;
+let selectedRenewalApplicationId=null;
 let selectedApplication=null;
 
 function showAuthMessage(message, error=false){
@@ -171,7 +172,8 @@ async function loadApplications(){
       const title=document.createElement("strong");title.textContent=(item.parentName||"Veli bilgisi yok")+" · "+item.studentId;
       const meta=document.createElement("div");meta.className="app-meta";meta.textContent="Yenileme · "+statusLabel(item.status)+" · "+dateLabel(item.createdAt);
       b.append(title,meta);b.addEventListener("click",async()=>{
-        try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;\n          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;
+        try{const detail=await call("getRenewalApplication")({applicationId:item.id});const a=detail.data.application;
+          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;\n          selectedRenewalApplicationId=item.id;selectedApplicationId=null;selectedApplication=null;
           $("detailTitle").textContent="Kayıt yenileme — "+(a.changes?.parentName||"Veli");
           $("detailStatus").textContent=statusLabel(a.status);
           $("detailMeta").textContent="Mevcut öğrenci ID: "+a.studentId+" · Başvuru no: "+a.id+" · "+dateLabel(a.createdAt);
@@ -213,6 +215,12 @@ async function openApplication(id){
   document.querySelectorAll(".application").forEach(b=>b.classList.toggle("active",b.dataset.applicationId===id));
 }
 async function updateStatus(status){
+  if(selectedRenewalApplicationId){
+    await call("updateRenewalApplicationStatus")({applicationId:selectedRenewalApplicationId,status});
+    await loadApplications();
+    notify("Yenileme başvurusu durumu kaydedildi. Öğrenci kartı değiştirilmedi.");
+    return;
+  }
   if(!selectedApplicationId) throw new Error("Önce bir başvuru seçin.");
   await call("updateApplicationStatus")({applicationId:selectedApplicationId,status});
   await loadApplications();
