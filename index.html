@@ -14507,5 +14507,203 @@ window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
   loadConfig();
 })();
 </script>
+<script id="rj-online-kayit">
+/* ONLINE KAYIT — yönetici onay ekranı, dolu saat yayını, 1 Şubat 2027 geçişi */
+(function(){
+'use strict';
+const ROOT='onlineKayit', GECIS='2027-02';
+const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+let apps={}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, open=false, ready=false, sig='', pubTimer=null, activating=false;
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Dışarıdan gelen metin öğrenci kartına yazılmadan önce temizlenir */
+const clean=(v,n)=>String(v==null?'':v).replace(/[<>"`&\\]/g,'').replace(/'/g,'’').trim().slice(0,n||60);
+const phone=v=>{const d=rjPhoneDigits(v||'');return d?rjPhoneFormatDigits(d):'';};
+const okSched=a=>Object.values(a||[]).map(x=>({day:Number(x.day),time:String(x.time)})).filter(x=>Number.isInteger(x.day)&&x.day>=0&&x.day<7&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)).slice(0,3);
+const okSign=v=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(String(v||''))?v:'';
+const nrm=v=>String(v||'').toLocaleLowerCase('tr-TR').replace(/\s+/g,' ').trim();
+const full=s=>nrm((s.name||'')+' '+(s.surname||''));
+const mins=t=>{const a=String(t).split(':');return +a[0]*60+ +a[1];};
+const durOf=s=>{const m=String(s.program||'').match(/(\d+)\s*dk/);return m?+m[1]:40;};
+const nowSched=s=>(s.schedule&&s.schedule.length?s.schedule:s.pendingSchedule)||[];
+const futSched=s=>s.gelecekKayit?(s.gelecekKayit.schedule||[]):nowSched(s);
+const futDur=s=>s.gelecekKayit?durOf(s.gelecekKayit):durOf(s);
+const pending=()=>Object.entries(apps).filter(([,a])=>a&&a.status==='bekliyor').sort((a,b)=>String(a[1].createdAt).localeCompare(String(b[1].createdAt)));
+const money=v=>Number(v||0).toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
+const rate=d=>d<=5?7:d<=10?4:0;
+const progName=(a)=>a.ai?'40 dk':(a.weekly>1?'Aylık '+a.duration+' dk × '+a.weekly:a.duration+' dk');
+
+function match(a){
+  const nums=[a.phone,a.momPhone,a.dadPhone].map(v=>rjPhoneDigits(v||'')).filter(d=>d.length===10);
+  const byName=students.filter(s=>full(s)===full(a));
+  const byPhone=byName.find(s=>[s.phone,s.momPhone,s.dadPhone].some(p=>nums.includes(rjPhoneDigits(p||''))));
+  return byPhone||(byName.length===1?byName[0]:null);
+}
+function conflicts(a,sched,ownId){
+  const out=[],len=a.duration||40,devam=a.tip==='devam';
+  sched.forEach(sl=>{
+    const s0=mins(sl.time),e0=s0+len;
+    students.forEach(o=>{
+      if(o.id===ownId)return;
+      const lists=devam?[[futSched(o),futDur(o)]]:[[nowSched(o),durOf(o)],[futSched(o),futDur(o)]];
+      if(lists.some(([list,l])=>list.some(x=>x&&Number(x.day)===sl.day&&s0<mins(x.time)+l&&mins(x.time)<e0))){
+        const t=DAYS[sl.day]+' '+sl.time+' → '+(o.name||'')+' '+(o.surname||'');if(!out.includes(t))out.push(t);
+      }
+    });
+  });
+  return out;
+}
+/* Kayıt sayfasına yalnızca gün/saat/süre yayınlanır (isim yok) */
+function publish(){
+  if(!ready)return;clearTimeout(pubTimer);
+  pubTimer=setTimeout(()=>{
+    const now=[],future=[],add=(arr,list,l)=>(list||[]).forEach(x=>{if(x&&x.time){const v={d:Number(x.day),s:mins(x.time),l};if(!arr.some(y=>y.d===v.d&&y.s===v.s&&y.l===v.l))arr.push(v);}});
+    students.forEach(s=>{add(now,nowSched(s),durOf(s));add(now,futSched(s),futDur(s));add(future,futSched(s),futDur(s));});
+    pending().forEach(([,a])=>{const sc=okSched(a.schedule),l=Number(a.duration)||40;add(now,sc,l);add(future,sc,l);});
+    const next=JSON.stringify([now,future]);if(next===sig)return;sig=next;
+    db.ref(ROOT+'/dolu').set({now,future}).catch(e=>{sig='';console.warn('dolu saat yayını',e);});
+  },1500);
+}
+/* 1 Şubat 2027: bekleyen yeni bilgiler karta işlenir */
+async function activate(){
+  if(activating||curYM()<GECIS)return;activating=true;
+  try{
+    for(const s of students){
+      const g=s.gelecekKayit;if(!g||g.effectiveFrom>curYM())continue;
+      const history=[...(s.policyAcceptanceHistory||[])];if(s.policyAcceptance)history.push(s.policyAcceptance);
+      const eski={education:s.education||'',program:s.program||'',pkg:s.pkg||'',schedule:nowSched(s),fee:s.fee||'',payDay:s.payDay||'',changedAt:new Date().toISOString()};
+      const up=Object.assign({},g.fields,{education:g.education,program:g.program,schedule:g.schedule||[],pendingSchedule:null,startMonth:null,policyAcceptance:g.acceptance,policyAcceptanceHistory:history,oncekiDuzen:eski,gelecekKayit:null});
+      await db.ref('students/'+s.id).update(up);
+      await db.ref('discount/'+s.id+'/enabled').set(true);
+    }
+  }catch(e){console.error('Şubat geçişi',e);}finally{activating=false;}
+}
+async function approve(key){
+  const a=apps[key];if(!a||a.status!=='bekliyor')return;
+  const card=document.querySelector('[data-app="'+key+'"]');
+  const sched=okSched([...card.querySelectorAll('.okr')].map(r=>({day:r.children[0].value,time:r.children[1].value})));
+  const target=a.tip==='devam'?students.find(s=>s.id===card.querySelector('.okm').value):null;
+  if(a.tip==='devam'&&!target)return alert('Önce bu başvurunun hangi öğrenci kartına ait olduğunu seçin.');
+  const weekly=Math.min(3,Math.max(1,Number(a.weekly)||1));
+  if(sched.length!==weekly||new Set(sched.map(x=>x.day)).size!==weekly)return alert('Haftada '+weekly+' ders için '+weekly+' farklı gün ve saat girin.');
+  const dur=Number(a.duration)||40, b={tip:a.tip,duration:dur};
+  const cf=conflicts(b,sched,target?target.id:null);
+  if(cf.length&&!confirm('⚠️ SAAT ÇAKIŞMASI:\n\n'+cf.join('\n')+'\n\nYine de onaylansın mı?'))return;
+  const fee=Number(a.fee);if(!(fee>0))return alert('Ücret geçersiz.');
+  const discount=true, day=Math.min(20,Math.max(1,Number(a.payDay)||20));
+  const months=[1,3,6].includes(Number(a.months))?Number(a.months):1, start=/^\d{4}-\d{2}$/.test(a.start)?a.start:GECIS;
+  const lessons=Number(a.lessons)||4*weekly, reward={1:0,3:1,6:2}[months];
+  const acc=a.acceptance||{};
+  const acceptance={accepted:true,signerName:clean(acc.signerName),signerRole:clean(acc.signerRole),signatureData:okSign(acc.signatureData),acceptedAt:clean(acc.acceptedAt,30),method:'online-kayit-imza',version:clean(acc.version,40),text:String(acc.text||'').slice(0,30000),typedSignature:'El ile imza'};
+  const edu=clean(a.education,60), program=progName({ai:a.ai,weekly,duration:dur});
+  const billing={pkg:String(lessons),billingMode:'monthly',kdvDahil:true,programMonths:months,programStartMonth:start,programWeeklyLessons:weekly,programRewardLessons:reward,programNormalLessons:lessons*months,
+    discountCommitment:discount,payDay:discount?String(day):'20',benefitPlan:'monthly',benefitWindow:discount?(day<=5?7:day<=10?4:0):0,benefitRoundingStep:10,policyVersionOverride:'new',onlineTaahhut:true};
+  const tariff={newTariffFee:fee,newTariffEffectiveFrom:GECIS,newTariffBranchId:a.branchId||null,newTariffCategoryId:a.categoryId||null,newTariffDuration:a.ai?null:dur,newTariffWeeklyLessons:weekly,newTariffMonthlyLessons:lessons,newTariffSource:'fiyatGuncelleyici/state',newTariffKdvIncluded:true,newTariffNeedsReview:false};
+  const contact={};[['phone',phone],['momPhone',phone],['dadPhone',phone],['momName',clean],['dadName',clean]].forEach(([k,f])=>{const v=f(a[k]);if(v)contact[k]=v;});
+  let id;
+  card.querySelectorAll('button').forEach(x=>x.disabled=true);
+  try{
+    if(target){
+      id=target.id;
+      const g={effectiveFrom:start,education:edu,program,schedule:sched,fields:billing,acceptance,basvuruId:key};
+      await db.ref('students/'+id).update(Object.assign({gelecekKayit:g},tariff,contact));
+    }else{
+      id=String(Date.now());
+      const t=new Date(),reg=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+      const st=Object.assign({id,registeredAt:reg,name:clean(a.name,40),surname:clean(a.surname,40),education:edu,program,fee:String(fee),lessonFee:'',programFeeSnapshot:fee,schedule:sched,policyAcceptance:acceptance,onlineBasvuruId:key,onlineYeni:true},billing,tariff,contact);
+      if(start>curYM()){st.startMonth=start;st.pendingSchedule=sched;st.schedule=[];}
+      await db.ref('students/'+id).set(st);
+      try{await db.ref('discount/'+id).set({enabled:true,referrals:[]});}catch(e){}
+    }
+    await db.ref(ROOT+'/basvurular/'+key).update({status:'onaylandi',studentId:id,approvedAt:new Date().toISOString()});
+    const tel=rjPhoneDigits(a.momPhone||a.dadPhone||a.phone||'');
+    const msg='Merhaba, '+clean(a.name)+' '+clean(a.surname)+' için online kaydınız onaylandı.\n'+edu+' · '+program+'\n'+sched.map(x=>DAYS[x.day]+' '+x.time).join(', ')+'\nBaşlangıç: '+start.slice(5)+'/'+start.slice(0,4)+' · Aylık '+money(fee)+'\nRockJazz Müzik & Silifke Satranç Atölyesi';
+    if(tel.length===10&&confirm('Kayıt onaylandı ve öğrenci kartına işlendi.\n\nVeliye WhatsApp onay mesajı hazırlansın mı?'))window.open('https://wa.me/90'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  }catch(e){alert('Onay kaydedilemedi: '+(e.message||e));card.querySelectorAll('button').forEach(x=>x.disabled=false);}
+}
+function cardHtml([key,a]){
+  const devam=a.tip==='devam',m=devam?match(a):null;
+  let sched=okSched(a.schedule);
+  if(devam&&a.keep&&m)sched=okSched(nowSched(m));
+  const n=Math.min(3,Number(a.weekly)||1);
+  const rows=Array.from({length:n},(_,i)=>'<div class="okr"><select>'+DAYS.map((d,j)=>'<option value="'+j+'"'+(sched[i]?.day===j?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[i]?.time||'')+'"></div>').join('');
+  const cf=conflicts({tip:a.tip,duration:Number(a.duration)||40},sched,m?m.id:null);
+  const tel=[['Öğrenci',a.phone],['Anne '+(a.momName||''),a.momPhone],['Baba '+(a.dadName||''),a.dadPhone]].filter(x=>x[1]).map(x=>esc(x[0])+': '+esc(x[1])).join('<br>');
+  const day=Number(a.payDay)||20,img=okSign(a.acceptance?.signatureData);
+  return '<div class="okc" data-app="'+esc(key)+'"><b>'+esc(a.name)+' '+esc(a.surname)+'</b> <span class="okt">'+(devam?'Devam eden':'Yeni')+'</span><br>'+
+    esc(a.education)+' · '+esc(progName(a))+' · '+esc(a.months)+' ay · başlangıç '+esc(a.start)+'<br><b>'+money(a.fee)+'</b> · ödeme günü '+day+'<br><small>'+tel+'</small>'+
+    (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
+    '<label>Ders gün / saat (gerekirse değiştirin)'+(a.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
+    (cf.length?'<div class="okw">⚠️ Çakışma:<br>'+cf.map(esc).join('<br>')+'</div>':(sched.length?'<div class="oko">✓ Çakışma görünmüyor</div>':''))+
+    '<div class="oko">Taahhüt: ayın '+day+'. günü → '+(rate(day)?'%'+rate(day)+' indirim (onaylayınca otomatik)':'indirim yok')+'</div>'+
+    (img?'<small>İmzalayan: '+esc(a.acceptance.signerName)+'</small><br><img src="'+img+'" alt="imza" class="oks">':'<div class="okw">İmza yok</div>')+
+    '<div class="okb"><button class="btn btn-purple" data-ok="'+esc(key)+'">✅ Onayla</button><button class="btn-ghost" data-no="'+esc(key)+'">✖ Reddet</button></div></div>';
+}
+function render(){
+  const n=pending().length,btn=document.getElementById('okbtn');
+  if(btn){btn.textContent='🌐 Online Kayıt'+(n?' ('+n+')':'');btn.classList.toggle('yeni',n>0);}
+  if(!open)return;
+  const box=document.getElementById('oklist');
+  box.innerHTML=pending().map(cardHtml).join('')||'<p>Bekleyen başvuru yok.</p>';
+}
+function link(){return new URL('online-kayit.html',location.href.split('#')[0].split('?')[0]).href;}
+function show(v){
+  open=v;document.getElementById('okpanel').style.display=v?'block':'none';
+  if(v){
+    document.getElementById('oklink').value=link();
+    ['from','to','step'].forEach(k=>document.getElementById('ok-'+k).value=ayar[k]);
+    document.getElementById('ok-days').innerHTML=DAYS.map((d,i)=>'<label><input type="checkbox" value="'+i+'"'+((ayar.closed||[]).includes(i)?'':' checked')+'> '+d.slice(0,3)+'</label>').join('');
+    render();
+  }
+}
+/* Öğrenci kartında online kayıt bilgileri */
+function cardInfo(){
+  const host=document.getElementById('det-hdr'),s=students.find(x=>x.id===curId);if(!host||!s)return;
+  host.querySelector('.okinfo')?.remove();
+  const g=s.gelecekKayit,p=g?g.acceptance:s.policyAcceptance;
+  if(!g&&!s.onlineBasvuruId&&p?.method!=='online-kayit-imza')return;
+  const d=document.createElement('div');d.className='okinfo';
+  d.innerHTML=(g?'<b>🗓️ '+esc(g.effectiveFrom)+' tarihinde işleme girecek</b><br>'+esc(g.education)+' · '+esc(g.program)+'<br>'+(g.schedule||[]).map(x=>esc(DAYS[x.day])+' '+esc(x.time)).join(', ')+'<br>'+money(s.newTariffFee)+' · '+esc(g.fields.programMonths)+' ay · ödeme günü '+esc(g.fields.payDay)+'<br>':'<b>🌐 Online kayıt</b><br>')+
+    (p?'İmzalayan: '+esc(p.signerName)+' ('+esc(p.signerRole)+') · '+esc(new Date(p.acceptedAt).toLocaleString('tr-TR'))+'<br>'+(okSign(p.signatureData)?'<img class="oks" alt="imza" src="'+p.signatureData+'">':'')+'<details><summary>Kabul edilen koşullar ve taahhütname</summary><div style="white-space:pre-wrap">'+esc(p.text)+'</div></details>':'');
+  host.appendChild(d);
+}
+function boot(){
+  const css=document.createElement('style');
+  css.textContent='#okbtn{position:fixed;right:12px;bottom:92px;z-index:900;border:0;border-radius:24px;padding:12px 16px;background:#2f3f73;color:#fff;font:700 13px system-ui;box-shadow:0 4px 14px #0004;cursor:pointer}#okbtn.yeni{background:#dc2626}body:not(:has(#s-list.active)) #okbtn{display:none}#okpanel{display:none;position:fixed;inset:0;z-index:5000;background:#eef0f5;overflow:auto;padding:14px}#okpanel>div{max-width:620px;margin:0 auto}.okc,.okset,.okinfo{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:13px;margin-top:10px;font-size:13.5px;line-height:1.6}.okc label,.okset label{display:block;font-weight:700;font-size:12px;margin:8px 0 4px}.okc select,.okc input[type=time],.okset input{padding:8px;border:1px solid #cbd3e1;border-radius:8px;width:100%}.okc input[type=checkbox],.okset input[type=checkbox]{width:auto}.okr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.okw{background:#fff1f2;color:#991b1b;border-radius:8px;padding:8px;font-weight:700}.oko{color:#047857;font-weight:700}.oks{max-width:220px;border:1px solid #cbd3e1;border-radius:8px;background:#fff}.okb{display:flex;gap:8px;margin-top:10px}.okt{background:#e9ecf5;border-radius:6px;padding:2px 7px;font-size:11px}#ok-days label{display:inline-block;margin-right:10px}.okc label.okl{display:flex;gap:8px;align-items:flex-start}';
+  document.head.appendChild(css);
+  const w=document.createElement('div');
+  w.innerHTML='<button id="okbtn" type="button">🌐 Online Kayıt</button><div id="okpanel"><div><button class="btn-ghost" id="okclose">← Kapat</button><h2 style="margin:12px 0 0">Online Kayıt Başvuruları</h2><div class="okset"><label>Velilere göndereceğiniz bağlantı</label><input id="oklink" readonly><button class="btn-ghost" id="okcopy" style="margin-top:6px">📋 Kopyala</button><details><summary>⚙️ Kayıt sayfasında açık gün ve saatler</summary><label>Açılış</label><input type="time" id="ok-from"><label>Kapanış</label><input type="time" id="ok-to"><label>Saat aralığı (dakika)</label><input type="number" id="ok-step" min="5" max="60"><div id="ok-days"></div><button class="btn btn-purple" id="oksave">Kaydet</button></details></div><div id="oklist"></div></div></div>';
+  document.body.appendChild(w);
+  const $=id=>document.getElementById(id);
+  $('okbtn').onclick=()=>show(true);$('okclose').onclick=()=>show(false);
+  $('okcopy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('okcopy').textContent='Kopyalandı ✓';}catch(e){$('oklink').select();}};
+  $('oksave').onclick=async()=>{
+    const v={from:$('ok-from').value,to:$('ok-to').value,step:Number($('ok-step').value)||10,closed:[...$('ok-days').querySelectorAll('input:not(:checked)')].map(x=>+x.value)};
+    if(!(v.from<v.to))return alert('Kapanış saati açılıştan sonra olmalı.');
+    try{await db.ref(ROOT+'/ayar').set(v);ayar=v;$('oksave').textContent='Kaydedildi ✓';}catch(e){alert(e.message);}
+  };
+  $('oklist').onclick=async e=>{
+    const ok=e.target.dataset.ok,no=e.target.dataset.no;
+    if(ok)approve(ok);
+    if(no&&confirm('Başvuru reddedilsin mi?'))await db.ref(ROOT+'/basvurular/'+no).update({status:'red'});
+  };
+  /* Online taahhüt indirimi: taahhüt günü 1–5 %7, 6–10 %4, 11–20 yok; gününden geç ödemede yok */
+  const origPct=window.earlyPctFor;
+  window.earlyPctFor=function(pays,y,m,st,dd){
+    if(st&&st.onlineTaahhut&&st.billingMode!=='attended'){
+      const r=earlyRaw(pays,y,m);
+      if((r.mk>=GECIS||st.onlineYeni)&&!graceActiveFor(dd,r.mk)){const d=Number(st.payDay)||20;return r.first<=d?rate(d):0;}
+    }
+    return origPct.apply(this,arguments);
+  };
+  const orig=window.renderDetail;
+  if(typeof orig==='function')window.renderDetail=function(){const r=orig.apply(this,arguments);try{cardInfo();}catch(e){console.warn(e);}return r;};
+  db.ref(ROOT+'/ayar').on('value',s=>{if(s.val())ayar=Object.assign(ayar,s.val());});
+  db.ref(ROOT+'/basvurular').on('value',s=>{apps=s.val()||{};render();publish();});
+  db.ref('students').on('value',s=>{if(!s.val())return;ready=true;setTimeout(()=>{publish();activate();if(open&&!document.activeElement.closest?.('.okc'))render();},300);});
+  setInterval(()=>{activate();publish();},60*60*1000);
+}
+boot();
+})();
+</script>
 </body>
 </html>
