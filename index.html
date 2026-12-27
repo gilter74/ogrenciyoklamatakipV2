@@ -14645,7 +14645,7 @@ function render(){
   const box=document.getElementById('oklist');
   box.innerHTML=pending().map(cardHtml).join('')||'<p>Bekleyen başvuru yok.</p>';
 }
-function link(){return new URL('online-kayit.html',location.href.split('#')[0].split('?')[0]).href;}
+function link(){return new URL('kayit.html',location.href.split('#')[0].split('?')[0]).href;}
 function show(v){
   open=v;document.getElementById('okpanel').style.display=v?'block':'none';
   if(v){
