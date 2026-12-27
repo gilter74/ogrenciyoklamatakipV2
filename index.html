@@ -14651,7 +14651,7 @@ function show(v){
   if(v){
     document.getElementById('oklink').value=link();
     ['from','to','step'].forEach(k=>document.getElementById('ok-'+k).value=ayar[k]);
-    document.getElementById('ok-days').innerHTML=DAYS.map((d,i)=>'<label><input type="checkbox" value="'+i+'"'+((ayar.closed||[]).includes(i)?'':' checked')+'> '+d.slice(0,3)+'</label>').join('');
+    document.getElementById('ok-days').innerHTML=DAYS.map((d,i)=>'<label><input type="checkbox" value="'+i+'"'+((ayar.closed||[]).includes(i)?'':' checked')+'> '+['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'][i]+'</label>').join('');
     render();
   }
 }

@@ -225,6 +225,7 @@ $('f').onsubmit=async ev=>{
     fiyat=f;if(r?.tr?.full)rules=r.tr.full;
     busy={now:Object.values(b?.now||{}),future:Object.values(b?.future||{})};if(a)ayar=Object.assign(ayar,a);
     $('rules').textContent=rules;$('load').hidden=true;$('f').hidden=false;
+    const t=new URLSearchParams(location.search).get('t');if(t==='yeni'||t==='devam')setTip(t);
   }catch(e){$('load').textContent='Kayıt sayfası şu an açılamadı ('+(e.message||e)+'). Lütfen daha sonra tekrar deneyin veya kurumu arayın: 0532 702 60 40';}
 })();
 </script>
