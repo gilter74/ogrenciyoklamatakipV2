@@ -64,7 +64,10 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
   <p class="note">Seçtiğiniz gün ve saatler, işletme yönetiminin onayından sonra kesinleşir.</p>
 </section>
 <section><h2>4. Çalışma koşulları</h2>
+  <div class="info">📖 Onaylamadan önce koşulların <strong>tamamını dikkatlice okuyun</strong>. Kutunun içini <strong>en alta kadar kaydırın</strong>.</div>
   <div class="rules" id="rules" tabindex="0"></div>
+  <div class="note" id="readState">⬇️ Okumak için kutuyu aşağı kaydırın.</div>
+  <div id="readWarn" role="alert" hidden style="background:#fff1f2;border:2px solid #dc2626;color:#991b1b;border-radius:11px;padding:11px;margin:8px 0;font-weight:700;font-size:14px">⚠️ Koşulların tamamını okumadan onay veremezsiniz. Lütfen hepsini dikkatlice okuyun ve kutunun sonuna kadar inin.</div>
   <label class="chk"><input type="checkbox" id="okRules"><span>Çalışma koşullarının tamamını okudum, anladım ve kabul ediyorum.</span></label>
 </section>
 <section><h2>5. Ödeme taahhütnamesi</h2>
@@ -337,6 +340,21 @@ $('f').onsubmit=async ev=>{
     $('rules').textContent=rules;$('load').hidden=true;$('f').hidden=false;
     const t=new URLSearchParams(location.search).get('t');if(t==='yeni'||t==='devam')setTip(t);
   }catch(e){$('load').textContent='Kayıt sayfası şu an açılamadı ('+(e.message||e)+'). Lütfen daha sonra tekrar deneyin veya kurumu arayın: 0532 702 60 40';}
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('rules'),chk=document.getElementById('okRules'),state=document.getElementById('readState'),warn=document.getElementById('readWarn'),read=false;
+  function check(){
+    if(!read&&box.clientHeight>0&&box.scrollTop+box.clientHeight>=box.scrollHeight-6){read=true;warn.hidden=true;state.textContent='✅ Sonuna kadar indiniz. Şimdi onaylayabilirsiniz.';}
+    else if(!read&&box.scrollHeight>box.clientHeight){state.textContent='⬇️ Okunan bölüm: %'+Math.round((box.scrollTop+box.clientHeight)/box.scrollHeight*100)+' — sonuna kadar kaydırın.';}
+    return read;
+  }
+  box.addEventListener('scroll',check);
+  chk.addEventListener('click',function(e){
+    if(check())return;
+    e.preventDefault();warn.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});box.focus({preventScroll:true});
+  });
 })();
 </script>
 </body>
