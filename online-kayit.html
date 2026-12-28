@@ -45,7 +45,7 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
   <div id="findBox" hidden>
     <div class="info" id="findMsg" role="status"></div>
   </div>
-  <label class="chk" id="changedRow" hidden><input type="checkbox" id="changed"><span>📞 Veli veya telefon bilgim değişti, güncellemek istiyorum.</span></label>
+  <label class="chk" id="changedRow" hidden><input type="checkbox" id="changed"><span>📞 Veli veya telefon bilgim değişti, güncellemek istiyorum. (Yalnızca değişeni yazın.)</span></label>
   <div id="contact">
   <label for="phone">Öğrenci telefonu (varsa)</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx">
   <div class="row"><div><label for="momName">Anne adı soyadı *</label><input id="momName" maxlength="60"></div><div><label for="momPhone">Anne telefonu *</label><input id="momPhone" type="tel" maxlength="20"></div></div>
@@ -247,8 +247,8 @@ function setTip(t){
 }
 /* ——— mevcut öğrenci kartını getir ——— */
 const findHelp='Adınızı ve soyadınızı yazınca kayıtlı ders bilgileriniz otomatik gelir.';
-/* kartı bulunan öğrenciden veli/telefon bilgisi yeniden istenmez */
-function contactView(){const found=tip==='devam'&&cards.length>0;$('changedRow').hidden=!found;if(!found)$('changed').checked=false;$('contact').hidden=found&&!$('changed').checked;}
+/* devam eden öğrenciden veli/telefon bilgisi istenmez; boş kalan bilgi kartta aynen durur */
+function contactView(){const devam=tip==='devam';$('changedRow').hidden=!devam;if(!devam)$('changed').checked=false;$('contact').hidden=devam&&!$('changed').checked;}
 async function findCard(){
   if(tip!=='devam')return;
   const n=++findNo,name=$('name').value.trim(),sur=$('surname').value.trim(),msg=$('findMsg');
@@ -259,11 +259,11 @@ async function findCard(){
   try{
     const v=(await db.ref('onlineKayit/kartlar/'+await kartKey(name+' '+sur,'ad')).once('value')).val();
     if(n!==findNo)return;
-    if(!v){msg.textContent='Kayıt bulunamadı. Ad ve soyadı kontrol edin ya da bilgileri elle doldurun.';return;}
+    if(!v){msg.textContent='Kaydınız otomatik gelmedi (ad ve soyadı kontrol edin). Sorun değil: veli ve telefon bilgisi yazmanız gerekmez, kartınızdaki bilgiler aynen kalır. Yalnızca aşağıda branşınızı, ders sürenizi ve haftalık ders sayısını seçin.';return;}
     cards=Object.values(v).map(k=>Object.assign(k,{schedule:[]}));
     resetCourses();contactView();
     msg.textContent='✅ Kaydınız bulundu'+(cards.length>1?' ('+cards.length+' ders)':'')+'. Ders bilgileriniz dolduruldu; veli ve telefon bilgilerinizi yeniden yazmanız gerekmez. Paketi, ödeme gününü ve gün/saat tercihini seçip imzalayın.';
-  }catch(e){msg.textContent='Kayıt şu an getirilemedi, bilgileri elle doldurabilirsiniz.';}
+  }catch(e){msg.textContent='Kayıt şu an getirilemedi. Veli bilgisi yazmanız gerekmez; yalnızca ders bilgilerinizi aşağıdan seçin.';}
 }
 /* ——— imza ——— */
 const cv=$('sign'),cx=cv.getContext('2d');let draw=false;
@@ -275,11 +275,12 @@ $('clear').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);ink=false;};
 /* ——— gönder ——— */
 $('f').onsubmit=async ev=>{
   ev.preventDefault();
-  const v=id=>$(id).value.trim(),miss=[],okPhone=p=>p.replace(/\D/g,'').length>=10;
+  const skip=id=>tip==='devam'&&!$('changed').checked&&['phone','momName','momPhone','dadName','dadPhone'].includes(id);
+  const v=id=>skip(id)?'':$(id).value.trim(),miss=[],okPhone=p=>p.replace(/\D/g,'').length>=10;
   if(!tip)miss.push('Kayıt türünü seçin.');
   if(!v('name')||!v('surname'))miss.push('Öğrenci adı ve soyadını yazın.');
   const yok=id=>v(id).toLocaleLowerCase('tr-TR')==='yok';
-  if(tip==='devam'&&cards.length){}
+  if(tip==='devam'){}
   else if($('role').value==='Kursiyer'){if(!okPhone(v('phone')))miss.push('Kursiyer telefonunu yazın.');}
   else{
     for(const [p,ad] of [['mom','Anne'],['dad','Baba']]){
