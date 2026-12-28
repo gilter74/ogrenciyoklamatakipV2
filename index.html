@@ -6098,7 +6098,10 @@ function discTags(disc,discApplied,mk,baseFee){
 function earlyRaw(pays,y,m){
   const mk=mkey(y,m);let best=0,first=99;
   (pays||[]).forEach(p=>{
-    if(!p||p.recId||!p.date||!String(p.date).startsWith(mk))return;
+    // Erken ödeme hakkı yalnızca ödemenin yapıldığı ay ile borcun ait olduğu ay aynıysa doğar.
+    // Örn. 3 Aralık'ta kaydedilip Kasım borcuna işlenen ödeme Aralık erken ödemesi değildir.
+    // Böylece geçmiş ay borç kapatmaları sonraki aya erken ödeme indirimi kazandırmaz.
+    if(!p||p.recId||!p.date||!String(p.date).startsWith(mk)||paymentMonth(p)!==mk)return;
     const pct=earlyPctForDate(p.date);if(pct>best)best=pct;
     const d=parseInt(String(p.date).slice(8,10),10);if(d>=1&&d<first)first=d;
   });
