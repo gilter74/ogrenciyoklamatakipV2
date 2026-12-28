@@ -43,18 +43,22 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
 <section><h2>2. Öğrenci ve veli</h2>
   <div class="row"><div><label for="name">Öğrenci adı *</label><input id="name" maxlength="40"></div><div><label for="surname">Soyadı *</label><input id="surname" maxlength="40"></div></div>
   <div id="findBox" hidden>
-    <label for="findPhone">Kartınızda kayıtlı telefon (anne, baba ya da öğrenci) *</label><input id="findPhone" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx">
     <div class="info" id="findMsg" role="status"></div>
   </div>
+  <label class="chk" id="changedRow" hidden><input type="checkbox" id="changed"><span>📞 Veli veya telefon bilgim değişti, güncellemek istiyorum.</span></label>
+  <div id="contact">
   <label for="phone">Öğrenci telefonu (varsa)</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx">
   <div class="row"><div><label for="momName">Anne adı soyadı *</label><input id="momName" maxlength="60"></div><div><label for="momPhone">Anne telefonu *</label><input id="momPhone" type="tel" maxlength="20"></div></div>
   <div class="row"><div><label for="dadName">Baba adı soyadı *</label><input id="dadName" maxlength="60"></div><div><label for="dadPhone">Baba telefonu *</label><input id="dadPhone" type="tel" maxlength="20"></div></div>
   <p class="note">* Zorunlu alan. Anne ya da baba bilgisi yoksa o kişinin ad kutusuna “yok” yazın. 18 yaş üstü kursiyer imza bölümünde “Kursiyer” seçerse yalnızca kendi telefonunu yazması yeterlidir.</p>
+  </div>
 </section>
 <section><h2>3. Dersler, gün ve saat</h2>
   <label for="start">Başlangıç ayı *</label><select id="start"></select>
   <p class="note">Birden fazla derse katılacaksanız hepsini bu formda ekleyin, ikinci bir kayıt açmayın.</p>
+  <div class="info">📅 Dersler <strong>hafta içi</strong> (Pazartesi–Cuma) yapılır.<br>Cumartesi yalnızca yönetimin <strong>özel onayıyla</strong> mümkün olabilir.<br>Pazar günü kayıt alınmaz.</div>
   <div id="courses"></div>
+  <div class="info" id="satNote" role="status" hidden>🟠 <strong>Cumartesi talebiniz kesin değildir.</strong> Yönetim özel olarak değerlendirir; uygun olmazsa hafta içi bir gün birlikte belirlenir.</div>
   <button type="button" class="add" id="addCourse">➕ Başka bir ders daha ekle</button>
   <div class="price" id="total" aria-live="polite"></div>
   <p class="note">Seçtiğiniz gün ve saatler, işletme yönetiminin onayından sonra kesinleşir.</p>
@@ -97,6 +101,8 @@ const norm=v=>String(v||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(
 const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
 const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=d.slice(4);else if(d.startsWith('90')&&d.length>10)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,10);};
 async function kartKey(name,tel){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kartNorm(name)+'|'+tel));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');}
+/* İsimle arama: yalnızca branş, süre ve haftalık ders sayısı yayınlanır.
+   Telefon, veli adı, ücret, gün/saat yayınlanmaz. */
 const tl=v=>Number(v).toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const ymText=v=>AYLAR[+v.slice(5)-1]+' '+v.slice(0,4);
@@ -120,7 +126,7 @@ const keeping=c=>tip==='devam'&&q(c,'keep').checked;
 const savedOf=c=>c.card?.schedule||[];
 const slotsOf=c=>[...c.el.querySelectorAll('.slot')].map(r=>({day:r.children[0].value,time:r.children[1].value}));
 /* “aynı gün ve saat” yalnızca haftalık ders sayısı değişirse kapanır */
-function canKeep(c){if(!c.card)return true;const n=weeklyOf(c);return savedOf(c).length>0&&(!n||n===savedOf(c).length);}
+function canKeep(c){if(!c.card)return true;const n=weeklyOf(c);return !!c.card.saatVar&&(!n||n===c.card.weekly);}
 function addCourse(card){
   if(courses.length>=MAX_COURSES)return;
   const el=document.createElement('div');el.className='course';
@@ -134,7 +140,7 @@ function addCourse(card){
   fill(q(c,'edu'),EDU.map(x=>[x[0],x[0]]),'Branş seçin');
   if(card){q(c,'edu').value=card.education;refreshDur(c);
     if(!isAI(c)){q(c,'dur').value=String(card.duration||'');if(q(c,'dur').selectedIndex<0)q(c,'dur').value='';refreshDur(c);
-      q(c,'freq').value=String(card.schedule.length||card.weekly||'');if(q(c,'freq').selectedIndex<0)q(c,'freq').value='';}
+      q(c,'freq').value=String(card.weekly||'');if(q(c,'freq').selectedIndex<0)q(c,'freq').value='';}
   }
   q(c,'edu').onchange=()=>{refreshDur(c);refresh(c);};q(c,'dur').onchange=()=>{refreshDur(c);refresh(c);};
   q(c,'freq').onchange=q(c,'keep').onchange=q(c,'change').onchange=()=>refresh(c);q(c,'months').onchange=()=>refreshPrices();
@@ -157,7 +163,7 @@ function refresh(c){
     const ok=canKeep(c);
     if(!ok){k.disabled=true;q(c,'change').checked=true;}else if(k.disabled){k.disabled=false;k.checked=true;}
     const saved=savedOf(c),txt=saved.length?'Kayıtlı ders saatleriniz: '+saved.map(x=>DAYS[x.day]+' '+x.time).join(', ')+'. ':'';
-    info.textContent=txt+(k.checked?'Gün ve saatiniz aynı kalır, seçim yapmanız gerekmez. Yeni ücret ve ödeme günü 1 Şubat 2027’de geçerli olur.':!ok&&saved.length?'Haftalık ders sayısını değiştirdiğiniz için gün ve saat seçin.':!ok?'Kartınızda kayıtlı ders saati yok, lütfen gün ve saat seçin.':'Yeni gün ve saati seçin. Onaylanırsa 1 Şubat 2027’den itibaren geçerli olur.');
+    info.textContent=txt+(k.checked?'Gün ve saatiniz aynı kalır, seçim yapmanız gerekmez. Yeni ücret ve ödeme günü 1 Şubat 2027’de geçerli olur.':!ok&&c.card?.saatVar?'Haftalık ders sayısını değiştirdiğiniz için gün ve saat seçin.':!ok?'Kartınızda kayıtlı ders saati yok, lütfen gün ve saat seçin.':'Yeni gün ve saati seçin. Onaylanırsa 1 Şubat 2027’den itibaren geçerli olur.');
   }else k.checked=false;
   renderSlots(c);refreshPrices();
 }
@@ -192,14 +198,16 @@ function renderSlots(c){
   for(let i=0;i<n;i++){
     const r=document.createElement('div'),d=document.createElement('select'),t=document.createElement('select');r.className='row slot';r.append(d,t);box.append(r);
     d.setAttribute('aria-label',(i+1)+'. ders günü');t.setAttribute('aria-label',(i+1)+'. ders saati');
-    fill(d,DAYS.map((x,j)=>[j,x]).filter(x=>!(ayar.closed||[]).includes(x[0])),(i+1)+'. gün');d.value=old[i]?.day||'';
+    fill(d,DAYS.map((x,j)=>[j,j===5?'Cumartesi (özel onayla)':x]).filter(x=>x[0]!==6&&!(ayar.closed||[]).includes(x[0])),(i+1)+'. gün');d.value=old[i]?.day||'';
     timeOptions(c,r,old[i]?.time);
-    d.onchange=()=>{timeOptions(c,r);refreshTimes();};t.onchange=()=>refreshTimes(t);
+    d.onchange=()=>{timeOptions(c,r);refreshTimes();satNote();};t.onchange=()=>refreshTimes(t);
   }
   refreshTimes();
 }
+function satNote(){$('satNote').hidden=!courses.some(c=>slotsOf(c).some(s=>s.day==='5'));}
 /* ——— ücretler ——— */
 function refreshPrices(){
+  satNote();
   let total=0,old=0,oldKnown=cards.length>0;
   courses.forEach(c=>{
     const x=selected(c),box=q(c,'price'),n=Number(q(c,'months').value);
@@ -234,27 +242,28 @@ function setTip(t){
   $('start').innerHTML='';list.forEach(x=>$('start').add(opt(x[0],x[1])));
   if(t==='yeni'&&now.getDate()>20)$('start').selectedIndex=1;
   resetCourses();
+  contactView();
   if(t==='devam'){$('findMsg').textContent=findHelp;findCard();}
 }
 /* ——— mevcut öğrenci kartını getir ——— */
-const findHelp='Ad, soyad ve kayıtlı telefonu yazınca kart bilgileriniz otomatik gelir.';
+const findHelp='Adınızı ve soyadınızı yazınca kayıtlı ders bilgileriniz otomatik gelir.';
+/* kartı bulunan öğrenciden veli/telefon bilgisi yeniden istenmez */
+function contactView(){const found=tip==='devam'&&cards.length>0;$('changedRow').hidden=!found;if(!found)$('changed').checked=false;$('contact').hidden=found&&!$('changed').checked;}
 async function findCard(){
   if(tip!=='devam')return;
-  const n=++findNo,name=$('name').value.trim(),sur=$('surname').value.trim(),tel=tel10($('findPhone').value),msg=$('findMsg');
-  if(cards.length){cards=[];['momName','momPhone','dadName','dadPhone','phone'].forEach(i=>$(i).value='');resetCourses();}
-  msg.textContent=findHelp;
-  if(!name||!sur||tel.length!==10)return;
-  msg.textContent='Kartınız aranıyor…';
+  const n=++findNo,name=$('name').value.trim(),sur=$('surname').value.trim(),msg=$('findMsg');
+  if(cards.length){cards=[];resetCourses();}
+  contactView();msg.textContent=findHelp;
+  if(!name||!sur)return;
+  msg.textContent='Kaydınız aranıyor…';
   try{
-    const v=(await db.ref('onlineKayit/kartlar/'+await kartKey(name+' '+sur,tel)).once('value')).val();
+    const v=(await db.ref('onlineKayit/kartlar/'+await kartKey(name+' '+sur,'ad')).once('value')).val();
     if(n!==findNo)return;
-    if(!v){msg.textContent='Kart bulunamadı. Adı, soyadı ve telefonu kontrol edin ya da bilgileri elle doldurun.';return;}
-    cards=Object.values(v).map(k=>Object.assign(k,{schedule:Object.values(k.schedule||[])}));
-    const first=k=>cards.map(c=>c[k]).find(Boolean)||'';
-    ['momName','momPhone','dadName','dadPhone','phone'].forEach(i=>$(i).value=first(i));
-    resetCourses();
-    msg.textContent='✅ Kartınız bulundu'+(cards.length>1?' ('+cards.length+' ders)':'')+', bilgiler dolduruldu. Kontrol edip aşağıdan devam edin.';
-  }catch(e){msg.textContent='Kart şu an getirilemedi, bilgileri elle doldurabilirsiniz.';}
+    if(!v){msg.textContent='Kayıt bulunamadı. Ad ve soyadı kontrol edin ya da bilgileri elle doldurun.';return;}
+    cards=Object.values(v).map(k=>Object.assign(k,{schedule:[]}));
+    resetCourses();contactView();
+    msg.textContent='✅ Kaydınız bulundu'+(cards.length>1?' ('+cards.length+' ders)':'')+'. Ders bilgileriniz dolduruldu; veli ve telefon bilgilerinizi yeniden yazmanız gerekmez. Paketi, ödeme gününü ve gün/saat tercihini seçip imzalayın.';
+  }catch(e){msg.textContent='Kayıt şu an getirilemedi, bilgileri elle doldurabilirsiniz.';}
 }
 /* ——— imza ——— */
 const cv=$('sign'),cx=cv.getContext('2d');let draw=false;
@@ -270,7 +279,8 @@ $('f').onsubmit=async ev=>{
   if(!tip)miss.push('Kayıt türünü seçin.');
   if(!v('name')||!v('surname'))miss.push('Öğrenci adı ve soyadını yazın.');
   const yok=id=>v(id).toLocaleLowerCase('tr-TR')==='yok';
-  if($('role').value==='Kursiyer'){if(!okPhone(v('phone')))miss.push('Kursiyer telefonunu yazın.');}
+  if(tip==='devam'&&cards.length){}
+  else if($('role').value==='Kursiyer'){if(!okPhone(v('phone')))miss.push('Kursiyer telefonunu yazın.');}
   else{
     for(const [p,ad] of [['mom','Anne'],['dad','Baba']]){
       if(yok(p+'Name'))continue;
@@ -314,7 +324,8 @@ $('f').onsubmit=async ev=>{
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTip(b.dataset.t));
   $('addCourse').onclick=()=>addCourse();
   $('payDay').onchange=()=>{commitText();refreshPrices();$('okPay').checked=false;};commitText();
-  ['name','surname','findPhone'].forEach(i=>$(i).addEventListener('change',findCard));
+  $('changed').onchange=contactView;
+  ['name','surname'].forEach(i=>$(i).addEventListener('change',findCard));
   const get=p=>db.ref(p).once('value').then(s=>s.val());
   try{
     const timeout=new Promise((_,n)=>setTimeout(()=>n(new Error('zaman aşımı')),20000));
