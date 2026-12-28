@@ -6812,15 +6812,21 @@ function normalizePaymentMonth(value){
   const raw=String(value).trim();
   // Kabul edilen biçimler: YYYY-MM, YYYY-MM-DD, ISO tarih,
   // YYYY/MM, MM/YYYY ve GG.AA.YYYY.
-  let m=raw.match(/^(\\d{4})[-/.](\\d{1,2})(?:[-/.]\\d{1,2})?/);
+  let m=raw.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?/);
   if(m){
     const month=Number(m[2]);
     if(month>=1&&month<=12) return m[1]+'-'+String(month).padStart(2,'0');
   }
-  m=raw.match(/^(\\d{1,2})[/.](\\d{4})$/);
+  m=raw.match(/^(\d{1,2})[/.](\d{4})$/);
   if(m){
     const month=Number(m[1]);
     if(month>=1&&month<=12) return m[2]+'-'+String(month).padStart(2,'0');
+  }
+  // GG.AA.YYYY veya GG/AA/YYYY biçimindeki ödeme tarihleri.
+  m=raw.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/);
+  if(m){
+    const month=Number(m[2]);
+    if(month>=1&&month<=12) return m[3]+'-'+String(month).padStart(2,'0');
   }
   return '';
 }
