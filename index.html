@@ -8489,22 +8489,28 @@ function analysisStudents(){
 }
 
 async function openAnalysis(){
-  showLoad('Veriler yükleniyor…');
-  const [attSnap,paySnap,arcSnap,discSnap,surpriseSnap]=await Promise.all([
-    db.ref('attendance').once('value'),
-    db.ref('payments').once('value'),
-    db.ref('archived').once('value'),
-    db.ref('discount').once('value'),
-    db.ref('surprises').once('value')
-  ]);
-  surpriseAll=surpriseSnap.val()||{};
-  allDiscCache=discSnap.val()||{};
-  allAttCache=attSnap.val()||{};
-  allPayCache=paySnap.val()||{};
-  loadArchivedForAnalysis(arcSnap.val());
-  hideLoad();
-  go('s-analysis');
-  renderAnalysis();
+  showLoad('Gelir verileri yükleniyor…');
+  try{
+    const [attSnap,paySnap,arcSnap,discSnap,surpriseSnap]=await Promise.all([
+      db.ref('attendance').once('value'),
+      db.ref('payments').once('value'),
+      db.ref('archived').once('value'),
+      db.ref('discount').once('value'),
+      db.ref('surprises').once('value')
+    ]);
+    surpriseAll=surpriseSnap.val()||{};
+    allDiscCache=discSnap.val()||{};
+    allAttCache=attSnap.val()||{};
+    allPayCache=paySnap.val()||{};
+    loadArchivedForAnalysis(arcSnap.val());
+    go('s-analysis');
+    renderAnalysis();
+  }catch(err){
+    console.error('Gelir analizi verileri yüklenemedi:',err);
+    alert('Gelir analizi verileri yüklenemedi. İnternet bağlantısını ve Firebase erişim izinlerini kontrol edin. Ayrıntı için tarayıcı konsoluna bakın.');
+  }finally{
+    hideLoad();
+  }
 }
 
 function setPeriod(p){
@@ -8536,6 +8542,9 @@ function stuMonthDue(s,mk){
   }
   const ex=stuExFor(s,mk);
   const dd=allDiscCache[s.id]||null;
+  // Branş/öğrenci dökümünde kullanılan yönlendirme indirimi oranı.
+  // Bu değişken tanımlı olmadığında ReferenceError oluşuyor ve tüm analiz render işlemi duruyordu.
+  const refPct=refPctFor(dd,mk);
   const paysForStudent=Object.values(allPayCache[s.id]||{});
   const [fy,fm]=mk.split('-').map(Number);
   const earlyForMonth=dd&&dd.enabled?monthDiscountApplied(paysForStudent,true,fy,fm-1,s,dd):0;
