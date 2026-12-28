@@ -6807,8 +6807,27 @@ function onPayExChange(){
   document.getElementById('pay-ex-box').style.display=on?'block':'none';
 }
 // İstisna: ay içinde "istisna" işaretli ödeme varsa, o ayın ders ücreti eksiği (örn. yarım ay) kapanmış sayılır.
+function normalizePaymentMonth(value){
+  if(value===null||value===undefined||value==='') return '';
+  const raw=String(value).trim();
+  // Kabul edilen biçimler: YYYY-MM, YYYY-MM-DD, ISO tarih,
+  // YYYY/MM, MM/YYYY ve GG.AA.YYYY.
+  let m=raw.match(/^(\\d{4})[-/.](\\d{1,2})(?:[-/.]\\d{1,2})?/);
+  if(m){
+    const month=Number(m[2]);
+    if(month>=1&&month<=12) return m[1]+'-'+String(month).padStart(2,'0');
+  }
+  m=raw.match(/^(\\d{1,2})[/.](\\d{4})$/);
+  if(m){
+    const month=Number(m[1]);
+    if(month>=1&&month<=12) return m[2]+'-'+String(month).padStart(2,'0');
+  }
+  return '';
+}
 function paymentMonth(p){
-  return p && p.forMonth ? String(p.forMonth).slice(0,7) : (p&&p.date ? String(p.date).slice(0,7) : '');
+  if(!p) return '';
+  // Eski/bozuk forMonth alanı geçerli ödeme tarihini gölgelememeli.
+  return normalizePaymentMonth(p.forMonth)||normalizePaymentMonth(p.date);
 }
 function exMonth(moPays){
   const ex=moPays.filter(p=>p.exception&&!p.recId);
@@ -8497,10 +8516,11 @@ function setPeriod(p){
 function getMonthsBack(n){
   const months=[];
   const now=new Date();
+  // Ay/yıl geçişlerini Date'in kendi takvim hesabına bırak:
+  // Aralık dahil yıl sonu ayları hiçbir zaman atlanmaz.
   for(let i=n-1;i>=0;i--){
-    let m=now.getMonth()-i;
-    let y=now.getFullYear();
-    while(m<0){m+=12;y--;}
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const y=d.getFullYear(),m=d.getMonth();
     months.push({y,m,key:mkey(y,m),label:MONTHS[m].slice(0,3)+(n>6?' '+String(y).slice(2):'')});
   }
   return months;
