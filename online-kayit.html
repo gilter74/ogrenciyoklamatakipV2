@@ -25,6 +25,8 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
 .main{width:100%;padding:15px;border:0;border-radius:11px;background:#059669;color:#fff;font:700 16px system-ui;cursor:pointer}.main:disabled{opacity:.55}
 .link{background:none;border:0;color:#1d4ed8;font:600 13px system-ui;padding:8px 0;cursor:pointer}
 #err{display:none;background:#fff1f2;border:2px solid #dc2626;color:#991b1b;border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
+.course{border:2px solid #cbd3e1;border-radius:12px;padding:11px;margin-top:12px}.chead{display:flex;justify-content:space-between;align-items:center}.chead b{color:#2f3f73}
+.add{width:100%;margin-top:12px;padding:13px;border:2px dashed #2f3f73;background:#fff;color:#2f3f73;border-radius:11px;font:700 14px system-ui;cursor:pointer}.slot{margin-top:8px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -39,35 +41,35 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
 </section>
 <section><h2>2. Öğrenci ve veli</h2>
   <div class="row"><div><label for="name">Öğrenci adı *</label><input id="name" maxlength="40"></div><div><label for="surname">Soyadı *</label><input id="surname" maxlength="40"></div></div>
+  <div id="findBox" hidden>
+    <label for="findPhone">Kartınızda kayıtlı telefon (anne, baba ya da öğrenci) *</label><input id="findPhone" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx">
+    <div class="info" id="findMsg" role="status"></div>
+  </div>
   <label for="phone">Öğrenci telefonu (varsa)</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx">
   <div class="row"><div><label for="momName">Anne adı soyadı *</label><input id="momName" maxlength="60"></div><div><label for="momPhone">Anne telefonu *</label><input id="momPhone" type="tel" maxlength="20"></div></div>
   <div class="row"><div><label for="dadName">Baba adı soyadı *</label><input id="dadName" maxlength="60"></div><div><label for="dadPhone">Baba telefonu *</label><input id="dadPhone" type="tel" maxlength="20"></div></div>
   <p class="note">* Zorunlu alan. Anne ya da baba bilgisi yoksa o kişinin ad kutusuna “yok” yazın. 18 yaş üstü kursiyer imza bölümünde “Kursiyer” seçerse yalnızca kendi telefonunu yazması yeterlidir.</p>
 </section>
-<section><h2>3. Ders seçimi</h2>
-  <label for="edu">Branş *</label><select id="edu"></select>
-  <div class="row"><div><label for="dur">Ders süresi *</label><select id="dur"></select></div><div><label for="freq">Haftada kaç ders *</label><select id="freq"></select></div></div>
-  <label for="months">Paket *</label><select id="months"><option value="1">Aylık</option><option value="3">3 aylık (+1 hediye ders)</option><option value="6">6 aylık (+2 hediye ders)</option></select>
+<section><h2>3. Dersler, gün ve saat</h2>
   <label for="start">Başlangıç ayı *</label><select id="start"></select>
-  <div class="price" id="price">Branş ve ders seçince güncel ücret görünür.</div>
+  <p class="note">Birden fazla derse katılacaksanız hepsini bu formda ekleyin, ikinci bir kayıt açmayın.</p>
+  <div id="courses"></div>
+  <button type="button" class="add" id="addCourse">➕ Başka bir ders daha ekle</button>
+  <div class="price" id="total" aria-live="polite"></div>
+  <p class="note">Seçtiğiniz gün ve saatler, işletme yönetiminin onayından sonra kesinleşir.</p>
 </section>
-<section><h2>4. Gün ve saat</h2>
-  <label class="chk" id="keepWrap" hidden><input type="checkbox" id="keep"><span>Mevcut ders gün ve saatlerim aynı kalsın</span></label>
-  <div id="slots"></div>
-  <p class="note">Seçtiğiniz gün ve saat, işletme yönetiminin onayından sonra kesinleşir.</p>
-</section>
-<section><h2>5. Çalışma koşulları</h2>
+<section><h2>4. Çalışma koşulları</h2>
   <div class="rules" id="rules" tabindex="0"></div>
   <label class="chk"><input type="checkbox" id="okRules"><span>Çalışma koşullarının tamamını okudum, anladım ve kabul ediyorum.</span></label>
 </section>
-<section><h2>6. Ödeme taahhütnamesi</h2>
+<section><h2>5. Ödeme taahhütnamesi</h2>
   <label for="payDay">Her ay ödeme yapacağım gün *</label><select id="payDay"></select>
   <div class="info"><strong>İndirimli ödeme günleri</strong><br>📅 Ayın 1–5’i: <strong>%7 indirim</strong><br>📅 Ayın 6–10’u: <strong>%4 indirim</strong><br>📅 Ayın 11–20’si: indirim yok<br>Ödeme avantajınız aşağıdaki <strong>yeşil alanda</strong> görünecektir.</div>
   <div class="info" id="commit"></div>
   <div class="price" id="advantage" aria-live="polite"></div>
   <label class="chk"><input type="checkbox" id="okPay"><span>Yukarıdaki taahhütnameyi kabul ediyorum.</span></label>
 </section>
-<section><h2>7. İmza</h2>
+<section><h2>6. İmza</h2>
   <div class="row"><div><label for="signer">İmzalayanın adı soyadı *</label><input id="signer" maxlength="60"></div><div><label for="role">Sıfatı</label><select id="role"><option value="Veli">Veli / yasal temsilci</option><option value="Kursiyer">Kursiyer (18+)</option></select></div></div>
   <label>Parmağınızla imzalayın *</label><canvas id="sign" width="800" height="260" aria-label="İmza alanı"></canvas>
   <button type="button" class="link" id="clear">İmzayı temizle</button>
@@ -87,8 +89,13 @@ const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Paz
 const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const EDU=[['🎸 Gitar',['gitar']],['🪕 Bağlama',['baglama']],['🎹 Piyano',['piyano']],['🎹 Org',['org']],['🎵 Ukulele',['ukulele']],['🎤 Şan',['san egitimi','san']],['🎼 Müzik Okullarına Hazırlık',['moh','muzik okullarina hazirlik']],['♟ Satranç',['satranc']],['🤖 Yapay Zeka – YZ-1 (7–9 yaş)',['ai 1 seviye','ai 1']],['🤖 Yapay Zeka – YZ-2 (10–13 yaş)',['ai 2 seviye','ai 2']]];
 const DEFAULT_RULES="🎓 ROCKJAZZ MÜZİK & SATRANÇ ATÖLYESİ\nVELİLERİMİZ VE ÖĞRENCİLERİMİZ İÇİN 8 TEMEL ÇALIŞMA KURALI\n\nDeğerli Velilerimiz ve Öğrencilerimiz,\n\nEğitim sistemimizin düzenli, adil ve verimli yürütülmesi; ders saatlerimizin ve kontenjanlarımızın korunması amacıyla aşağıdaki çalışma esasları uygulanmaktadır.\n\n1. 📅 AYLIK DERS PROGRAMI\nEğitimlerimiz 4 haftalık aylık sabit program üzerinden yürütülür.\n• 4 ders: Haftada 1 ders.\n• 8 ders: Haftada 2 ders.\n• 12 ders: Haftada 3 ders.\nAylık ücret, kayıt olunan programın tamamına aittir. Derslerin haftalık dağılımı kurum tarafından oluşturulan programa göre belirlenir.\n\n2. ❌ ÖĞRENCİ KAYNAKLI DEVAMSIZLIKTA TELAFİ YOKTUR\nHastalık, tatil, seyahat, kişisel mazeret veya başka bir nedenle öğrencinin katılamadığı dersler telafi edilmez.\n• Kaçırılan ders başka bir güne aktarılmaz.\n• Ücret iadesi yapılmaz.\n• Ders hakkı sonraki aya devredilmez.\n📢 24 SAAT ÖNCEDEN BİLDİRİM\nKatılamayacağınız dersleri en az 24 saat önceden bildirmenizi rica ederiz. Bu bildirim, boşalan ders saatinin başka bir öğrenciye verilmesini sağlayabilir; ancak telafi hakkı oluşturmaz. Son 12 saat içerisinde yapılan bildirimlerde program değişikliği yapılamaz.\n\n3. 🏫 KURUM KAYNAKLI İPTALLER VE ÖNCEDEN DUYURULAN İZİNLER\n• Eğitmen veya kurum kaynaklı, önceden planlanmamış nedenlerle yapılamayan dersler telafi edilir.\n• Dini bayramlarda ders yapılmaz ve telafi verilmez.\n• Kurumumuz, takvimdeki beşinci haftaya denk gelen günlerde yılda en fazla 2 kez önceden planlanmış izin kullanabilir.\n• Bu izinler en az 1 ay önceden WhatsApp grubundan duyurulur.\n• Önceden duyurulan kurum izin günleri için ayrıca telafi dersi verilmez.\nÖnemli: Önceden ilan edilen izin tarihleri aylık program hazırlanırken dikkate alınmalıdır. Öğrencilerimizin kayıtlı oldukları aylık ders sayılarını, izin tarihleri dışındaki uygun haftalarda tamamlamaları gerekir.\n\n4. ⭐ FAZLADAN DERSLER VE 5. HAFTA AVANTAJI\nBazı aylarda takvim gereği 5 haftalık dönemler oluşabilir. Bu durum, kurumumuzun ve öğrencilerimizin ders programını daha esnek yürütmesine imkân tanır.\nÖrnek olarak:\n• 4 derslik program: Uygunluk durumunda 5 derse kadar.\n• 8 derslik program: Uygunluk durumunda 9–10 derse kadar.\n• 12 derslik program: Uygunluk durumunda 13–14 derse kadar.\nBu dersler garanti edilmiş ek ders hakkı değildir.\n• Fazladan dersler yalnızca beşinci haftada değil, uygun olan başka haftalarda da yapılabilir.\n• Öğrenci, kayıtlı olduğu aylık ders programını eksiksiz tamamlamakla yükümlüdür.\n• Kurumun önceden duyurduğu izin günleri, öğrencinin aylık programını tamamlamasına engel oluşturmaz. Öğrenci derslerini diğer uygun haftalara göre planlamalıdır.\n• Önceden duyurulmuş kurum izinleri nedeniyle yapılamayan dersler için ayrıca telafi verilmez.\n• Fazladan dersler, öğrenci kaynaklı devamsızlıkların telafisi olarak kullanılamaz.\nKısacası: Beşinci hafta bir ek ders garantisi değil, programın uygunluk durumuna göre esnetilebildiği bir dönemdir.\n\n5. 💳 AYLIK ÖDEME DÜZENİ\n• Ödemeler her ayın 1'i ile 20'si arasında yapılmalıdır.\n• Ödeme en geç üçüncü haftanın son ders gününe kadar tamamlanmalıdır.\n• Öğrencinin kendi devamsızlığı aylık program ücretini düşürmez.\n• Ay içerisinde yalnızca bir derse katılım sağlanmış olsa bile aylık program ücreti esas alınır.\n• Tek ders ödeme seçeneği kurum tarafından ayrıca uygulanırsa güncel tek ders ücreti üzerinden hesaplama yapılır.\n\n6. ⏸️ DERSLERE ARA VERME VE PAKET SÜRESİ\nAra verme talepleri mümkün olduğunca önceden ve en geç devam edilen ayın üçüncü haftasında kuruma bildirilmelidir. Ara verme yalnızca kurum tarafından onaylandığında geçerlidir.\n• 1 aylık pakette ara verme hakkı yoktur.\n• 3 aylık pakette toplam en fazla 2 hafta ara verme hakkı vardır.\n• 6 aylık pakette toplam en fazla 4 hafta ara verme hakkı vardır.\n• Onaylanan ara verme süresi kadar paket bitiş tarihi uzatılır.\n• Ara verme süresi, ilgili paketin toplam ara verme hakkından düşülür. Kullanılmayan ara verme hakkı başka pakete devredilmez.\n• Belirlenen sınırı aşan süre otomatik olarak pakete eklenmez. Daha uzun aralarda programın devamı, fiyat koşulları ve ders saatleri kurum tarafından yeniden değerlendirilir.\n• Yeniden başlama gün ve saatleri mevcut kontenjanlara göre belirlenir.\n• Ara verme hakkı nakde çevrilemez ve devredilemez.\n\n7. 📢 WHATSAPP DUYURULARI\nGenel duyurular, bilgilendirmeler, izin tarihleri ve program değişiklikleri kayıtlı WhatsApp grubumuz üzerinden yapılır.\n• Grubun düzenli takip edilmesi veli ve öğrencinin sorumluluğundadır.\n• Genel duyurular kişiye özel olarak tekrar gönderilmez.\n• Mesajın görülmemesi veya okunmaması, duyuruları takip etme sorumluluğunu ortadan kaldırmaz.\n\n8. 📚 ÜCRETSİZ ÖDEV VE ÇALIŞMA TAKİBİ\nÖğrencilerimiz evde yaptıkları çalışmaları ve ödevlerini haftanın 6 günü (Cumartesi hariç), 11.00–22.00 saatleri arasında öğretmenlerine gönderebilirler.\nBu ücretsiz hizmet; öğrencinin gelişimini takip etmek, eksiklerini belirlemek ve eğitim başarısını artırmak amacıyla sunulmaktadır.\n\n9. ⭐ PROGRAM SÜRESİ VE HEDİYE DERS AVANTAJI\nKayıt sırasında 1, 3 veya 6 aylık program seçilir. 1 aylık programda hediye ders bulunmaz. Üç aylık programda +1, altı aylık programda +2 ek hediye ders verilir. Bu hediye dersler telafi dersi değildir ve kaçırılan/iptal edilen normal dersin telafisi yerine kullanılamaz. Hediye ders sayısı haftalık ders sıklığına göre değişmez; haftalık ders sıklığı yalnızca normal ders hedefini belirler.\nHediye ders hakkı için program boyunca planlanan tüm normal derslere eksiksiz katılım ve her ay ödemenin kayıt sırasında belirlenen taahhüt tarihinde yapılması zorunludur. Öğrenci kaynaklı devamsızlık ödül hakkını ortadan kaldırır. Kurum kaynaklı iptaller öğrenci devamsızlığı sayılmaz. Hediye dersler +1 / +2 ek derstir; kaçırılan veya iptal edilen normal dersin telafisi yerine kullanılamaz. Bu hak, program boyunca tüm normal derslere eksiksiz katılım ve her ay ödemenin taahhüt edilen günde eksiksiz yapılması koşullarının birlikte sağlanmasıyla kazanılır. Öğrenci kaynaklı devamsızlık veya taahhüt gününde eksik/geç ödeme halinde hediye ders hakkı kazanılmaz. Hediye dersler nakde çevrilemez, devredilemez; hediye dersin kendisi kaçırılırsa telafi edilmez.\n\n10. 💳 ERKEN ÖDEME VE ÖĞRENCİ KAZANDIRMA İNDİRİMİ\nAyın 1–5. günleri arasında yapılan ödemelerde %7, 6–10. günleri arasında yapılan ödemelerde %4 erken ödeme indirimi kazanılır. Kazanılan indirim takip eden ayın eğitim ücretine uygulanır. Öğrenci kazandırma indirimi her yeni öğrenci için %5'tir. Erken ödeme ve öğrenci kazandırma indirimleri birlikte uygulanabilir; ancak toplam indirim hiçbir koşulda %10'u aşamaz. İndirimler normal ücret üzerinden hesaplanır, bileşik uygulanmaz.\n\n11. 📈 FİYAT GÜNCELLEMESİ VE PROGRAM FİYAT GÜVENCESİ\nKurum, ekonomik koşullara ve enflasyona bağlı olarak yılda 3 kez (Şubat, Temmuz ve Eylül aylarında) makul fiyat güncellemesi yapabilir. Kayıt sırasında seçilen 1, 3 veya 6 aylık programın toplam ücreti, program tamamlanıncaya kadar sabit kalır; program devam ederken fiyat artışı uygulanmaz. Güncel tarife yalnızca mevcut program tamamlandıktan sonra başlayacak yeni programa uygulanır.\n\n❤️ BİRLİKTE DAHA DÜZENLİ, DAHA VERİMLİ BİR EĞİTİM İÇİN\nKurallarımızı dikkatle okuyup dikkate aldığınız için teşekkür ederiz.\nROCKJAZZ MÜZİK ALETLERİ\nSİLİFKE SATRANÇ ATÖLYESİ\nDisiplinli çalışma, düzenli devam, kalıcı başarı! ❤️";
+const MAX_COURSES=4;
 let fiyat=null, busy={now:[],future:[]}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, tip='', rules=DEFAULT_RULES, ink=false;
+let courses=[], cards=[], findNo=0;
 const norm=v=>String(v||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=d.slice(4);else if(d.startsWith('90')&&d.length>10)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,10);};
+async function kartKey(name,tel){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kartNorm(name)+'|'+tel));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');}
 const tl=v=>Number(v).toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
 const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 const ymText=v=>AYLAR[+v.slice(5)-1]+' '+v.slice(0,4);
@@ -96,84 +103,165 @@ const mins=t=>{const a=t.split(':');return +a[0]*60+ +a[1];};
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const opt=(v,t)=>new Option(t,v);
 function fill(sel,list,ph){const old=sel.value;sel.innerHTML='';sel.add(opt('',ph));list.forEach(x=>sel.add(opt(x[0],x[1])));sel.value=list.some(x=>String(x[0])===old)?old:(list.length===1?String(list[0][0]):'');}
-function branch(){const e=EDU.find(x=>x[0]===$('edu').value);if(!e||!fiyat)return null;const b=Object.values(fiyat.branches||[]);
-  return b.find(x=>e[1].some(n=>norm(x.ad)===n))||b.find(x=>e[1].some(n=>(' '+norm(x.ad)+' ').includes(' '+n+' ')))||null;}
-function cats(){const b=branch();return b?Object.values(b.categories||[]).filter(c=>Number(c.fiyat)>0&&Number(c.ders)>0):[];}
-const isAI=()=>branch()?.kategori==='ai';
-function selected(){const c=cats();if(isAI())return c.find(x=>Number(x.ders)===24)||null;
-  return c.find(x=>String(x.sure)===$('dur').value&&String(x.tekrar)===$('freq').value)||null;}
-function priceOf(c){const m=fiyat.meta||{};let v=Number(c.fiyat);if(m.kdvDahil!==true)v*=1+Number(m.kdvOrani??20)/100;const s=Number(m.yuvarlama||0);if(s>0)v=Math.round(v/s)*s;return Math.round(v*100)/100;}
-const duration=()=>isAI()?40:Number($('dur').value||0);
-const weekly=()=>isAI()?1:Number($('freq').value||0);
-function refreshDur(){
-  const c=cats(), ai=isAI();
-  $('dur').disabled=$('freq').disabled=$('months').disabled=ai;
-  if(ai){$('months').value='1';fill($('dur'),[[40,'40 dk']],'—');fill($('freq'),[[1,'1']],'—');}
-  else{fill($('dur'),[...new Set(c.map(x=>Number(x.sure)).filter(Boolean))].sort((a,b)=>a-b).map(v=>[v,v+' dakika']),'Seçin');
-    fill($('freq'),[...new Set(c.filter(x=>String(x.sure)===$('dur').value).map(x=>Number(x.tekrar)).filter(n=>n>=1&&n<=3))].sort().map(v=>[v,'Haftada '+v+' ders']),'Seçin');}
-  refreshPrice();renderSlots();
-}
-function refreshPrice(){
-  showAdvantage();
-  const box=$('price'),c=selected();
-  if(!c){box.textContent=$('edu').value&&!cats().length?'Bu branş için güncel fiyat bulunamadı. Lütfen kurumla iletişime geçin.':'Branş ve ders seçince güncel ücret görünür.';return;}
-  const p=priceOf(c),n=Number($('months').value);
-  box.innerHTML=isAI()?'24 derslik program<br><b>'+tl(p)+'</b> · KDV dâhil'
-    :'Aylık ücret ('+Number(c.ders)+' ders)<br><b>'+tl(p)+'</b> · KDV dâhil'+(n>1?'<br>'+n+' aylık paket toplamı: <strong>'+tl(p*n)+'</strong> (ücret paket boyunca sabit)':'')+discountLine(p);
-}
 const rateOf=d=>d&&d<=5?7:d&&d<=10?4:0;
-function discountLine(p){const g=Number($('payDay').value),r=rateOf(g);if(!g)return '';
-  return r?'<br>🎁 Ayın '+g+'. gününe kadar ödediğinizde <strong>%'+r+' indirim</strong>: sonraki ayın ücreti <strong>'+tl(Math.round(p*(100-r))/100)+'</strong>':'<br>Seçtiğiniz ödeme gününde (11–20) indirim yoktur.';}
-function showAdvantage(){
-  const g=Number($('payDay').value),r=rateOf(g),c=selected(),p=c?priceOf(c):0;
-  $('advantage').innerHTML='<strong>🎁 Ödeme avantajınız</strong><br>'+(!g?'Ödeme gününü seçin.':!r?'Seçtiğiniz günde (11–20) indirim yoktur.':'<b>%'+r+' indirim</b>'+(p?'<br>'+tl(p)+' yerine <b>'+tl(Math.round(p*(100-r))/100)+'</b><br><small>'+tl(Math.round(p*r)/100)+' avantaj · sonraki ayın ücretine yansır</small>':'<br>Tutarı görmek için branş ve ders seçin.'));
+/* ——— ders blokları ——— */
+function branchOf(edu){const e=EDU.find(x=>x[0]===edu);if(!e||!fiyat)return null;const b=Object.values(fiyat.branches||[]);
+  return b.find(x=>e[1].some(n=>norm(x.ad)===n))||b.find(x=>e[1].some(n=>(' '+norm(x.ad)+' ').includes(' '+n+' ')))||null;}
+const q=(c,k)=>c.el.querySelector('[data-k="'+k+'"]');
+const catsOf=c=>{const b=branchOf(q(c,'edu').value);return b?Object.values(b.categories||[]).filter(x=>Number(x.fiyat)>0&&Number(x.ders)>0):[];};
+const isAI=c=>branchOf(q(c,'edu').value)?.kategori==='ai';
+function selected(c){const l=catsOf(c);if(isAI(c))return l.find(x=>Number(x.ders)===24)||null;
+  return l.find(x=>String(x.sure)===q(c,'dur').value&&String(x.tekrar)===q(c,'freq').value)||null;}
+function priceOf(x){const m=fiyat.meta||{};let v=Number(x.fiyat);if(m.kdvDahil!==true)v*=1+Number(m.kdvOrani??20)/100;const s=Number(m.yuvarlama||0);if(s>0)v=Math.round(v/s)*s;return Math.round(v*100)/100;}
+const durationOf=c=>isAI(c)?40:Number(q(c,'dur').value||0);
+const weeklyOf=c=>isAI(c)?1:Number(q(c,'freq').value||0);
+const keeping=c=>tip==='devam'&&c.card&&q(c,'keep').checked;
+const slotsOf=c=>[...c.el.querySelectorAll('.slot')].map(r=>({day:r.children[0].value,time:r.children[1].value}));
+function unchanged(c){const k=c.card;return k&&k.schedule.length&&q(c,'edu').value===k.education&&(isAI(c)||(durationOf(c)===k.duration&&weeklyOf(c)===k.schedule.length));}
+function addCourse(card){
+  if(courses.length>=MAX_COURSES)return;
+  const el=document.createElement('div');el.className='course';
+  el.innerHTML='<div class="chead"><b></b><button type="button" class="link" data-k="del">✖ Bu dersi çıkar</button></div>'+
+    '<label>Branş *<select data-k="edu"></select></label>'+
+    '<div class="row"><label>Ders süresi *<select data-k="dur"></select></label><label>Haftada kaç ders *<select data-k="freq"></select></label></div>'+
+    '<label>Paket *<select data-k="months"><option value="1">Aylık</option><option value="3">3 aylık (+1 hediye ders)</option><option value="6">6 aylık (+2 hediye ders)</option></select></label>'+
+    '<label class="chk" data-k="keepWrap"><input type="checkbox" data-k="keep"><span>Bu dersin gün ve saati aynı kalsın</span></label>'+
+    '<div class="info" data-k="keepInfo"></div><div data-k="slots"></div><div class="price" data-k="price"></div>';
+  const c={el,card:card||null};courses.push(c);$('courses').append(el);
+  fill(q(c,'edu'),EDU.map(x=>[x[0],x[0]]),'Branş seçin');
+  if(card){q(c,'edu').value=card.education;refreshDur(c);
+    if(!isAI(c)){q(c,'dur').value=String(card.duration||'');if(q(c,'dur').selectedIndex<0)q(c,'dur').value='';refreshDur(c);
+      q(c,'freq').value=String(card.schedule.length||card.weekly||'');if(q(c,'freq').selectedIndex<0)q(c,'freq').value='';}
+    q(c,'keep').checked=!!unchanged(c);}
+  q(c,'edu').onchange=()=>{refreshDur(c);refresh(c);};q(c,'dur').onchange=()=>{refreshDur(c);refresh(c);};
+  q(c,'freq').onchange=q(c,'keep').onchange=()=>refresh(c);q(c,'months').onchange=()=>refreshPrices();
+  q(c,'del').onclick=()=>{courses.splice(courses.indexOf(c),1);el.remove();renumber();refreshTimes();refreshPrices();};
+  if(!card)refreshDur(c);renumber();refresh(c);
 }
-function free(day,time){const s=mins(time),e=s+duration(),list=tip==='devam'?busy.future:busy.now;
-  return !list.some(x=>x.d===day&&s<x.s+x.l&&x.s<e);}
-function renderSlots(){
-  const box=$('slots'),keep=tip==='devam'&&$('keep').checked,n=weekly(),dur=duration();
-  if(keep){box.innerHTML='';return;}
-  if(!n||!dur){box.innerHTML='<p class="note">Önce ders süresini ve haftalık ders sayısını seçin.</p>';return;}
-  const old=[...box.querySelectorAll('.row')].map(r=>[r.children[0].value,r.children[1].value]);
+function renumber(){courses.forEach((c,i)=>{c.el.querySelector('.chead b').textContent=(i+1)+'. ders'+(c.card?' (mevcut)':'');q(c,'del').hidden=courses.length<2||!!c.card;});$('addCourse').hidden=courses.length>=MAX_COURSES;}
+function refreshDur(c){
+  const l=catsOf(c),ai=isAI(c),dur=q(c,'dur'),freq=q(c,'freq'),months=q(c,'months');
+  dur.disabled=freq.disabled=months.disabled=ai;
+  if(ai){months.value='1';fill(dur,[[40,'40 dk']],'—');fill(freq,[[1,'1']],'—');}
+  else{fill(dur,[...new Set(l.map(x=>Number(x.sure)).filter(Boolean))].sort((a,b)=>a-b).map(v=>[v,v+' dakika']),'Seçin');
+    fill(freq,[...new Set(l.filter(x=>String(x.sure)===dur.value).map(x=>Number(x.tekrar)).filter(n=>n>=1&&n<=3))].sort().map(v=>[v,'Haftada '+v+' ders']),'Seçin');}
+}
+function refresh(c){
+  const wrap=q(c,'keepWrap'),info=q(c,'keepInfo'),k=q(c,'keep');
+  const has=tip==='devam'&&!!c.card;wrap.hidden=!has;info.hidden=!has;
+  if(has){
+    const ok=!!unchanged(c);if(!ok)k.checked=false;else if(k.disabled)k.checked=true;k.disabled=!ok;
+    info.textContent=(c.card.schedule.length?'Kayıtlı ders saatleriniz: '+c.card.schedule.map(s=>DAYS[s.day]+' '+s.time).join(', ')+'. ':'Kartınızda kayıtlı ders saati yok, lütfen seçin. ')+
+      (ok&&k.checked?'Gün ve saatiniz aynı kalır; 1 Şubat 2027’de yalnızca ücret ve ödeme günü güncellenir.':(c.card.schedule.length?'Değişiklik onaylanırsa 1 Şubat 2027’den itibaren kartınıza işlenir.':''));
+  }
+  renderSlots(c);refreshPrices();
+}
+/* seçilen saat: kurumda dolu olmamalı ve velinin diğer dersiyle çakışmamalı */
+function free(c,sel,day,time){
+  const s=mins(time),len=durationOf(c),e=s+len,list=tip==='devam'?busy.future:busy.now;
+  const own=x=>tip==='devam'&&cards.some(k=>k.schedule.some(o=>o.day===x.d&&mins(o.time)===x.s));
+  if(list.some(x=>x.d===day&&!own(x)&&s<x.s+x.l&&x.s<e))return false;
+  return !courses.some(o=>{
+    if(o===c)return false;
+    const l=keeping(o)?o.card.schedule:slotsOf(o).filter(z=>z.day!==''&&z.time);
+    return l.some(z=>Number(z.day)===day&&s<mins(z.time)+durationOf(o)&&mins(z.time)<e);
+  });
+}
+function timeOptions(c,row,wanted){
+  const d=row.children[0],t=row.children[1],len=durationOf(c),l=[],cur=wanted||t.value;
+  if(d.value!==''){
+    for(let m=mins(ayar.from);m+len<=mins(ayar.to);m+=Number(ayar.step)||10){const h=hhmm(m);if(free(c,t,+d.value,h))l.push([h,h]);}
+    (c.card?.schedule||[]).forEach(o=>{if(String(o.day)===d.value&&!l.some(x=>x[0]===o.time)&&free(c,t,o.day,o.time))l.push([o.time,o.time]);});
+    l.sort();
+  }
+  fill(t,l,d.value===''?'Saat':(l.length?'Boş saat seçin':'Bu gün dolu'));
+  if(cur&&l.some(x=>x[0]===cur))t.value=cur;
+}
+function refreshTimes(except){courses.forEach(c=>c.el.querySelectorAll('.slot').forEach(r=>{if(r.children[1]!==except)timeOptions(c,r);}));}
+function renderSlots(c){
+  const box=q(c,'slots'),n=weeklyOf(c),len=durationOf(c);
+  if(keeping(c)){box.innerHTML='';refreshTimes();return;}
+  if(!n||!len){box.innerHTML='<p class="note">Gün ve saat için önce ders süresini ve haftalık ders sayısını seçin.</p>';return;}
+  let old=slotsOf(c);if(tip==='devam'&&c.card&&!old.some(o=>o.day!==''))old=c.card.schedule.map(s=>({day:String(s.day),time:s.time}));
   box.innerHTML='';
   for(let i=0;i<n;i++){
-    const r=document.createElement('div'),d=document.createElement('select'),t=document.createElement('select');r.className='row';r.append(d,t);box.append(r);
+    const r=document.createElement('div'),d=document.createElement('select'),t=document.createElement('select');r.className='row slot';r.append(d,t);box.append(r);
     d.setAttribute('aria-label',(i+1)+'. ders günü');t.setAttribute('aria-label',(i+1)+'. ders saati');
-    fill(d,DAYS.map((x,j)=>[j,x]).filter(x=>!(ayar.closed||[]).includes(x[0])),(i+1)+'. gün');
-    d.value=old[i]?.[0]||'';
-    const times=()=>{const l=[];if(d.value!=='')for(let m=mins(ayar.from);m+dur<=mins(ayar.to);m+=Number(ayar.step)||10){const h=hhmm(m);if(free(+d.value,h))l.push([h,h]);}
-      fill(t,l,d.value===''?'Saat':(l.length?'Boş saat seçin':'Bu gün dolu'));};
-    times();if(old[i]&&[...t.options].some(o=>o.value===old[i][1]))t.value=old[i][1];
-    d.onchange=times;
+    fill(d,DAYS.map((x,j)=>[j,x]).filter(x=>!(ayar.closed||[]).includes(x[0])),(i+1)+'. gün');d.value=old[i]?.day||'';
+    timeOptions(c,r,old[i]?.time);
+    d.onchange=()=>{timeOptions(c,r);refreshTimes();};t.onchange=()=>refreshTimes(t);
   }
+  refreshTimes();
+}
+/* ——— ücretler ——— */
+function refreshPrices(){
+  let total=0,old=0,oldKnown=cards.length>0;
+  courses.forEach(c=>{
+    const x=selected(c),box=q(c,'price'),n=Number(q(c,'months').value);
+    if(!x){box.textContent=q(c,'edu').value&&!catsOf(c).length?'Bu branş için güncel fiyat bulunamadı. Lütfen kurumla iletişime geçin.':'Branş ve ders seçince güncel ücret görünür.';return;}
+    const p=priceOf(x);total+=p;
+    box.innerHTML=(isAI(c)?'24 derslik program':'Aylık ücret ('+Number(x.ders)+' ders)')+'<br><b>'+tl(p)+'</b> · KDV dâhil'+(n>1?'<br>'+n+' aylık paket toplamı: <strong>'+tl(p*n)+'</strong>':'')+
+      (tip==='devam'&&c.card&&c.card.fee>0?'<br>Mevcut ücretiniz (31 Ocak 2027’ye kadar): <strong>'+tl(c.card.fee)+'</strong>':'');
+  });
+  cards.forEach(k=>{if(k.fee>0)old+=k.fee;else oldKnown=false;});
+  const g=Number($('payDay').value),r=rateOf(g),all=courses.length&&courses.every(selected);
+  let h='';
+  if(all){
+    h='<strong>Aylık toplam'+(courses.length>1?' ('+courses.length+' ders)':'')+'</strong><br><b>'+tl(total)+'</b> · KDV dâhil';
+    if(tip==='devam')h+='<br><strong>31 Ocak 2027’ye kadar:</strong> '+(oldKnown?'mevcut ücretiniz '+tl(old):'mevcut (eski) ücretiniz')+' geçerlidir.<br><strong>1 Şubat 2027’den itibaren:</strong> güncel ücret '+tl(total)+' geçerli olur.';
+  }else h='Tüm dersleri tamamlayınca aylık toplam görünür.';
+  $('total').innerHTML=h;
+  $('advantage').innerHTML='<strong>🎁 Ödeme avantajınız</strong><br>'+(!g?'Ödeme gününü seçin.':!r?'Seçtiğiniz günde (11–20) indirim yoktur.':'<b>%'+r+' indirim</b>'+(all?'<br>'+tl(total)+' yerine <b>'+tl(Math.round(total*(100-r))/100)+'</b><br><small>'+tl(Math.round(total*r)/100)+' avantaj · sonraki ayın ücretine yansır</small>':'<br>Tutarı görmek için ders seçimini tamamlayın.'));
 }
 function commitText(){
   const g=Number($('payDay').value),r=rateOf(g);
   $('commit').textContent=g?'Eğitim ücretini her ayın '+g+'. gününde (en geç bu günde) eksiksiz ödeyeceğimi taahhüt ederim.'+(r?' Taahhüt günüme uyduğum her ay için %'+r+' erken ödeme indirimi uygulanır; indirim takip eden ayın ücretine yansır.':' 11–20. günler için erken ödeme indirimi yoktur.')+' Geç ödemede indirim ve hediye ders hakkının kaybedileceğini kabul ederim.':'Ödeme gününü seçin.';
 }
+function resetCourses(){courses=[];$('courses').innerHTML='';if(cards.length)cards.slice(0,MAX_COURSES).forEach(k=>addCourse(k));else addCourse();}
 function setTip(t){
+  if(tip===t)return;
   tip=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  $('tipInfo').textContent=t==='yeni'?'Yeni kayıtlarda güncel fiyatlar ve yeni sistem kuralları hemen geçerlidir.':'Kaydınız mevcut öğrenci kartınız üzerinde güncellenir. 31 Ocak 2027 sonuna kadar mevcut düzeniniz aynen devam eder; yeni bilgiler 1 Şubat 2027’de işleme girer.';
-  $('keepWrap').hidden=t!=='devam';if(t!=='devam')$('keep').checked=false;
+  $('tipInfo').textContent=t==='yeni'?'Yeni kayıtlarda güncel fiyatlar ve yeni sistem kuralları hemen geçerlidir.':'Kaydınız mevcut öğrenci kartınız üzerinde güncellenir. 31 Ocak 2027 sonuna kadar mevcut düzeniniz ve eski ücretiniz aynen devam eder; yeni bilgiler 1 Şubat 2027’de işleme girer.';
+  $('findBox').hidden=t!=='devam';cards=[];
   const now=new Date(),list=[];
   if(t==='devam'){const v=ym(now)<'2027-02'?'2027-02':ym(new Date(now.getFullYear(),now.getMonth()+1,1));list.push([v,ymText(v)]);}
   else for(let i=0;i<4;i++){const v=ym(new Date(now.getFullYear(),now.getMonth()+i,1));list.push([v,ymText(v)]);}
   $('start').innerHTML='';list.forEach(x=>$('start').add(opt(x[0],x[1])));
   if(t==='yeni'&&now.getDate()>20)$('start').selectedIndex=1;
-  renderSlots();
+  resetCourses();
+  if(t==='devam'){$('findMsg').textContent=findHelp;findCard();}
 }
-/* imza */
+/* ——— mevcut öğrenci kartını getir ——— */
+const findHelp='Ad, soyad ve kayıtlı telefonu yazınca kart bilgileriniz otomatik gelir.';
+async function findCard(){
+  if(tip!=='devam')return;
+  const n=++findNo,name=$('name').value.trim(),sur=$('surname').value.trim(),tel=tel10($('findPhone').value),msg=$('findMsg');
+  if(cards.length){cards=[];['momName','momPhone','dadName','dadPhone','phone'].forEach(i=>$(i).value='');resetCourses();}
+  msg.textContent=findHelp;
+  if(!name||!sur||tel.length!==10)return;
+  msg.textContent='Kartınız aranıyor…';
+  try{
+    const v=(await db.ref('onlineKayit/kartlar/'+await kartKey(name+' '+sur,tel)).once('value')).val();
+    if(n!==findNo)return;
+    if(!v){msg.textContent='Kart bulunamadı. Adı, soyadı ve telefonu kontrol edin ya da bilgileri elle doldurun.';return;}
+    cards=Object.values(v).map(k=>Object.assign(k,{schedule:Object.values(k.schedule||[])}));
+    const first=k=>cards.map(c=>c[k]).find(Boolean)||'';
+    ['momName','momPhone','dadName','dadPhone','phone'].forEach(i=>$(i).value=first(i));
+    resetCourses();
+    msg.textContent='✅ Kartınız bulundu'+(cards.length>1?' ('+cards.length+' ders)':'')+', bilgiler dolduruldu. Kontrol edip aşağıdan devam edin.';
+  }catch(e){msg.textContent='Kart şu an getirilemedi, bilgileri elle doldurabilirsiniz.';}
+}
+/* ——— imza ——— */
 const cv=$('sign'),cx=cv.getContext('2d');let draw=false;
 const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
 cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);draw=true;cx.lineWidth=4;cx.lineCap='round';cx.strokeStyle='#172554';cx.beginPath();cx.moveTo(...pt(e));};
 cv.onpointermove=e=>{if(!draw)return;cx.lineTo(...pt(e));cx.stroke();ink=true;};
 cv.onpointerup=cv.onpointercancel=()=>draw=false;
 $('clear').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);ink=false;};
-/* gönder */
+/* ——— gönder ——— */
 $('f').onsubmit=async ev=>{
   ev.preventDefault();
-  const v=id=>$(id).value.trim(),miss=[],c=selected(),keep=tip==='devam'&&$('keep').checked;
-  const okPhone=p=>p.replace(/\D/g,'').length>=10;
+  const v=id=>$(id).value.trim(),miss=[],okPhone=p=>p.replace(/\D/g,'').length>=10;
   if(!tip)miss.push('Kayıt türünü seçin.');
   if(!v('name')||!v('surname'))miss.push('Öğrenci adı ve soyadını yazın.');
   const yok=id=>v(id).toLocaleLowerCase('tr-TR')==='yok';
@@ -186,12 +274,16 @@ $('f').onsubmit=async ev=>{
     }
     if(yok('momName')&&yok('dadName'))miss.push('Anne veya babadan en az birinin bilgisini yazın.');
   }
-  if(!c)miss.push('Branş, ders süresi ve haftalık ders sayısını seçin.');
-  const slots=keep?[]:[...$('slots').querySelectorAll('.row')].map(r=>({day:r.children[0].value,time:r.children[1].value}));
-  if(c&&!keep){
-    if(slots.some(s=>s.day===''||!s.time))miss.push('Her ders için gün ve saat seçin.');
-    else if(new Set(slots.map(s=>s.day)).size!==slots.length)miss.push('Aynı günü iki kez seçmeyin.');
-  }
+  const seen=new Set();
+  courses.forEach((c,i)=>{
+    const ad=(i+1)+'. ders: ',edu=q(c,'edu').value;
+    if(!selected(c))return miss.push(ad+'branş, süre ve haftalık ders sayısını seçin.');
+    if(seen.has(edu))miss.push(ad+edu+' zaten eklendi; aynı branşı iki kez eklemeyin.');seen.add(edu);
+    if(keeping(c))return;
+    const s=slotsOf(c);
+    if(s.some(x=>x.day===''||!x.time))miss.push(ad+'gün ve saat seçin.');
+    else if(new Set(s.map(x=>x.day)).size!==s.length)miss.push(ad+'aynı günü iki kez seçmeyin.');
+  });
   if(!$('okRules').checked)miss.push('Çalışma koşullarını onaylayın.');
   if(!v('payDay')||!$('okPay').checked)miss.push('Ödeme gününü seçip taahhütnameyi onaylayın.');
   if(!v('signer')||!ink)miss.push('İmzalayanın adını yazıp imza atın.');
@@ -199,10 +291,11 @@ $('f').onsubmit=async ev=>{
   if(miss.length){err.style.display='block';err.innerHTML='<b>Eksikler var:</b><br>• '+miss.join('<br>• ');err.scrollIntoView({behavior:'smooth',block:'center'});return;}
   err.style.display='none';
   const btn=$('send');btn.disabled=true;btn.textContent='Gönderiliyor…';
+  const list=courses.map(c=>{const x=selected(c),keep=!!keeping(c);
+    return{education:q(c,'edu').value,duration:durationOf(c),weekly:weeklyOf(c),lessons:Number(x.ders),ai:isAI(c),months:Number(q(c,'months').value),fee:priceOf(x),branchId:branchOf(q(c,'edu').value).id||null,categoryId:x.id||null,keep,cardId:c.card?.id||null,schedule:keep?c.card.schedule:slotsOf(c).map(s=>({day:+s.day,time:s.time}))};});
   const data={status:'bekliyor',tip,createdAt:new Date().toISOString(),
     name:v('name'),surname:v('surname'),phone:v('phone'),momName:yok('momName')?'':v('momName'),momPhone:yok('momName')?'':v('momPhone'),dadName:yok('dadName')?'':v('dadName'),dadPhone:yok('dadName')?'':v('dadPhone'),
-    education:$('edu').value,duration:duration(),weekly:weekly(),lessons:Number(c.ders),ai:isAI(),months:Number($('months').value),start:$('start').value,
-    fee:priceOf(c),branchId:branch().id||null,categoryId:c.id||null,keep,schedule:slots.map(s=>({day:+s.day,time:s.time})),payDay:Number(v('payDay')),
+    start:$('start').value,payDay:Number(v('payDay')),courses:list,
     acceptance:{accepted:true,signerName:v('signer'),signerRole:$('role').value,signatureData:cv.toDataURL('image/png'),acceptedAt:new Date().toISOString(),method:'online-kayit-imza',version:'RJ-ONLINE-2027-v1',text:rules+'\n\nÖDEME TAAHHÜTNAMESİ\nİndirimli ödeme günleri: ayın 1–5’i %7, 6–10’u %4; 11–20’si indirim yok.\n'+$('commit').textContent}};
   try{
     await Promise.race([db.ref('onlineKayit/basvurular').push(data),new Promise((_,n)=>setTimeout(()=>n(new Error('Bağlantı zaman aşımı')),20000))]);
@@ -212,11 +305,11 @@ $('f').onsubmit=async ev=>{
   }catch(e){err.style.display='block';err.textContent='Gönderilemedi: '+(e.message||e)+'. İnternetinizi kontrol edip tekrar deneyin.';btn.disabled=false;btn.textContent='Başvuruyu gönder';}
 };
 (async function(){
-  fill($('edu'),EDU.map(x=>[x[0],x[0]]),'Seçin');
   fill($('payDay'),Array.from({length:20},(_,i)=>[i+1,'Her ayın '+(i+1)+'. günü']),'Seçin');
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTip(b.dataset.t));
-  $('edu').onchange=refreshDur;$('dur').onchange=refreshDur;$('freq').onchange=()=>{refreshPrice();renderSlots();};
-  $('months').onchange=refreshPrice;$('keep').onchange=renderSlots;$('payDay').onchange=()=>{commitText();refreshPrice();$('okPay').checked=false;};commitText();
+  $('addCourse').onclick=()=>addCourse();
+  $('payDay').onchange=()=>{commitText();refreshPrices();$('okPay').checked=false;};commitText();
+  ['name','surname','findPhone'].forEach(i=>$(i).addEventListener('change',findCard));
   const get=p=>db.ref(p).once('value').then(s=>s.val());
   try{
     const timeout=new Promise((_,n)=>setTimeout(()=>n(new Error('zaman aşımı')),20000));

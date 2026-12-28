@@ -14513,7 +14513,7 @@ window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
 'use strict';
 const ROOT='onlineKayit', GECIS='2027-02';
 const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-let apps={}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, open=false, ready=false, sig='', pubTimer=null, activating=false;
+let apps={}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, open=false, ready=false, sig='', cardSig='', pubTimer=null, activating=false;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Dışarıdan gelen metin öğrenci kartına yazılmadan önce temizlenir */
 const clean=(v,n)=>String(v==null?'':v).replace(/[<>"`&\\]/g,'').replace(/'/g,'’').trim().slice(0,n||60);
@@ -14521,22 +14521,44 @@ const phone=v=>{const d=rjPhoneDigits(v||'');return d?rjPhoneFormatDigits(d):'';
 const okSched=a=>Object.values(a||[]).map(x=>({day:Number(x.day),time:String(x.time)})).filter(x=>Number.isInteger(x.day)&&x.day>=0&&x.day<7&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)).slice(0,3);
 const okSign=v=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(String(v||''))?v:'';
 const nrm=v=>String(v||'').toLocaleLowerCase('tr-TR').replace(/\s+/g,' ').trim();
-const full=s=>nrm((s.name||'')+' '+(s.surname||''));
+const full=s=>nrm(((s.name||'')+' '+(s.surname||'')).replace(/\([^)]*\)/g,''));
+const coursesOf=a=>a.courses?Object.values(a.courses):[a];
+const eduKey=v=>/satran/i.test(v||'')?'satranc':nrm(v);
+const shortEdu=v=>String(v||'').replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü]+/,'').split(' – ')[0];
 const mins=t=>{const a=String(t).split(':');return +a[0]*60+ +a[1];};
 const durOf=s=>{const m=String(s.program||'').match(/(\d+)\s*dk/);return m?+m[1]:40;};
 const nowSched=s=>(s.schedule&&s.schedule.length?s.schedule:s.pendingSchedule)||[];
 const futSched=s=>s.gelecekKayit?(s.gelecekKayit.schedule||[]):nowSched(s);
 const futDur=s=>s.gelecekKayit?durOf(s.gelecekKayit):durOf(s);
+const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=d.slice(4);else if(d.startsWith('90')&&d.length>10)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,10);};
+async function kartKey(name,tel){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kartNorm(name)+'|'+tel));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');}
+async function publishCards(){
+  const out={};
+  for(const s of students){
+    if(!s||!s.name)continue;
+    const sch=okSched(nowSched(s)),m=String(s.program||'').match(/(\d+)\s*dk/);
+    const c={id:s.id,education:/satranc|satranç/i.test(s.education||'')?'♟ Satranç':(s.education||''),duration:m?+m[1]:0,weekly:Number(s.programWeeklyLessons)||sch.length,schedule:sch,fee:Number(s.fee)||0,lessonFee:s.billingMode==='attended'?Number(s.lessonFee)||0:0,
+      phone:s.phone||'',momName:s.momName||'',momPhone:s.momPhone||'',dadName:s.dadName||'',dadPhone:s.dadPhone||''};
+    for(const t of [s.phone,s.momPhone,s.dadPhone].map(tel10))if(t.length===10){const k=await kartKey((s.name||'')+' '+(s.surname||''),t);out[k]=out[k]||[];if(!out[k].some(x=>x.id===c.id))out[k].push(c);}
+  }
+  const next=JSON.stringify(out);if(next===cardSig)return;cardSig=next;
+  await db.ref(ROOT+'/kartlar').set(out).catch(e=>{cardSig='';console.warn('kart yayını',e);});
+}
 const pending=()=>Object.entries(apps).filter(([,a])=>a&&a.status==='bekliyor').sort((a,b)=>String(a[1].createdAt).localeCompare(String(b[1].createdAt)));
 const money=v=>Number(v||0).toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
 const rate=d=>d<=5?7:d<=10?4:0;
 const progName=(a)=>a.ai?'40 dk':(a.weekly>1?'Aylık '+a.duration+' dk × '+a.weekly:a.duration+' dk');
 
-function match(a){
+function family(a){
   const nums=[a.phone,a.momPhone,a.dadPhone].map(v=>rjPhoneDigits(v||'')).filter(d=>d.length===10);
   const byName=students.filter(s=>full(s)===full(a));
-  const byPhone=byName.find(s=>[s.phone,s.momPhone,s.dadPhone].some(p=>nums.includes(rjPhoneDigits(p||''))));
-  return byPhone||(byName.length===1?byName[0]:null);
+  const byPhone=byName.filter(s=>[s.phone,s.momPhone,s.dadPhone].some(p=>nums.includes(rjPhoneDigits(p||''))));
+  return byPhone.length?byPhone:byName;
+}
+function match(a,c){
+  const direct=c.cardId&&students.find(s=>s.id===c.cardId);if(direct)return direct;
+  return family(a).find(s=>eduKey(s.education)===eduKey(c.education))||null;
 }
 function conflicts(a,sched,ownId){
   const out=[],len=a.duration||40,devam=a.tip==='devam';
@@ -14556,9 +14578,10 @@ function conflicts(a,sched,ownId){
 function publish(){
   if(!ready)return;clearTimeout(pubTimer);
   pubTimer=setTimeout(()=>{
+    publishCards().catch(e=>console.warn(e));
     const now=[],future=[],add=(arr,list,l)=>(list||[]).forEach(x=>{if(x&&x.time){const v={d:Number(x.day),s:mins(x.time),l};if(!arr.some(y=>y.d===v.d&&y.s===v.s&&y.l===v.l))arr.push(v);}});
     students.forEach(s=>{add(now,nowSched(s),durOf(s));add(now,futSched(s),futDur(s));add(future,futSched(s),futDur(s));});
-    pending().forEach(([,a])=>{const sc=okSched(a.schedule),l=Number(a.duration)||40;add(now,sc,l);add(future,sc,l);});
+    pending().forEach(([,a])=>coursesOf(a).forEach(c=>{const sc=okSched(c.schedule),l=Number(c.duration)||40;add(now,sc,l);add(future,sc,l);}));
     const next=JSON.stringify([now,future]);if(next===sig)return;sig=next;
     db.ref(ROOT+'/dolu').set({now,future}).catch(e=>{sig='';console.warn('dolu saat yayını',e);});
   },1500);
@@ -14571,7 +14594,7 @@ async function activate(){
       const g=s.gelecekKayit;if(!g||g.effectiveFrom>curYM())continue;
       const history=[...(s.policyAcceptanceHistory||[])];if(s.policyAcceptance)history.push(s.policyAcceptance);
       const eski={education:s.education||'',program:s.program||'',pkg:s.pkg||'',schedule:nowSched(s),fee:s.fee||'',payDay:s.payDay||'',changedAt:new Date().toISOString()};
-      const up=Object.assign({},g.fields,{education:g.education,program:g.program,schedule:g.schedule||[],pendingSchedule:null,startMonth:null,policyAcceptance:g.acceptance,policyAcceptanceHistory:history,oncekiDuzen:eski,gelecekKayit:null});
+      const up=Object.assign({},g.fields,g.ayni?{}:{education:g.education,program:g.program,schedule:g.schedule||[],pendingSchedule:null,startMonth:null},{policyAcceptance:g.acceptance,policyAcceptanceHistory:history,oncekiDuzen:eski,gelecekKayit:null});
       await db.ref('students/'+s.id).update(up);
       await db.ref('discount/'+s.id+'/enabled').set(true);
     }
@@ -14580,67 +14603,90 @@ async function activate(){
 async function approve(key){
   const a=apps[key];if(!a||a.status!=='bekliyor')return;
   const card=document.querySelector('[data-app="'+key+'"]');
-  const sched=okSched([...card.querySelectorAll('.okr')].map(r=>({day:r.children[0].value,time:r.children[1].value})));
-  const target=a.tip==='devam'?students.find(s=>s.id===card.querySelector('.okm').value):null;
-  if(a.tip==='devam'&&!target)return alert('Önce bu başvurunun hangi öğrenci kartına ait olduğunu seçin.');
-  const weekly=Math.min(3,Math.max(1,Number(a.weekly)||1));
-  if(sched.length!==weekly||new Set(sched.map(x=>x.day)).size!==weekly)return alert('Haftada '+weekly+' ders için '+weekly+' farklı gün ve saat girin.');
-  const dur=Number(a.duration)||40, b={tip:a.tip,duration:dur};
-  const cf=conflicts(b,sched,target?target.id:null);
-  if(cf.length&&!confirm('⚠️ SAAT ÇAKIŞMASI:\n\n'+cf.join('\n')+'\n\nYine de onaylansın mı?'))return;
-  const fee=Number(a.fee);if(!(fee>0))return alert('Ücret geçersiz.');
-  const discount=true, day=Math.min(20,Math.max(1,Number(a.payDay)||20));
-  const months=[1,3,6].includes(Number(a.months))?Number(a.months):1, start=/^\d{4}-\d{2}$/.test(a.start)?a.start:GECIS;
-  const lessons=Number(a.lessons)||4*weekly, reward={1:0,3:1,6:2}[months];
+  const blocks=[...card.querySelectorAll('.okco')],list=coursesOf(a),plan=[],warn=[],used=new Set();
+  for(let i=0;i<list.length;i++){
+    const c=list[i];if(c.studentId)continue;
+    const el=blocks[i],ad=list.length>1?(i+1)+'. ders: ':'';
+    const sched=okSched([...el.querySelectorAll('.okr')].map(r=>({day:r.children[0].value,time:r.children[1].value})));
+    const sel=el.querySelector('.okm'),target=sel&&sel.value&&sel.value!=='new'?students.find(s=>s.id===sel.value):null;
+    if(a.tip==='devam'&&!target&&sel.value!=='new')return alert(ad+'hangi öğrenci kartına işleneceğini seçin.');
+    if(target){if(used.has(target.id))return alert('Aynı kart iki ders için seçilemez.');used.add(target.id);}
+    const weekly=Math.min(3,Math.max(1,Number(c.weekly)||1));
+    if(sched.length!==weekly||new Set(sched.map(x=>x.day)).size!==weekly)return alert(ad+'haftada '+weekly+' ders için '+weekly+' farklı gün ve saat girin.');
+    const dur=Number(c.duration)||40;
+    if(!(Number(c.fee)>0))return alert(ad+'ücret geçersiz.');
+    warn.push(...conflicts({tip:a.tip,duration:dur},sched,target?target.id:null));
+    if(!target&&family(a).some(s=>eduKey(s.education)===eduKey(c.education)))warn.push(ad+'bu öğrencinin '+shortEdu(c.education)+' kartı zaten var (çift kayıt olabilir)');
+    plan.forEach(p=>p.sched.forEach(x=>sched.forEach(y=>{if(x.day===y.day&&mins(x.time)<mins(y.time)+dur&&mins(y.time)<mins(x.time)+p.dur)warn.push('Kendi iki dersi çakışıyor: '+DAYS[y.day]+' '+y.time);})));
+    plan.push({i,c,sched,target,weekly,dur});
+  }
+  if(warn.length&&!confirm('⚠️ KONTROL EDİN:\n\n'+warn.join('\n')+'\n\nYine de onaylansın mı?'))return;
+  const day=Math.min(20,Math.max(1,Number(a.payDay)||20)),start=/^\d{4}-\d{2}$/.test(a.start)?a.start:GECIS;
   const acc=a.acceptance||{};
   const acceptance={accepted:true,signerName:clean(acc.signerName),signerRole:clean(acc.signerRole),signatureData:okSign(acc.signatureData),acceptedAt:clean(acc.acceptedAt,30),method:'online-kayit-imza',version:clean(acc.version,40),text:String(acc.text||'').slice(0,30000),typedSignature:'El ile imza'};
-  const edu=clean(a.education,60), program=progName({ai:a.ai,weekly,duration:dur});
-  const billing={pkg:String(lessons),billingMode:'monthly',kdvDahil:true,programMonths:months,programStartMonth:start,programWeeklyLessons:weekly,programRewardLessons:reward,programNormalLessons:lessons*months,
-    discountCommitment:discount,payDay:discount?String(day):'20',benefitPlan:'monthly',benefitWindow:discount?(day<=5?7:day<=10?4:0):0,benefitRoundingStep:10,policyVersionOverride:'new',onlineTaahhut:true};
-  const tariff={newTariffFee:fee,newTariffEffectiveFrom:GECIS,newTariffBranchId:a.branchId||null,newTariffCategoryId:a.categoryId||null,newTariffDuration:a.ai?null:dur,newTariffWeeklyLessons:weekly,newTariffMonthlyLessons:lessons,newTariffSource:'fiyatGuncelleyici/state',newTariffKdvIncluded:true,newTariffNeedsReview:false};
   const contact={};[['phone',phone],['momPhone',phone],['dadPhone',phone],['momName',clean],['dadName',clean]].forEach(([k,f])=>{const v=f(a[k]);if(v)contact[k]=v;});
-  let id;
   card.querySelectorAll('button').forEach(x=>x.disabled=true);
+  const created=[],lines=[];
   try{
-    if(target){
-      id=target.id;
-      const g={effectiveFrom:start,education:edu,program,schedule:sched,fields:billing,acceptance,basvuruId:key};
-      await db.ref('students/'+id).update(Object.assign({gelecekKayit:g},tariff,contact));
-    }else{
-      id=String(Date.now());
-      const t=new Date(),reg=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-      const st=Object.assign({id,registeredAt:reg,name:clean(a.name,40),surname:clean(a.surname,40),education:edu,program,fee:String(fee),lessonFee:'',programFeeSnapshot:fee,schedule:sched,policyAcceptance:acceptance,onlineBasvuruId:key,onlineYeni:true},billing,tariff,contact);
-      if(start>curYM()){st.startMonth=start;st.pendingSchedule=sched;st.schedule=[];}
-      await db.ref('students/'+id).set(st);
-      try{await db.ref('discount/'+id).set({enabled:true,referrals:[]});}catch(e){}
+    for(const p of plan){
+      const c=p.c,target=p.target,weekly=p.weekly,dur=p.dur,sched=p.sched,fee=Number(c.fee);
+      const months=[1,3,6].includes(Number(c.months))?Number(c.months):1,lessons=Number(c.lessons)||4*weekly,reward={1:0,3:1,6:2}[months];
+      const edu=clean(c.education,60),program=progName({ai:c.ai,weekly,duration:dur});
+      const billing={pkg:String(lessons),billingMode:'monthly',kdvDahil:true,programMonths:months,programStartMonth:start,programWeeklyLessons:weekly,programRewardLessons:reward,programNormalLessons:lessons*months,
+        discountCommitment:true,payDay:String(day),benefitPlan:'monthly',benefitWindow:rate(day),benefitRoundingStep:10,policyVersionOverride:'new',onlineTaahhut:true};
+      const tariff={newTariffFee:fee,newTariffEffectiveFrom:GECIS,newTariffBranchId:c.branchId||null,newTariffCategoryId:c.categoryId||null,newTariffDuration:c.ai?null:dur,newTariffWeeklyLessons:weekly,newTariffMonthlyLessons:lessons,newTariffSource:'fiyatGuncelleyici/state',newTariffKdvIncluded:true,newTariffNeedsReview:false};
+      let id;
+      if(target){
+        id=target.id;
+        const key2=l=>okSched(l).map(x=>x.day+' '+x.time).sort().join();
+        const same=key2(sched)===key2(nowSched(target))&&dur===durOf(target)&&eduKey(edu)===eduKey(target.education);
+        await db.ref('students/'+id).update(Object.assign({gelecekKayit:{ayni:same,effectiveFrom:start,education:edu,program,schedule:sched,fields:billing,acceptance,basvuruId:key}},tariff,contact));
+      }else{
+        id=String(Date.now()+p.i);
+        const t=new Date(),reg=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+        const kin=family(a)[0],strip=v=>String(v||'').replace(/\s*\([^)]*\)/g,'');const name=clean(kin?strip(kin.name):a.name,40);let surname=clean(kin?strip(kin.surname):a.surname,40);
+        const me={name,surname};
+        if([...students,...created].some(s=>full(s)===full(me)))surname+=' ('+shortEdu(edu)+')';
+        const st=Object.assign({id,registeredAt:reg,name,surname,education:edu,program,fee:String(fee),lessonFee:'',programFeeSnapshot:fee,schedule:sched,policyAcceptance:acceptance,onlineBasvuruId:key,onlineYeni:true},billing,tariff,contact);
+        if(start>curYM()){st.startMonth=start;st.pendingSchedule=sched;st.schedule=[];}
+        await db.ref('students/'+id).set(st);created.push(st);
+        try{await db.ref('discount/'+id).set({enabled:true,referrals:[]});}catch(e){}
+      }
+      await db.ref(ROOT+'/basvurular/'+key+(a.courses?'/courses/'+p.i:'')+'/studentId').set(id);
+      lines.push(edu+' · '+program+'\n'+sched.map(x=>DAYS[x.day]+' '+x.time).join(', ')+' · Aylık '+money(fee));
     }
-    await db.ref(ROOT+'/basvurular/'+key).update({status:'onaylandi',studentId:id,approvedAt:new Date().toISOString()});
+    await db.ref(ROOT+'/basvurular/'+key).update({status:'onaylandi',approvedAt:new Date().toISOString()});
     const tel=rjPhoneDigits(a.momPhone||a.dadPhone||a.phone||'');
-    const msg='Merhaba, '+clean(a.name)+' '+clean(a.surname)+' için online kaydınız onaylandı.\n'+edu+' · '+program+'\n'+sched.map(x=>DAYS[x.day]+' '+x.time).join(', ')+'\nBaşlangıç: '+start.slice(5)+'/'+start.slice(0,4)+' · Aylık '+money(fee)+'\nRockJazz Müzik & Silifke Satranç Atölyesi';
+    const msg='Merhaba, '+clean(a.name)+' '+clean(a.surname)+' için online kaydınız onaylandı.\n'+lines.join('\n')+'\nBaşlangıç: '+start.slice(5)+'/'+start.slice(0,4)+'\nRockJazz Müzik & Silifke Satranç Atölyesi';
     if(tel.length===10&&confirm('Kayıt onaylandı ve öğrenci kartına işlendi.\n\nVeliye WhatsApp onay mesajı hazırlansın mı?'))window.open('https://wa.me/90'+tel+'?text='+encodeURIComponent(msg),'_blank');
   }catch(e){alert('Onay kaydedilemedi: '+(e.message||e));card.querySelectorAll('button').forEach(x=>x.disabled=false);}
 }
+function courseHtml(a,c,i,total){
+  const devam=a.tip==='devam',m=devam?match(a,c):null;
+  let sched=okSched(c.schedule);
+  if(devam&&c.keep&&m)sched=okSched(nowSched(m));
+  const n=Math.min(3,Number(c.weekly)||1);
+  const rows=Array.from({length:n},(_,j)=>'<div class="okr"><select>'+DAYS.map((d,k)=>'<option value="'+k+'"'+(sched[j]?.day===k?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[j]?.time||'')+'"></div>').join('');
+  const cf=conflicts({tip:a.tip,duration:Number(c.duration)||40},sched,m?m.id:null);
+  const dup=!devam&&family(a).some(s=>eduKey(s.education)===eduKey(c.education));
+  return '<div class="okco">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+esc(c.education)+' · '+esc(progName(c))+' · '+esc(c.months)+' ay · <b>'+money(c.fee)+'</b>'+
+    (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option><option value="new"'+(!m&&!c.cardId?' selected':'')+'>➕ Yeni ders: yeni kart aç</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
+    '<label>Ders gün / saat (gerekirse değiştirin)'+(c.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
+    (dup?'<div class="okw">⚠️ Bu branşta kartı zaten var (çift kayıt olabilir)</div>':'')+
+    (cf.length?'<div class="okw">⚠️ Çakışma:<br>'+cf.map(esc).join('<br>')+'</div>':(sched.length?'<div class="oko">✓ Çakışma görünmüyor</div>':''))+'</div>';
+}
 function cardHtml([key,a]){
-  const devam=a.tip==='devam',m=devam?match(a):null;
-  let sched=okSched(a.schedule);
-  if(devam&&a.keep&&m)sched=okSched(nowSched(m));
-  const n=Math.min(3,Number(a.weekly)||1);
-  const rows=Array.from({length:n},(_,i)=>'<div class="okr"><select>'+DAYS.map((d,j)=>'<option value="'+j+'"'+(sched[i]?.day===j?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[i]?.time||'')+'"></div>').join('');
-  const cf=conflicts({tip:a.tip,duration:Number(a.duration)||40},sched,m?m.id:null);
+  const list=coursesOf(a),day=Number(a.payDay)||20,img=okSign(a.acceptance?.signatureData);
   const tel=[['Öğrenci',a.phone],['Anne '+(a.momName||''),a.momPhone],['Baba '+(a.dadName||''),a.dadPhone]].filter(x=>x[1]).map(x=>esc(x[0])+': '+esc(x[1])).join('<br>');
-  const day=Number(a.payDay)||20,img=okSign(a.acceptance?.signatureData);
-  return '<div class="okc" data-app="'+esc(key)+'"><b>'+esc(a.name)+' '+esc(a.surname)+'</b> <span class="okt">'+(devam?'Devam eden':'Yeni')+'</span><br>'+
-    esc(a.education)+' · '+esc(progName(a))+' · '+esc(a.months)+' ay · başlangıç '+esc(a.start)+'<br><b>'+money(a.fee)+'</b> · ödeme günü '+day+'<br><small>'+tel+'</small>'+
-    (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
-    '<label>Ders gün / saat (gerekirse değiştirin)'+(a.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
-    (cf.length?'<div class="okw">⚠️ Çakışma:<br>'+cf.map(esc).join('<br>')+'</div>':(sched.length?'<div class="oko">✓ Çakışma görünmüyor</div>':''))+
+  return '<div class="okc" data-app="'+esc(key)+'"><b>'+esc(a.name)+' '+esc(a.surname)+'</b> <span class="okt">'+(a.tip==='devam'?'Devam eden':'Yeni')+'</span>'+(list.length>1?' <span class="okt">'+list.length+' ders</span>':'')+'<br>Başlangıç '+esc(a.start)+' · ödeme günü '+day+'<br><small>'+tel+'</small>'+
+    list.map((c,i)=>courseHtml(a,c,i,list.length)).join('')+
     '<div class="oko">Taahhüt: ayın '+day+'. günü → '+(rate(day)?'%'+rate(day)+' indirim (onaylayınca otomatik)':'indirim yok')+'</div>'+
     (img?'<small>İmzalayan: '+esc(a.acceptance.signerName)+'</small><br><img src="'+img+'" alt="imza" class="oks">':'<div class="okw">İmza yok</div>')+
     '<div class="okb"><button class="btn btn-purple" data-ok="'+esc(key)+'">✅ Onayla</button><button class="btn-ghost" data-no="'+esc(key)+'">✖ Reddet</button></div></div>';
 }
 function render(){
-  const n=pending().length,btn=document.getElementById('okbtn');
-  if(btn){btn.textContent='🌐 Online Kayıt'+(n?' ('+n+')':'');btn.classList.toggle('yeni',n>0);}
+  const n=pending().length,count=document.getElementById('okcount');
+  if(count){count.textContent=n?n+' yeni':'';count.hidden=!n;}
   if(!open)return;
   const box=document.getElementById('oklist');
   box.innerHTML=pending().map(cardHtml).join('')||'<p>Bekleyen başvuru yok.</p>';
@@ -14662,19 +14708,24 @@ function cardInfo(){
   const g=s.gelecekKayit,p=g?g.acceptance:s.policyAcceptance;
   if(!g&&!s.onlineBasvuruId&&p?.method!=='online-kayit-imza')return;
   const d=document.createElement('div');d.className='okinfo';
-  d.innerHTML=(g?'<b>🗓️ '+esc(g.effectiveFrom)+' tarihinde işleme girecek</b><br>'+esc(g.education)+' · '+esc(g.program)+'<br>'+(g.schedule||[]).map(x=>esc(DAYS[x.day])+' '+esc(x.time)).join(', ')+'<br>'+money(s.newTariffFee)+' · '+esc(g.fields.programMonths)+' ay · ödeme günü '+esc(g.fields.payDay)+'<br>':'<b>🌐 Online kayıt</b><br>')+
+  d.innerHTML=(g?'<b>🗓️ '+esc(g.effectiveFrom)+' tarihinde işleme girecek</b><br>'+(g.ayni?'Ders gün/saati aynı; yalnızca ücret ve ödeme günü değişir.':esc(g.education)+' · '+esc(g.program)+'<br>'+(g.schedule||[]).map(x=>esc(DAYS[x.day])+' '+esc(x.time)).join(', '))+'<br>'+money(s.newTariffFee)+' · '+esc(g.fields.programMonths)+' ay · ödeme günü '+esc(g.fields.payDay)+'<br>':'<b>🌐 Online kayıt</b><br>')+
     (p?'İmzalayan: '+esc(p.signerName)+' ('+esc(p.signerRole)+') · '+esc(new Date(p.acceptedAt).toLocaleString('tr-TR'))+'<br>'+(okSign(p.signatureData)?'<img class="oks" alt="imza" src="'+p.signatureData+'">':'')+'<details><summary>Kabul edilen koşullar ve taahhütname</summary><div style="white-space:pre-wrap">'+esc(p.text)+'</div></details>':'');
   host.appendChild(d);
 }
 function boot(){
   const css=document.createElement('style');
-  css.textContent='#okbtn{position:fixed;right:12px;bottom:92px;z-index:900;border:0;border-radius:24px;padding:12px 16px;background:#2f3f73;color:#fff;font:700 13px system-ui;box-shadow:0 4px 14px #0004;cursor:pointer}#okbtn.yeni{background:#dc2626}body:not(:has(#s-list.active)) #okbtn{display:none}#okpanel{display:none;position:fixed;inset:0;z-index:5000;background:#eef0f5;overflow:auto;padding:14px}#okpanel>div{max-width:620px;margin:0 auto}.okc,.okset,.okinfo{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:13px;margin-top:10px;font-size:13.5px;line-height:1.6}.okc label,.okset label{display:block;font-weight:700;font-size:12px;margin:8px 0 4px}.okc select,.okc input[type=time],.okset input{padding:8px;border:1px solid #cbd3e1;border-radius:8px;width:100%}.okc input[type=checkbox],.okset input[type=checkbox]{width:auto}.okr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.okw{background:#fff1f2;color:#991b1b;border-radius:8px;padding:8px;font-weight:700}.oko{color:#047857;font-weight:700}.oks{max-width:220px;border:1px solid #cbd3e1;border-radius:8px;background:#fff}.okb{display:flex;gap:8px;margin-top:10px}.okt{background:#e9ecf5;border-radius:6px;padding:2px 7px;font-size:11px}#ok-days label{display:inline-block;margin-right:10px}.okc label.okl{display:flex;gap:8px;align-items:flex-start}';
+  css.textContent='#bn-online span em{display:block;width:max-content;margin:2px auto 0;background:#dc2626;color:#fff;border-radius:9px;padding:1px 7px;font:800 10px system-ui;font-style:normal}#bn-online span em[hidden]{display:none}@media(min-width:900px){#bn-online span em{margin-left:0}}.okco{border-top:2px solid #dfe3ec;margin-top:9px;padding-top:9px}#okpanel{display:none;position:fixed;inset:0;z-index:5000;background:#eef0f5;overflow:auto;padding:14px}#okpanel>div{max-width:620px;margin:0 auto}.okc,.okset,.okinfo{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:13px;margin-top:10px;font-size:13.5px;line-height:1.6}.okc label,.okset label{display:block;font-weight:700;font-size:12px;margin:8px 0 4px}.okc select,.okc input[type=time],.okset input{padding:8px;border:1px solid #cbd3e1;border-radius:8px;width:100%}.okc input[type=checkbox],.okset input[type=checkbox]{width:auto}.okr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.okw{background:#fff1f2;color:#991b1b;border-radius:8px;padding:8px;font-weight:700}.oko{color:#047857;font-weight:700}.oks{max-width:220px;border:1px solid #cbd3e1;border-radius:8px;background:#fff}.okb{display:flex;gap:8px;margin-top:10px}.okt{background:#e9ecf5;border-radius:6px;padding:2px 7px;font-size:11px}#ok-days label{display:inline-block;margin-right:10px}.okc label.okl{display:flex;gap:8px;align-items:flex-start}';
   document.head.appendChild(css);
   const w=document.createElement('div');
-  w.innerHTML='<button id="okbtn" type="button">🌐 Online Kayıt</button><div id="okpanel"><div><button class="btn-ghost" id="okclose">← Kapat</button><h2 style="margin:12px 0 0">Online Kayıt Başvuruları</h2><div class="okset"><label>Velilere göndereceğiniz bağlantı</label><input id="oklink" readonly><button class="btn-ghost" id="okcopy" style="margin-top:6px">📋 Kopyala</button><details><summary>⚙️ Kayıt sayfasında açık gün ve saatler</summary><label>Açılış</label><input type="time" id="ok-from"><label>Kapanış</label><input type="time" id="ok-to"><label>Saat aralığı (dakika)</label><input type="number" id="ok-step" min="5" max="60"><div id="ok-days"></div><button class="btn btn-purple" id="oksave">Kaydet</button></details></div><div id="oklist"></div></div></div>';
+  w.innerHTML='<div id="okpanel"><div><button class="btn-ghost" id="okclose">← Kapat</button><h2 style="margin:12px 0 0">Online Kayıt Başvuruları</h2><div class="okset"><label>Velilere göndereceğiniz bağlantı</label><input id="oklink" readonly><button class="btn-ghost" id="okcopy" style="margin-top:6px">📋 Kopyala</button><details><summary>⚙️ Kayıt sayfasında açık gün ve saatler</summary><label>Açılış</label><input type="time" id="ok-from"><label>Kapanış</label><input type="time" id="ok-to"><label>Saat aralığı (dakika)</label><input type="number" id="ok-step" min="5" max="60"><div id="ok-days"></div><button class="btn btn-purple" id="oksave">Kaydet</button></details></div><div id="oklist"></div></div></div>';
   document.body.appendChild(w);
+  const nav=document.querySelector('#bnav .bn-in');
+  const nb=document.createElement('button');nb.id='bn-online';nb.type='button';
+  nb.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>Online Kayıt<em id="okcount" hidden></em></span>';
+  nav.appendChild(nb);
+  if(getComputedStyle(nav).display==='grid'&&window.innerWidth<900)nav.style.gridTemplateColumns='repeat(6,minmax(0,1fr))';
   const $=id=>document.getElementById(id);
-  $('okbtn').onclick=()=>show(true);$('okclose').onclick=()=>show(false);
+  $('bn-online').onclick=()=>show(true);$('okclose').onclick=()=>show(false);
   $('okcopy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('okcopy').textContent='Kopyalandı ✓';}catch(e){$('oklink').select();}};
   $('oksave').onclick=async()=>{
     const v={from:$('ok-from').value,to:$('ok-to').value,step:Number($('ok-step').value)||10,closed:[...$('ok-days').querySelectorAll('input:not(:checked)')].map(x=>+x.value)};
@@ -14698,7 +14749,7 @@ function boot(){
   const orig=window.renderDetail;
   if(typeof orig==='function')window.renderDetail=function(){const r=orig.apply(this,arguments);try{cardInfo();}catch(e){console.warn(e);}return r;};
   db.ref(ROOT+'/ayar').on('value',s=>{if(s.val())ayar=Object.assign(ayar,s.val());});
-  db.ref(ROOT+'/basvurular').on('value',s=>{apps=s.val()||{};render();publish();});
+  db.ref(ROOT+'/basvurular').on('value',s=>{apps=s.val()||{};if(!document.querySelector('.okc button:disabled'))render();else{const n=pending().length,e=document.getElementById('okcount');e.textContent=n+' yeni';e.hidden=!n;}publish();});
   db.ref('students').on('value',s=>{if(!s.val())return;ready=true;setTimeout(()=>{publish();activate();if(open&&!document.activeElement.closest?.('.okc'))render();},300);});
   setInterval(()=>{activate();publish();},60*60*1000);
 }
