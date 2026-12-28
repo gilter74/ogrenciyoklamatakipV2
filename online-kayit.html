@@ -27,6 +27,7 @@ canvas{width:100%;height:170px;border:2px dashed #94a3b8;border-radius:10px;touc
 #err{display:none;background:#fff1f2;border:2px solid #dc2626;color:#991b1b;border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
 .course{border:2px solid #cbd3e1;border-radius:12px;padding:11px;margin-top:12px}.chead{display:flex;justify-content:space-between;align-items:center}.chead b{color:#2f3f73}
 .add{width:100%;margin-top:12px;padding:13px;border:2px dashed #2f3f73;background:#fff;color:#2f3f73;border-radius:11px;font:700 14px system-ui;cursor:pointer}.slot{margin-top:8px}
+.choice{display:flex;gap:10px;align-items:center;border:2px solid #cbd3e1;border-radius:11px;padding:12px;margin-top:8px;font-size:14px;cursor:pointer}.choice input{width:20px;height:20px;flex:none}.choice:has(input:checked){border-color:#059669;background:#ecfdf5}.choice:has(input:disabled){opacity:.5}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -91,7 +92,7 @@ const EDU=[['🎸 Gitar',['gitar']],['🪕 Bağlama',['baglama']],['🎹 Piyano'
 const DEFAULT_RULES="🎓 ROCKJAZZ MÜZİK & SATRANÇ ATÖLYESİ\nVELİLERİMİZ VE ÖĞRENCİLERİMİZ İÇİN 8 TEMEL ÇALIŞMA KURALI\n\nDeğerli Velilerimiz ve Öğrencilerimiz,\n\nEğitim sistemimizin düzenli, adil ve verimli yürütülmesi; ders saatlerimizin ve kontenjanlarımızın korunması amacıyla aşağıdaki çalışma esasları uygulanmaktadır.\n\n1. 📅 AYLIK DERS PROGRAMI\nEğitimlerimiz 4 haftalık aylık sabit program üzerinden yürütülür.\n• 4 ders: Haftada 1 ders.\n• 8 ders: Haftada 2 ders.\n• 12 ders: Haftada 3 ders.\nAylık ücret, kayıt olunan programın tamamına aittir. Derslerin haftalık dağılımı kurum tarafından oluşturulan programa göre belirlenir.\n\n2. ❌ ÖĞRENCİ KAYNAKLI DEVAMSIZLIKTA TELAFİ YOKTUR\nHastalık, tatil, seyahat, kişisel mazeret veya başka bir nedenle öğrencinin katılamadığı dersler telafi edilmez.\n• Kaçırılan ders başka bir güne aktarılmaz.\n• Ücret iadesi yapılmaz.\n• Ders hakkı sonraki aya devredilmez.\n📢 24 SAAT ÖNCEDEN BİLDİRİM\nKatılamayacağınız dersleri en az 24 saat önceden bildirmenizi rica ederiz. Bu bildirim, boşalan ders saatinin başka bir öğrenciye verilmesini sağlayabilir; ancak telafi hakkı oluşturmaz. Son 12 saat içerisinde yapılan bildirimlerde program değişikliği yapılamaz.\n\n3. 🏫 KURUM KAYNAKLI İPTALLER VE ÖNCEDEN DUYURULAN İZİNLER\n• Eğitmen veya kurum kaynaklı, önceden planlanmamış nedenlerle yapılamayan dersler telafi edilir.\n• Dini bayramlarda ders yapılmaz ve telafi verilmez.\n• Kurumumuz, takvimdeki beşinci haftaya denk gelen günlerde yılda en fazla 2 kez önceden planlanmış izin kullanabilir.\n• Bu izinler en az 1 ay önceden WhatsApp grubundan duyurulur.\n• Önceden duyurulan kurum izin günleri için ayrıca telafi dersi verilmez.\nÖnemli: Önceden ilan edilen izin tarihleri aylık program hazırlanırken dikkate alınmalıdır. Öğrencilerimizin kayıtlı oldukları aylık ders sayılarını, izin tarihleri dışındaki uygun haftalarda tamamlamaları gerekir.\n\n4. ⭐ FAZLADAN DERSLER VE 5. HAFTA AVANTAJI\nBazı aylarda takvim gereği 5 haftalık dönemler oluşabilir. Bu durum, kurumumuzun ve öğrencilerimizin ders programını daha esnek yürütmesine imkân tanır.\nÖrnek olarak:\n• 4 derslik program: Uygunluk durumunda 5 derse kadar.\n• 8 derslik program: Uygunluk durumunda 9–10 derse kadar.\n• 12 derslik program: Uygunluk durumunda 13–14 derse kadar.\nBu dersler garanti edilmiş ek ders hakkı değildir.\n• Fazladan dersler yalnızca beşinci haftada değil, uygun olan başka haftalarda da yapılabilir.\n• Öğrenci, kayıtlı olduğu aylık ders programını eksiksiz tamamlamakla yükümlüdür.\n• Kurumun önceden duyurduğu izin günleri, öğrencinin aylık programını tamamlamasına engel oluşturmaz. Öğrenci derslerini diğer uygun haftalara göre planlamalıdır.\n• Önceden duyurulmuş kurum izinleri nedeniyle yapılamayan dersler için ayrıca telafi verilmez.\n• Fazladan dersler, öğrenci kaynaklı devamsızlıkların telafisi olarak kullanılamaz.\nKısacası: Beşinci hafta bir ek ders garantisi değil, programın uygunluk durumuna göre esnetilebildiği bir dönemdir.\n\n5. 💳 AYLIK ÖDEME DÜZENİ\n• Ödemeler her ayın 1'i ile 20'si arasında yapılmalıdır.\n• Ödeme en geç üçüncü haftanın son ders gününe kadar tamamlanmalıdır.\n• Öğrencinin kendi devamsızlığı aylık program ücretini düşürmez.\n• Ay içerisinde yalnızca bir derse katılım sağlanmış olsa bile aylık program ücreti esas alınır.\n• Tek ders ödeme seçeneği kurum tarafından ayrıca uygulanırsa güncel tek ders ücreti üzerinden hesaplama yapılır.\n\n6. ⏸️ DERSLERE ARA VERME VE PAKET SÜRESİ\nAra verme talepleri mümkün olduğunca önceden ve en geç devam edilen ayın üçüncü haftasında kuruma bildirilmelidir. Ara verme yalnızca kurum tarafından onaylandığında geçerlidir.\n• 1 aylık pakette ara verme hakkı yoktur.\n• 3 aylık pakette toplam en fazla 2 hafta ara verme hakkı vardır.\n• 6 aylık pakette toplam en fazla 4 hafta ara verme hakkı vardır.\n• Onaylanan ara verme süresi kadar paket bitiş tarihi uzatılır.\n• Ara verme süresi, ilgili paketin toplam ara verme hakkından düşülür. Kullanılmayan ara verme hakkı başka pakete devredilmez.\n• Belirlenen sınırı aşan süre otomatik olarak pakete eklenmez. Daha uzun aralarda programın devamı, fiyat koşulları ve ders saatleri kurum tarafından yeniden değerlendirilir.\n• Yeniden başlama gün ve saatleri mevcut kontenjanlara göre belirlenir.\n• Ara verme hakkı nakde çevrilemez ve devredilemez.\n\n7. 📢 WHATSAPP DUYURULARI\nGenel duyurular, bilgilendirmeler, izin tarihleri ve program değişiklikleri kayıtlı WhatsApp grubumuz üzerinden yapılır.\n• Grubun düzenli takip edilmesi veli ve öğrencinin sorumluluğundadır.\n• Genel duyurular kişiye özel olarak tekrar gönderilmez.\n• Mesajın görülmemesi veya okunmaması, duyuruları takip etme sorumluluğunu ortadan kaldırmaz.\n\n8. 📚 ÜCRETSİZ ÖDEV VE ÇALIŞMA TAKİBİ\nÖğrencilerimiz evde yaptıkları çalışmaları ve ödevlerini haftanın 6 günü (Cumartesi hariç), 11.00–22.00 saatleri arasında öğretmenlerine gönderebilirler.\nBu ücretsiz hizmet; öğrencinin gelişimini takip etmek, eksiklerini belirlemek ve eğitim başarısını artırmak amacıyla sunulmaktadır.\n\n9. ⭐ PROGRAM SÜRESİ VE HEDİYE DERS AVANTAJI\nKayıt sırasında 1, 3 veya 6 aylık program seçilir. 1 aylık programda hediye ders bulunmaz. Üç aylık programda +1, altı aylık programda +2 ek hediye ders verilir. Bu hediye dersler telafi dersi değildir ve kaçırılan/iptal edilen normal dersin telafisi yerine kullanılamaz. Hediye ders sayısı haftalık ders sıklığına göre değişmez; haftalık ders sıklığı yalnızca normal ders hedefini belirler.\nHediye ders hakkı için program boyunca planlanan tüm normal derslere eksiksiz katılım ve her ay ödemenin kayıt sırasında belirlenen taahhüt tarihinde yapılması zorunludur. Öğrenci kaynaklı devamsızlık ödül hakkını ortadan kaldırır. Kurum kaynaklı iptaller öğrenci devamsızlığı sayılmaz. Hediye dersler +1 / +2 ek derstir; kaçırılan veya iptal edilen normal dersin telafisi yerine kullanılamaz. Bu hak, program boyunca tüm normal derslere eksiksiz katılım ve her ay ödemenin taahhüt edilen günde eksiksiz yapılması koşullarının birlikte sağlanmasıyla kazanılır. Öğrenci kaynaklı devamsızlık veya taahhüt gününde eksik/geç ödeme halinde hediye ders hakkı kazanılmaz. Hediye dersler nakde çevrilemez, devredilemez; hediye dersin kendisi kaçırılırsa telafi edilmez.\n\n10. 💳 ERKEN ÖDEME VE ÖĞRENCİ KAZANDIRMA İNDİRİMİ\nAyın 1–5. günleri arasında yapılan ödemelerde %7, 6–10. günleri arasında yapılan ödemelerde %4 erken ödeme indirimi kazanılır. Kazanılan indirim takip eden ayın eğitim ücretine uygulanır. Öğrenci kazandırma indirimi her yeni öğrenci için %5'tir. Erken ödeme ve öğrenci kazandırma indirimleri birlikte uygulanabilir; ancak toplam indirim hiçbir koşulda %10'u aşamaz. İndirimler normal ücret üzerinden hesaplanır, bileşik uygulanmaz.\n\n11. 📈 FİYAT GÜNCELLEMESİ VE PROGRAM FİYAT GÜVENCESİ\nKurum, ekonomik koşullara ve enflasyona bağlı olarak yılda 3 kez (Şubat, Temmuz ve Eylül aylarında) makul fiyat güncellemesi yapabilir. Kayıt sırasında seçilen 1, 3 veya 6 aylık programın toplam ücreti, program tamamlanıncaya kadar sabit kalır; program devam ederken fiyat artışı uygulanmaz. Güncel tarife yalnızca mevcut program tamamlandıktan sonra başlayacak yeni programa uygulanır.\n\n❤️ BİRLİKTE DAHA DÜZENLİ, DAHA VERİMLİ BİR EĞİTİM İÇİN\nKurallarımızı dikkatle okuyup dikkate aldığınız için teşekkür ederiz.\nROCKJAZZ MÜZİK ALETLERİ\nSİLİFKE SATRANÇ ATÖLYESİ\nDisiplinli çalışma, düzenli devam, kalıcı başarı! ❤️";
 const MAX_COURSES=4;
 let fiyat=null, busy={now:[],future:[]}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, tip='', rules=DEFAULT_RULES, ink=false;
-let courses=[], cards=[], findNo=0;
+let courses=[], cards=[], findNo=0, uid=0;
 const norm=v=>String(v||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
 const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
 const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=d.slice(4);else if(d.startsWith('90')&&d.length>10)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,10);};
@@ -115,9 +116,11 @@ function selected(c){const l=catsOf(c);if(isAI(c))return l.find(x=>Number(x.ders
 function priceOf(x){const m=fiyat.meta||{};let v=Number(x.fiyat);if(m.kdvDahil!==true)v*=1+Number(m.kdvOrani??20)/100;const s=Number(m.yuvarlama||0);if(s>0)v=Math.round(v/s)*s;return Math.round(v*100)/100;}
 const durationOf=c=>isAI(c)?40:Number(q(c,'dur').value||0);
 const weeklyOf=c=>isAI(c)?1:Number(q(c,'freq').value||0);
-const keeping=c=>tip==='devam'&&c.card&&q(c,'keep').checked;
+const keeping=c=>tip==='devam'&&q(c,'keep').checked;
+const savedOf=c=>c.card?.schedule||[];
 const slotsOf=c=>[...c.el.querySelectorAll('.slot')].map(r=>({day:r.children[0].value,time:r.children[1].value}));
-function unchanged(c){const k=c.card;return k&&k.schedule.length&&q(c,'edu').value===k.education&&(isAI(c)||(durationOf(c)===k.duration&&weeklyOf(c)===k.schedule.length));}
+/* “aynı gün ve saat” yalnızca haftalık ders sayısı değişirse kapanır */
+function canKeep(c){if(!c.card)return true;const n=weeklyOf(c);return savedOf(c).length>0&&(!n||n===savedOf(c).length);}
 function addCourse(card){
   if(courses.length>=MAX_COURSES)return;
   const el=document.createElement('div');el.className='course';
@@ -125,16 +128,16 @@ function addCourse(card){
     '<label>Branş *<select data-k="edu"></select></label>'+
     '<div class="row"><label>Ders süresi *<select data-k="dur"></select></label><label>Haftada kaç ders *<select data-k="freq"></select></label></div>'+
     '<label>Paket *<select data-k="months"><option value="1">Aylık</option><option value="3">3 aylık (+1 hediye ders)</option><option value="6">6 aylık (+2 hediye ders)</option></select></label>'+
-    '<label class="chk" data-k="keepWrap"><input type="checkbox" data-k="keep"><span>Bu dersin gün ve saati aynı kalsın</span></label>'+
+    '<div data-k="keepWrap" role="radiogroup" aria-label="Gün ve saat tercihi"><label class="choice"><input type="radio" data-k="keep" name="g'+(++uid)+'" checked><span>✅ Aynı gün ve saatte devam edeceğim</span></label><label class="choice"><input type="radio" data-k="change" name="g'+uid+'"><span>🔁 Gün / saat değiştirmek istiyorum</span></label></div>'+
     '<div class="info" data-k="keepInfo"></div><div data-k="slots"></div><div class="price" data-k="price"></div>';
   const c={el,card:card||null};courses.push(c);$('courses').append(el);
   fill(q(c,'edu'),EDU.map(x=>[x[0],x[0]]),'Branş seçin');
   if(card){q(c,'edu').value=card.education;refreshDur(c);
     if(!isAI(c)){q(c,'dur').value=String(card.duration||'');if(q(c,'dur').selectedIndex<0)q(c,'dur').value='';refreshDur(c);
       q(c,'freq').value=String(card.schedule.length||card.weekly||'');if(q(c,'freq').selectedIndex<0)q(c,'freq').value='';}
-    q(c,'keep').checked=!!unchanged(c);}
+  }
   q(c,'edu').onchange=()=>{refreshDur(c);refresh(c);};q(c,'dur').onchange=()=>{refreshDur(c);refresh(c);};
-  q(c,'freq').onchange=q(c,'keep').onchange=()=>refresh(c);q(c,'months').onchange=()=>refreshPrices();
+  q(c,'freq').onchange=q(c,'keep').onchange=q(c,'change').onchange=()=>refresh(c);q(c,'months').onchange=()=>refreshPrices();
   q(c,'del').onclick=()=>{courses.splice(courses.indexOf(c),1);el.remove();renumber();refreshTimes();refreshPrices();};
   if(!card)refreshDur(c);renumber();refresh(c);
 }
@@ -148,12 +151,13 @@ function refreshDur(c){
 }
 function refresh(c){
   const wrap=q(c,'keepWrap'),info=q(c,'keepInfo'),k=q(c,'keep');
-  const has=tip==='devam'&&!!c.card;wrap.hidden=!has;info.hidden=!has;
+  const has=tip==='devam';wrap.hidden=!has;info.hidden=!has;
   if(has){
-    const ok=!!unchanged(c);if(!ok)k.checked=false;else if(k.disabled)k.checked=true;k.disabled=!ok;
-    info.textContent=(c.card.schedule.length?'Kayıtlı ders saatleriniz: '+c.card.schedule.map(s=>DAYS[s.day]+' '+s.time).join(', ')+'. ':'Kartınızda kayıtlı ders saati yok, lütfen seçin. ')+
-      (ok&&k.checked?'Gün ve saatiniz aynı kalır; 1 Şubat 2027’de yalnızca ücret ve ödeme günü güncellenir.':(c.card.schedule.length?'Değişiklik onaylanırsa 1 Şubat 2027’den itibaren kartınıza işlenir.':''));
-  }
+    const ok=canKeep(c);
+    if(!ok){k.disabled=true;q(c,'change').checked=true;}else if(k.disabled){k.disabled=false;k.checked=true;}
+    const saved=savedOf(c),txt=saved.length?'Kayıtlı ders saatleriniz: '+saved.map(x=>DAYS[x.day]+' '+x.time).join(', ')+'. ':'';
+    info.textContent=txt+(k.checked?'Gün ve saatiniz aynı kalır, seçim yapmanız gerekmez. Yeni ücret ve ödeme günü 1 Şubat 2027’de geçerli olur.':!ok&&saved.length?'Haftalık ders sayısını değiştirdiğiniz için gün ve saat seçin.':!ok?'Kartınızda kayıtlı ders saati yok, lütfen gün ve saat seçin.':'Yeni gün ve saati seçin. Onaylanırsa 1 Şubat 2027’den itibaren geçerli olur.');
+  }else k.checked=false;
   renderSlots(c);refreshPrices();
 }
 /* seçilen saat: kurumda dolu olmamalı ve velinin diğer dersiyle çakışmamalı */
@@ -163,7 +167,7 @@ function free(c,sel,day,time){
   if(list.some(x=>x.d===day&&!own(x)&&s<x.s+x.l&&x.s<e))return false;
   return !courses.some(o=>{
     if(o===c)return false;
-    const l=keeping(o)?o.card.schedule:slotsOf(o).filter(z=>z.day!==''&&z.time);
+    const l=keeping(o)?savedOf(o):slotsOf(o).filter(z=>z.day!==''&&z.time);
     return l.some(z=>Number(z.day)===day&&s<mins(z.time)+durationOf(o)&&mins(z.time)<e);
   });
 }
@@ -292,7 +296,7 @@ $('f').onsubmit=async ev=>{
   err.style.display='none';
   const btn=$('send');btn.disabled=true;btn.textContent='Gönderiliyor…';
   const list=courses.map(c=>{const x=selected(c),keep=!!keeping(c);
-    return{education:q(c,'edu').value,duration:durationOf(c),weekly:weeklyOf(c),lessons:Number(x.ders),ai:isAI(c),months:Number(q(c,'months').value),fee:priceOf(x),branchId:branchOf(q(c,'edu').value).id||null,categoryId:x.id||null,keep,cardId:c.card?.id||null,schedule:keep?c.card.schedule:slotsOf(c).map(s=>({day:+s.day,time:s.time}))};});
+    return{education:q(c,'edu').value,duration:durationOf(c),weekly:weeklyOf(c),lessons:Number(x.ders),ai:isAI(c),months:Number(q(c,'months').value),fee:priceOf(x),branchId:branchOf(q(c,'edu').value).id||null,categoryId:x.id||null,keep,cardId:c.card?.id||null,schedule:keep?savedOf(c):slotsOf(c).map(s=>({day:+s.day,time:s.time}))};});
   const data={status:'bekliyor',tip,createdAt:new Date().toISOString(),
     name:v('name'),surname:v('surname'),phone:v('phone'),momName:yok('momName')?'':v('momName'),momPhone:yok('momName')?'':v('momPhone'),dadName:yok('dadName')?'':v('dadName'),dadPhone:yok('dadName')?'':v('dadPhone'),
     start:$('start').value,payDay:Number(v('payDay')),courses:list,

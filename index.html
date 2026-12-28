@@ -14669,7 +14669,7 @@ function courseHtml(a,c,i,total){
   const rows=Array.from({length:n},(_,j)=>'<div class="okr"><select>'+DAYS.map((d,k)=>'<option value="'+k+'"'+(sched[j]?.day===k?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[j]?.time||'')+'"></div>').join('');
   const cf=conflicts({tip:a.tip,duration:Number(c.duration)||40},sched,m?m.id:null);
   const dup=!devam&&family(a).some(s=>eduKey(s.education)===eduKey(c.education));
-  return '<div class="okco">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+esc(c.education)+' · '+esc(progName(c))+' · '+esc(c.months)+' ay · <b>'+money(c.fee)+'</b>'+
+  return '<div class="okco" data-keep="'+(c.keep?1:0)+'">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+esc(c.education)+' · '+esc(progName(c))+' · '+esc(c.months)+' ay · <b>'+money(c.fee)+'</b>'+
     (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option><option value="new"'+(!m&&!c.cardId?' selected':'')+'>➕ Yeni ders: yeni kart aç</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
     '<label>Ders gün / saat (gerekirse değiştirin)'+(c.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
     (dup?'<div class="okw">⚠️ Bu branşta kartı zaten var (çift kayıt olabilir)</div>':'')+
@@ -14731,6 +14731,14 @@ function boot(){
     const v={from:$('ok-from').value,to:$('ok-to').value,step:Number($('ok-step').value)||10,closed:[...$('ok-days').querySelectorAll('input:not(:checked)')].map(x=>+x.value)};
     if(!(v.from<v.to))return alert('Kapanış saati açılıştan sonra olmalı.');
     try{await db.ref(ROOT+'/ayar').set(v);ayar=v;$('oksave').textContent='Kaydedildi ✓';}catch(e){alert(e.message);}
+  };
+  /* “aynı gün/saat” başvurusunda kart seçilince kayıtlı saatler gelsin */
+  $('oklist').onchange=e=>{
+    if(!e.target.classList.contains('okm'))return;
+    const block=e.target.closest('.okco'),s=students.find(x=>x.id===e.target.value);
+    if(!s||block.dataset.keep!=='1')return;
+    const sch=okSched(nowSched(s));
+    block.querySelectorAll('.okr').forEach((r,i)=>{if(sch[i]){r.children[0].value=sch[i].day;r.children[1].value=sch[i].time;}});
   };
   $('oklist').onclick=async e=>{
     const ok=e.target.dataset.ok,no=e.target.dataset.no;
