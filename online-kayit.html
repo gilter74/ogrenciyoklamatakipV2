@@ -139,7 +139,7 @@ function addCourse(card){
   q(c,'edu').onchange=()=>{refreshDur(c);refresh(c);};q(c,'dur').onchange=()=>{refreshDur(c);refresh(c);};
   q(c,'freq').onchange=q(c,'keep').onchange=q(c,'change').onchange=()=>refresh(c);q(c,'months').onchange=()=>refreshPrices();
   q(c,'del').onclick=()=>{courses.splice(courses.indexOf(c),1);el.remove();renumber();refreshTimes();refreshPrices();};
-  if(!card)refreshDur(c);renumber();refresh(c);
+  if(!card)refreshDur(c);if(!card&&courses.length>1)q(c,'change').checked=true;renumber();refresh(c);
 }
 function renumber(){courses.forEach((c,i)=>{c.el.querySelector('.chead b').textContent=(i+1)+'. ders'+(c.card?' (mevcut)':'');q(c,'del').hidden=courses.length<2||!!c.card;});$('addCourse').hidden=courses.length>=MAX_COURSES;}
 function refreshDur(c){
@@ -151,7 +151,8 @@ function refreshDur(c){
 }
 function refresh(c){
   const wrap=q(c,'keepWrap'),info=q(c,'keepInfo'),k=q(c,'keep');
-  const has=tip==='devam';wrap.hidden=!has;info.hidden=!has;
+  /* kartı bulunan öğrencinin sonradan eklediği ders yenidir: gün/saat seçilir */
+  const has=tip==='devam'&&!(cards.length&&!c.card);wrap.hidden=!has;info.hidden=!has;
   if(has){
     const ok=canKeep(c);
     if(!ok){k.disabled=true;q(c,'change').checked=true;}else if(k.disabled){k.disabled=false;k.checked=true;}

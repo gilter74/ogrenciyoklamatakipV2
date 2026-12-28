@@ -9,6 +9,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -1881,6 +1882,52 @@ body{
 </style>
 </head>
 <body>
+<div id="rj-gate" style="position:fixed;inset:0;z-index:2147483647;background:#111827;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif">
+  <form id="rj-gate-form" style="background:#fff;color:#111827;border-radius:16px;padding:24px;width:100%;max-width:340px" onsubmit="return false">
+    <div style="font-size:19px;font-weight:800;margin-bottom:4px">🔒 Yönetici girişi</div>
+    <div id="rj-gate-msg" role="status" style="font-size:13px;line-height:1.5;color:#475569;margin:8px 0;overflow-wrap:anywhere">Kontrol ediliyor…</div>
+    <div id="rj-gate-fields" hidden>
+      <input id="rj-gate-mail" type="email" autocomplete="username" placeholder="E-posta" aria-label="E-posta" style="box-sizing:border-box;width:100%;padding:12px;font-size:16px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:8px">
+      <input id="rj-gate-pass" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre" style="box-sizing:border-box;width:100%;padding:12px;font-size:16px;border:1px solid #cbd5e1;border-radius:9px;margin-bottom:10px">
+      <button id="rj-gate-btn" type="submit" style="width:100%;padding:13px;font-size:15px;font-weight:800;border:0;border-radius:9px;background:#1e3a8a;color:#fff">Giriş yap</button>
+    </div>
+    <a href="kayit.html" style="display:block;text-align:center;margin-top:14px;font-size:13px;color:#1d4ed8">Öğrenci kaydı için tıklayın</a>
+  </form>
+</div>
+<script>
+(function(){
+  var g=document.getElementById('rj-gate');
+  /* veliye gönderilen bağlantılar şifre istemez */
+  if(/^#(vid|veli)=/.test(location.hash)||new URLSearchParams(location.search).get('rjaccept')){g.remove();return;}
+  var el=function(i){return document.getElementById(i);};
+  var msg=function(t){el('rj-gate-msg').textContent=t;};
+  var justLogged=false;
+  window.rjGate=function(){
+    var auth=firebase.auth();
+    el('rj-gate-form').onsubmit=function(e){
+      e.preventDefault();msg('Giriş yapılıyor…');justLogged=true;
+      auth.signInWithEmailAndPassword(el('rj-gate-mail').value.trim(),el('rj-gate-pass').value).catch(function(err){
+        justLogged=false;
+        msg(err.code==='auth/operation-not-allowed'?'Firebase’de “E-posta/Şifre” girişi henüz açılmamış.':
+            err.code==='auth/network-request-failed'?'İnternet bağlantısı yok.':
+            err.code==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'E-posta veya şifre hatalı.');
+      });
+      return false;
+    };
+    auth.onAuthStateChanged(function(user){
+      if(!user){msg('Bu bölüm yalnızca kurum yöneticisine açıktır.');el('rj-gate-fields').hidden=false;return;}
+      /* giriş yeni yapıldıysa program verileri baştan yüklensin */
+      if(justLogged){location.reload();return;}
+      firebase.database().ref('lateRemind').once('value').then(function(){g.style.display='none';},function(){
+        msg('Bu hesabın yetkisi yok. Yönetici sizseniz Firebase kurallarına şu kimliği yazın: '+user.uid);
+        el('rj-gate-fields').hidden=false;
+      });
+    });
+  };
+  window.rjLogout=function(){if(confirm('Programdan çıkış yapılsın mı?'))firebase.auth().signOut().then(function(){location.reload();});};
+})();
+</script>
+
 <div id="payrem-bar" onclick="payRemGoHome()"></div>
 
 <div id="loading">
@@ -3511,7 +3558,9 @@ const firebaseConfig = {
   appId: "1:1070872863541:web:1217b7df834298810fa27c"
 };
 firebase.initializeApp(firebaseConfig);
+firebase.auth();
 const db = firebase.database();
+if(window.rjGate)window.rjGate();
 // Sürpriz kayıtları gelir/ödeme hesaplarında tüm öğrenciler için kullanılabilsin.
 db.ref('surprises').on('value',sn=>{
   surpriseAll=sn.val()||{};
@@ -12011,7 +12060,7 @@ if(location.hash.indexOf('#vid=')===0){
     });
   }).catch(err=>{
     hideLoad();
-    alert('Firebase bağlantı hatası: '+err.message+'\n\nFirebase Realtime Database kurallarını kontrol edin.');
+    if(firebase.auth().currentUser)alert('Firebase bağlantı hatası: '+err.message+'\n\nFirebase Realtime Database kurallarını kontrol edin.');
   });
 }
 </script>
@@ -14717,7 +14766,7 @@ function boot(){
   css.textContent='#bn-online span em{display:block;width:max-content;margin:2px auto 0;background:#dc2626;color:#fff;border-radius:9px;padding:1px 7px;font:800 10px system-ui;font-style:normal}#bn-online span em[hidden]{display:none}@media(min-width:900px){#bn-online span em{margin-left:0}}.okco{border-top:2px solid #dfe3ec;margin-top:9px;padding-top:9px}#okpanel{display:none;position:fixed;inset:0;z-index:5000;background:#eef0f5;overflow:auto;padding:14px}#okpanel>div{max-width:620px;margin:0 auto}.okc,.okset,.okinfo{background:#fff;border:1px solid #dfe3ec;border-radius:12px;padding:13px;margin-top:10px;font-size:13.5px;line-height:1.6}.okc label,.okset label{display:block;font-weight:700;font-size:12px;margin:8px 0 4px}.okc select,.okc input[type=time],.okset input{padding:8px;border:1px solid #cbd3e1;border-radius:8px;width:100%}.okc input[type=checkbox],.okset input[type=checkbox]{width:auto}.okr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.okw{background:#fff1f2;color:#991b1b;border-radius:8px;padding:8px;font-weight:700}.oko{color:#047857;font-weight:700}.oks{max-width:220px;border:1px solid #cbd3e1;border-radius:8px;background:#fff}.okb{display:flex;gap:8px;margin-top:10px}.okt{background:#e9ecf5;border-radius:6px;padding:2px 7px;font-size:11px}#ok-days label{display:inline-block;margin-right:10px}.okc label.okl{display:flex;gap:8px;align-items:flex-start}';
   document.head.appendChild(css);
   const w=document.createElement('div');
-  w.innerHTML='<div id="okpanel"><div><button class="btn-ghost" id="okclose">← Kapat</button><h2 style="margin:12px 0 0">Online Kayıt Başvuruları</h2><div class="okset"><label>Velilere göndereceğiniz bağlantı</label><input id="oklink" readonly><button class="btn-ghost" id="okcopy" style="margin-top:6px">📋 Kopyala</button><details><summary>⚙️ Kayıt sayfasında açık gün ve saatler</summary><label>Açılış</label><input type="time" id="ok-from"><label>Kapanış</label><input type="time" id="ok-to"><label>Saat aralığı (dakika)</label><input type="number" id="ok-step" min="5" max="60"><div id="ok-days"></div><button class="btn btn-purple" id="oksave">Kaydet</button></details></div><div id="oklist"></div></div></div>';
+  w.innerHTML='<div id="okpanel"><div><button class="btn-ghost" id="okclose">← Kapat</button> <button class="btn-ghost" id="oklogout" onclick="window.rjLogout&&rjLogout()">🔒 Çıkış yap</button><h2 style="margin:12px 0 0">Online Kayıt Başvuruları</h2><div class="okset"><label>Velilere göndereceğiniz bağlantı</label><input id="oklink" readonly><button class="btn-ghost" id="okcopy" style="margin-top:6px">📋 Kopyala</button><details><summary>⚙️ Kayıt sayfasında açık gün ve saatler</summary><label>Açılış</label><input type="time" id="ok-from"><label>Kapanış</label><input type="time" id="ok-to"><label>Saat aralığı (dakika)</label><input type="number" id="ok-step" min="5" max="60"><div id="ok-days"></div><button class="btn btn-purple" id="oksave">Kaydet</button></details></div><div id="oklist"></div></div></div>';
   document.body.appendChild(w);
   const nav=document.querySelector('#bnav .bn-in');
   const nb=document.createElement('button');nb.id='bn-online';nb.type='button';
