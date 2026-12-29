@@ -14633,7 +14633,7 @@ const durOf=s=>{const m=String(s.program||'').match(/(\d+)\s*dk/);return m?+m[1]
 const nowSched=s=>(s.schedule&&s.schedule.length?s.schedule:s.pendingSchedule)||[];
 const futSched=s=>s.gelecekKayit?(s.gelecekKayit.schedule||[]):nowSched(s);
 const futDur=s=>s.gelecekKayit?durOf(s.gelecekKayit):durOf(s);
-const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const kartNorm=v=>String(v||'').replace(/\([^)]*\)/g,'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=d.slice(4);else if(d.startsWith('90')&&d.length>10)d=d.slice(2);if(d.startsWith('0'))d=d.slice(1);return d.slice(0,10);};
 async function kartKey(name,tel){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kartNorm(name)+'|'+tel));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');}
 /* İsimle arama: yalnızca branş, süre ve haftalık ders sayısı yayınlanır.
