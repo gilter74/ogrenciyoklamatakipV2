@@ -137,8 +137,8 @@ function addCourse(card){
     '<label>Branş *<select data-k="edu"></select></label>'+
     '<div class="row"><label>Ders süresi *<select data-k="dur"></select></label><label>Haftada kaç ders *<select data-k="freq"></select></label></div>'+
     '<label>Paket *<select data-k="months"><option value="1">Aylık</option><option value="3">3 aylık (+1 hediye ders)</option><option value="6">6 aylık (+2 hediye ders)</option></select></label>'+
-    '<div data-k="keepWrap" role="radiogroup" aria-label="Gün ve saat tercihi"><label class="choice"><input type="radio" data-k="keep" name="g'+(++uid)+'" checked><span>✅ Aynı gün ve saatte devam edeceğim</span></label><label class="choice"><input type="radio" data-k="change" name="g'+uid+'"><span>🔁 Gün / saat değiştirmek istiyorum</span></label></div>'+
-    '<div class="info" data-k="keepInfo"></div><div data-k="slots"></div><div class="price" data-k="price"></div>';
+    '<div data-k="keepWrap" role="radiogroup" aria-label="Gün ve saat tercihi"><label class="choice"><input type="radio" data-k="keep" name="g'+(++uid)+'" checked><span>✅ Aynı gün ve saatte devam edeceğim</span></label><label class="choice"><input type="radio" data-k="change" name="g'+uid+'"><span>🔁 Ders, gün veya saat değiştirmek istiyorum</span></label></div>'+
+    '<div class="info" data-k="sum" hidden></div><div class="info" data-k="keepInfo"></div><div data-k="slots"></div><div class="price" data-k="price"></div>';
   const c={el,card:card||null};courses.push(c);$('courses').append(el);
   fill(q(c,'edu'),EDU.map(x=>[x[0],x[0]]),'Branş seçin');
   if(card){q(c,'edu').value=card.education;refreshDur(c);
@@ -168,6 +168,11 @@ function refresh(c){
     const saved=savedOf(c),txt=saved.length?'Kayıtlı ders saatleriniz: '+saved.map(x=>DAYS[x.day]+' '+x.time).join(', ')+'. ':'';
     info.textContent=txt+(k.checked?'Gün ve saatiniz aynı kalır, seçim yapmanız gerekmez. Yeni ücret ve ödeme günü 1 Şubat 2027’de geçerli olur.':!ok&&c.card?.saatVar?'Haftalık ders sayısını değiştirdiğiniz için gün ve saat seçin.':!ok?'Kartınızda kayıtlı ders saati yok, lütfen gün ve saat seçin.':'Yeni gün ve saati seçin. Onaylanırsa 1 Şubat 2027’den itibaren geçerli olur.');
   }else k.checked=false;
+  /* aynı gün/saatte devam edene ders seçtirilmez */
+  const same=keeping(c),sum=q(c,'sum');
+  q(c,'edu').closest('label').hidden=same;q(c,'dur').closest('.row').hidden=same;
+  const known=same&&q(c,'edu').value;sum.hidden=!known;
+  if(known)sum.textContent='Dersiniz: '+q(c,'edu').value+(!isAI(c)&&durationOf(c)?' · '+durationOf(c)+' dk':'')+(!isAI(c)&&weeklyOf(c)?' · haftada '+weeklyOf(c)+' ders':'');
   renderSlots(c);refreshPrices();
 }
 /* seçilen saat: kurumda dolu olmamalı ve velinin diğer dersiyle çakışmamalı */
@@ -214,6 +219,7 @@ function refreshPrices(){
   let total=0,old=0,oldKnown=cards.length>0;
   courses.forEach(c=>{
     const x=selected(c),box=q(c,'price'),n=Number(q(c,'months').value);
+    if(!x&&keeping(c)){box.textContent='Güncel ücretiniz, kayıtlı dersinize göre onay sırasında size bildirilir.';return;}
     if(!x){box.textContent=q(c,'edu').value&&!catsOf(c).length?'Bu branş için güncel fiyat bulunamadı. Lütfen kurumla iletişime geçin.':'Branş ve ders seçince güncel ücret görünür.';return;}
     const p=priceOf(x);total+=p;
     box.innerHTML=(isAI(c)?'24 derslik program':'Aylık ücret ('+Number(x.ders)+' ders)')+'<br><b>'+tl(p)+'</b> · KDV dâhil'+(n>1?'<br>'+n+' aylık paket toplamı: <strong>'+tl(p*n)+'</strong>':'')+
@@ -225,9 +231,10 @@ function refreshPrices(){
   if(all){
     h='<strong>Aylık toplam'+(courses.length>1?' ('+courses.length+' ders)':'')+'</strong><br><b>'+tl(total)+'</b> · KDV dâhil';
     if(tip==='devam')h+='<br><strong>31 Ocak 2027’ye kadar:</strong> '+(oldKnown?'mevcut ücretiniz '+tl(old):'mevcut (eski) ücretiniz')+' geçerlidir.<br><strong>1 Şubat 2027’den itibaren:</strong> güncel ücret '+tl(total)+' geçerli olur.';
-  }else h='Tüm dersleri tamamlayınca aylık toplam görünür.';
+  }else if(courses.every(c=>selected(c)||keeping(c)))h='<strong>31 Ocak 2027’ye kadar</strong> mevcut ücretiniz geçerlidir.<br><strong>1 Şubat 2027’den itibaren</strong> güncel ücretiniz uygulanır; tutar onay sırasında size bildirilir.';
+  else h='Tüm dersleri tamamlayınca aylık toplam görünür.';
   $('total').innerHTML=h;
-  $('advantage').innerHTML='<strong>🎁 Ödeme avantajınız</strong><br>'+(!g?'Ödeme gününü seçin.':!r?'Seçtiğiniz günde (11–20) indirim yoktur.':'<b>%'+r+' indirim</b>'+(all?'<br>'+tl(total)+' yerine <b>'+tl(Math.round(total*(100-r))/100)+'</b><br><small>'+tl(Math.round(total*r)/100)+' avantaj · sonraki ayın ücretine yansır</small>':'<br>Tutarı görmek için ders seçimini tamamlayın.'));
+  $('advantage').innerHTML='<strong>🎁 Ödeme avantajınız</strong><br>'+(!g?'Ödeme gününü seçin.':!r?'Seçtiğiniz günde (11–20) indirim yoktur.':'<b>%'+r+' indirim</b>'+(all?'<br>'+tl(total)+' yerine <b>'+tl(Math.round(total*(100-r))/100)+'</b><br><small>'+tl(Math.round(total*r)/100)+' avantaj · sonraki ayın ücretine yansır</small>':(courses.every(c=>selected(c)||keeping(c))?'<br>Tutar onay sırasında bildirilir.':'<br>Tutarı görmek için ders seçimini tamamlayın.')));
 }
 function commitText(){
   const g=Number($('payDay').value),r=rateOf(g);
@@ -262,11 +269,11 @@ async function findCard(){
   try{
     const v=(await db.ref('onlineKayit/kartlar/'+await kartKey(name+' '+sur,'ad')).once('value')).val();
     if(n!==findNo)return;
-    if(!v){msg.textContent='Kaydınız otomatik gelmedi (ad ve soyadı kontrol edin). Sorun değil: veli ve telefon bilgisi yazmanız gerekmez, kartınızdaki bilgiler aynen kalır. Yalnızca aşağıda branşınızı, ders sürenizi ve haftalık ders sayısını seçin.';return;}
+    if(!v){msg.textContent='Kaydınız otomatik gelmedi (ad ve soyadı kontrol edin). Sorun değil: aynı gün ve saatte devam edecekseniz veli veya ders bilgisi yazmanız gerekmez. Paketi ve ödeme gününü seçip onaylayın, imzalayın.';return;}
     cards=Object.values(v).map(k=>Object.assign(k,{schedule:[]}));
     resetCourses();contactView();
     msg.textContent='✅ Kaydınız bulundu'+(cards.length>1?' ('+cards.length+' ders)':'')+'. Ders bilgileriniz dolduruldu; veli ve telefon bilgilerinizi yeniden yazmanız gerekmez. Paketi, ödeme gününü ve gün/saat tercihini seçip imzalayın.';
-  }catch(e){msg.textContent='Kayıt şu an getirilemedi. Veli bilgisi yazmanız gerekmez; yalnızca ders bilgilerinizi aşağıdan seçin.';}
+  }catch(e){msg.textContent='Kayıt şu an getirilemedi. Aynı gün ve saatte devam edecekseniz veli veya ders bilgisi yazmanız gerekmez.';}
 }
 /* ——— imza ——— */
 const cv=$('sign'),cx=cv.getContext('2d');let draw=false;
@@ -296,8 +303,8 @@ $('f').onsubmit=async ev=>{
   const seen=new Set();
   courses.forEach((c,i)=>{
     const ad=(i+1)+'. ders: ',edu=q(c,'edu').value;
-    if(!selected(c))return miss.push(ad+'branş, süre ve haftalık ders sayısını seçin.');
-    if(seen.has(edu))miss.push(ad+edu+' zaten eklendi; aynı branşı iki kez eklemeyin.');seen.add(edu);
+    if(!keeping(c)&&!selected(c))return miss.push(ad+'branş, süre ve haftalık ders sayısını seçin.');
+    if(edu&&seen.has(edu))miss.push(ad+edu+' zaten eklendi; aynı branşı iki kez eklemeyin.');seen.add(edu);
     if(keeping(c))return;
     const s=slotsOf(c);
     if(s.some(x=>x.day===''||!x.time))miss.push(ad+'gün ve saat seçin.');
@@ -311,7 +318,7 @@ $('f').onsubmit=async ev=>{
   err.style.display='none';
   const btn=$('send');btn.disabled=true;btn.textContent='Gönderiliyor…';
   const list=courses.map(c=>{const x=selected(c),keep=!!keeping(c);
-    return{education:q(c,'edu').value,duration:durationOf(c),weekly:weeklyOf(c),lessons:Number(x.ders),ai:isAI(c),months:Number(q(c,'months').value),fee:priceOf(x),branchId:branchOf(q(c,'edu').value).id||null,categoryId:x.id||null,keep,cardId:c.card?.id||null,schedule:keep?savedOf(c):slotsOf(c).map(s=>({day:+s.day,time:s.time}))};});
+    return{education:q(c,'edu').value,duration:durationOf(c),weekly:weeklyOf(c),lessons:x?Number(x.ders):0,ai:isAI(c),months:Number(q(c,'months').value),fee:x?priceOf(x):0,branchId:branchOf(q(c,'edu').value)?.id||null,categoryId:x?.id||null,keep,cardId:c.card?.id||null,schedule:keep?savedOf(c):slotsOf(c).map(s=>({day:+s.day,time:s.time}))};});
   const data={status:'bekliyor',tip,createdAt:new Date().toISOString(),
     name:v('name'),surname:v('surname'),phone:v('phone'),momName:yok('momName')?'':v('momName'),momPhone:yok('momName')?'':v('momPhone'),dadName:yok('dadName')?'':v('dadName'),dadPhone:yok('dadName')?'':v('dadPhone'),
     start:$('start').value,payDay:Number(v('payDay')),courses:list,

@@ -14600,7 +14600,8 @@ window.RockJazzRemoteAcceptance={syncStudentAcceptance,createLink};
 'use strict';
 const ROOT='onlineKayit', GECIS='2027-02';
 const DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
-let apps={}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, open=false, ready=false, sig='', cardSig='', pubTimer=null, activating=false;
+const picks={}, fees={};
+let fiyat=null, apps={}, ayar={from:'10:00',to:'20:00',step:10,closed:[]}, open=false, ready=false, sig='', cardSig='', pubTimer=null, activating=false;
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Dışarıdan gelen metin öğrenci kartına yazılmadan önce temizlenir */
 const clean=(v,n)=>String(v==null?'':v).replace(/[<>"`&\\]/g,'').replace(/'/g,'’').trim().slice(0,n||60);
@@ -14697,12 +14698,16 @@ async function approve(key){
   const card=document.querySelector('[data-app="'+key+'"]');
   const blocks=[...card.querySelectorAll('.okco')],list=coursesOf(a),plan=[],warn=[],used=new Set();
   for(let i=0;i<list.length;i++){
-    const c=list[i];if(c.studentId)continue;
+    let c=list[i];if(c.studentId)continue;
     const el=blocks[i],ad=list.length>1?(i+1)+'. ders: ':'';
     const sched=okSched([...el.querySelectorAll('.okr')].map(r=>({day:r.children[0].value,time:r.children[1].value})));
     const sel=el.querySelector('.okm'),target=sel&&sel.value&&sel.value!=='new'?students.find(s=>s.id===sel.value):null;
     if(a.tip==='devam'&&!target&&sel.value!=='new')return alert(ad+'hangi öğrenci kartına işleneceğini seçin.');
     if(target){if(used.has(target.id))return alert('Aynı kart iki ders için seçilemez.');used.add(target.id);}
+    if(el.dataset.need==='1'){
+      if(!target&&!c.education)return alert(ad+'veli ders seçmedi (aynı gün ve saatte devam). Öğrenci kartını seçin.');
+      c=Object.assign({},derive(c,target),{fee:Number(el.querySelector('.okfee').value)});
+    }
     const weekly=Math.min(3,Math.max(1,Number(c.weekly)||1));
     if(sched.length!==weekly||new Set(sched.map(x=>x.day)).size!==weekly)return alert(ad+'haftada '+weekly+' ders için '+weekly+' farklı gün ve saat girin.');
     const dur=Number(c.duration)||40;
@@ -14757,16 +14762,34 @@ async function approve(key){
     if(tel.length===10&&confirm('Kayıt onaylandı ve öğrenci kartına işlendi.\n\nVeliye WhatsApp onay mesajı hazırlansın mı?'))window.open('https://wa.me/90'+tel+'?text='+encodeURIComponent(msg),'_blank');
   }catch(e){alert('Onay kaydedilemedi: '+(e.message||e));card.querySelectorAll('button').forEach(x=>x.disabled=false);}
 }
-function courseHtml(a,c,i,total){
-  const devam=a.tip==='devam',m=devam?match(a,c):null;
+/* “aynı gün/saat” başvurusunda eksik ders ve ücret bilgisi öğrenci kartından tamamlanır */
+const BRANS=[['gitar'],['baglama'],['piyano'],['org'],['ukulele'],['san egitimi','san'],['moh','muzik okullarina hazirlik'],['satranc'],['ai 1 seviye','ai 1','yz 1'],['ai 2 seviye','ai 2','yz 2']];
+function derive(c,s){
+  if(!s||!c.keep||(c.education&&Number(c.fee)>0))return c;
+  const education=c.education||s.education||'',m=String(s.program||'').match(/(\d+)\s*dk/);
+  const weekly=Number(c.weekly)||okSched(nowSched(s)).length||Number(s.programWeeklyLessons)||1;
+  let duration=Number(c.duration)||(m?+m[1]:0);
+  const has=(t,n)=>(' '+t+' ').includes(' '+n+' '),al=BRANS.find(l=>l.some(n=>has(kartNorm(education),n)));
+  const br=Object.values(fiyat?.branches||[]),b=al&&(br.find(x=>al.includes(kartNorm(x.ad)))||br.find(x=>al.some(n=>has(kartNorm(x.ad),n))));
+  const ai=b?.kategori==='ai';if(ai)duration=40;
+  const x=Object.values(b?.categories||[]).find(x=>Number(x.fiyat)>0&&(ai?Number(x.ders)===24:Number(x.sure)===duration&&Number(x.tekrar)===weekly));
+  let fee=0;
+  if(x){const meta=fiyat.meta||{},r=Number(meta.yuvarlama||0);fee=Number(x.fiyat);if(meta.kdvDahil!==true)fee*=1+Number(meta.kdvOrani??20)/100;if(r>0)fee=Math.round(fee/r)*r;fee=Math.round(fee*100)/100;}
+  return Object.assign({},c,{education,duration,weekly,ai,lessons:x?Number(x.ders):0,fee,branchId:b?.id||null,categoryId:x?.id||null,derived:true});
+}
+function courseHtml(a,c0,i,total,key){
+  const devam=a.tip==='devam',pick=picks[key+':'+i];let m=devam?match(a,c0):null;
+  if(devam&&!m&&!c0.education&&!c0.cardId&&family(a).length===1)m=family(a)[0];
+  if(pick!==undefined)m=students.find(s=>s.id===pick)||null;
+  const c=derive(c0,m),need=c0.keep&&!(c0.education&&Number(c0.fee)>0);
   let sched=okSched(c.schedule);
   if(devam&&c.keep&&m)sched=okSched(nowSched(m));
   const n=Math.min(3,Number(c.weekly)||1);
   const rows=Array.from({length:n},(_,j)=>'<div class="okr"><select>'+DAYS.map((d,k)=>'<option value="'+k+'"'+(sched[j]?.day===k?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[j]?.time||'')+'"></div>').join('');
   const cf=conflicts({tip:a.tip,duration:Number(c.duration)||40},sched,m?m.id:null);
   const dup=!devam&&family(a).some(s=>eduKey(s.education)===eduKey(c.education));
-  return '<div class="okco" data-keep="'+(c.keep?1:0)+'">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+esc(c.education)+' · '+esc(progName(c))+' · '+esc(c.months)+' ay · <b>'+money(c.fee)+'</b>'+
-    (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option><option value="new"'+(!m&&!c.cardId?' selected':'')+'>➕ Yeni ders: yeni kart aç</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
+  return '<div class="okco" data-keep="'+(c.keep?1:0)+'" data-need="'+(need?1:0)+'" data-i="'+i+'">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+(c.education?esc(c.education)+' · '+esc(progName(c)):'Kayıtlı dersine devam — öğrenci kartını seçin')+' · '+esc(c.months)+' ay'+(need?'<label>Güncel aylık ücret (TL) — kontrol edin</label><input type="number" class="okfee" min="0" value="'+esc(fees[key+':'+i]??(c.fee||''))+'" placeholder="Ücreti yazın">':' · <b>'+money(c.fee)+'</b>')+
+    (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option><option value="new"'+((pick===undefined?!m&&!c.cardId&&!!c.education:pick==='new')?' selected':'')+'>➕ Yeni ders: yeni kart aç</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
     '<label>Ders gün / saat (gerekirse değiştirin)'+(c.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
     (dup?'<div class="okw">⚠️ Bu branşta kartı zaten var (çift kayıt olabilir)</div>':'')+
     (cf.length?'<div class="okw">⚠️ Çakışma:<br>'+cf.map(esc).join('<br>')+'</div>':(sched.length?'<div class="oko">✓ Çakışma görünmüyor</div>':''))+'</div>';
@@ -14777,7 +14800,7 @@ function cardHtml([key,a]){
   return '<div class="okc" data-app="'+esc(key)+'"><b>'+esc(a.name)+' '+esc(a.surname)+'</b> <span class="okt">'+(a.tip==='devam'?'Devam eden':'Yeni')+'</span>'+(list.length>1?' <span class="okt">'+list.length+' ders</span>':'')+'<br>Başlangıç '+esc(a.start)+' · ödeme günü '+day+'<br><small>'+tel+'</small>'+
     (a.tip==='devam'&&!tel?'<div class="okw">İsimle doldurulan başvuru: veli telefonu karttaki gibidir. Onaylamadan önce veliden teyit edin.</div>':'')+
     (list.some(c=>okSched(c.schedule).some(x=>x.day===5))?'<div class="okw">🟠 Cumartesi talebi: özel onayınız gerekiyor</div>':'')+
-    list.map((c,i)=>courseHtml(a,c,i,list.length)).join('')+
+    list.map((c,i)=>courseHtml(a,c,i,list.length,key)).join('')+
     '<div class="oko">Taahhüt: ayın '+day+'. günü → '+(rate(day)?'%'+rate(day)+' indirim (onaylayınca otomatik)':'indirim yok')+'</div>'+
     (img?'<small>İmzalayan: '+esc(a.acceptance.signerName)+'</small><br><img src="'+img+'" alt="imza" class="oks">':'<div class="okw">İmza yok</div>')+
     '<div class="okb"><button class="btn btn-purple" data-ok="'+esc(key)+'">✅ Onayla</button><button class="btn-ghost" data-no="'+esc(key)+'">✖ Reddet</button></div></div>';
@@ -14834,9 +14857,18 @@ function boot(){
   $('oklist').onchange=e=>{
     if(!e.target.classList.contains('okm'))return;
     const block=e.target.closest('.okco'),s=students.find(x=>x.id===e.target.value);
+    const key=block.closest('.okc').dataset.app,n=+block.dataset.i;picks[key+':'+n]=e.target.value;delete fees[key+':'+n];
+    if(block.dataset.need==='1'){
+      const a=apps[key],list=coursesOf(a);
+      block.outerHTML=courseHtml(a,list[n],n,list.length,key);return;
+    }
     if(!s||block.dataset.keep!=='1')return;
     const sch=okSched(nowSched(s));
     block.querySelectorAll('.okr').forEach((r,i)=>{if(sch[i]){r.children[0].value=sch[i].day;r.children[1].value=sch[i].time;}});
+  };
+  $('oklist').oninput=e=>{
+    if(!e.target.classList.contains('okfee'))return;
+    const block=e.target.closest('.okco');fees[block.closest('.okc').dataset.app+':'+block.dataset.i]=e.target.value;
   };
   $('oklist').onclick=async e=>{
     const ok=e.target.dataset.ok,no=e.target.dataset.no;
@@ -14854,6 +14886,7 @@ function boot(){
   };
   const orig=window.renderDetail;
   if(typeof orig==='function')window.renderDetail=function(){const r=orig.apply(this,arguments);try{cardInfo();}catch(e){console.warn(e);}return r;};
+  db.ref('fiyatGuncelleyici/state').on('value',s=>{fiyat=s.val();});
   db.ref(ROOT+'/ayar').on('value',s=>{if(s.val())ayar=Object.assign(ayar,s.val());});
   db.ref(ROOT+'/basvurular').on('value',s=>{apps=s.val()||{};if(!document.querySelector('.okc button:disabled'))render();else{const n=pending().length,e=document.getElementById('okcount');e.textContent=n+' yeni';e.hidden=!n;}publish();});
   db.ref('students').on('value',s=>{if(!s.val())return;ready=true;setTimeout(()=>{publish();activate();if(open&&!document.activeElement.closest?.('.okc'))render();},300);});
