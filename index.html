@@ -8745,7 +8745,20 @@ function renderAnalysis(){
 
   let missNet=0;try{monthData.forEach(d=>{missNet+=monthKdv(d.key).tot.miss.net;});}catch(e){}
   const pct=totalExp>0?Math.round(totalRec/totalExp*100):0;
-  const missing=Math.max(0,totalExp-totalRec);
+  // Eksik = her öğrencinin her aydaki açığının toplamı. Bir öğrencinin fazla ödemesi
+  // başka öğrencinin (veya başka ayın) eksiğini kapatmaz.
+  const gaps=[],extra={};
+  months.forEach(mo=>analysisStudents().forEach(s=>{
+    const m=stuMonthDue(s,mo.key),d=Math.round((m.due-m.rec)*100)/100;
+    if(d>=1)gaps.push({s,mo,due:m.due,rec:m.rec,d});
+    else if(d<=-1)extra[s.id]=(extra[s.id]||0)-d;
+  }));
+  gaps.sort((a,b)=>b.d-a.d);
+  const missing=gaps.reduce((a,g)=>a+g.d,0);
+  const surplus=Object.values(extra).reduce((a,v)=>a+v,0);
+  const gapRows=gaps.map(g=>'<div style="padding:7px 0;border-top:1px solid #f3d1d1;line-height:1.5"><b>'+repEsc((g.s.name||'')+' '+(g.s.surname||''))+'</b> · '+MONTHS[g.mo.m]+' '+g.mo.y+
+    '<br>Beklenen '+fmtN(g.due)+' ₺ · Ödenen '+fmtN(g.rec)+' ₺ · <b style="color:#b91c1c">Eksik '+fmtN(g.d)+' ₺</b>'+
+    (extra[g.s.id]?'<br><span style="color:#92400e">⚠ Bu öğrencinin başka ayda '+fmtN(extra[g.s.id])+' ₺ fazlası var; ödeme yanlış aya işlenmiş veya peşin ödenmiş olabilir.</span>':'')+'</div>').join('');
 
   // Summary cards — presentation only; the source totals above remain unchanged.
   const missPct=totalExp>0?Math.min(100,Math.round(missing/totalExp*100)):0;
@@ -8768,6 +8781,8 @@ function renderAnalysis(){
         <div class="sum-n">${missing>0?fmtN(missing)+' ₺':'0 ₺'}</div>
         <div class="ana-kpi-track"><span style="width:${missPct}%;background:linear-gradient(90deg,#ef6464,#f59a9a)"></span></div>
         <div class="ana-kpi-foot">${missing>0?'Beklenen tutarın %'+missPct+'si':'Ödeme eksiği görünmüyor'}${missing>0?' · KDV’siz '+f0(missNet)+' ₺':''}</div>
+        ${gaps.length?`<details style="margin-top:8px;font-size:12px;text-align:left"><summary style="cursor:pointer;font-weight:800;color:#b91c1c">Kimden, hangi ay? (${gaps.length})</summary><div style="max-height:260px;overflow:auto;margin-top:6px">${gapRows}</div></details>`:''}
+        ${surplus>=1?`<div class="ana-kpi-foot">Ayrıca ${fmtN(surplus)} ₺ fazla ödeme var (eksikten düşülmez).</div>`:''}
       </div>
       <div class="sum-card ana-kpi ana-kpi-rate">
         <div class="ana-kpi-top"><span class="ana-kpi-icon">％</span><span class="sum-l">Tahsilat Oranı</span></div>
@@ -8958,7 +8973,7 @@ function exportAnalysisExcel(){
   let grandExp=0,grandRec=0;
   months.forEach(mo=>{
     const d=calcMonthData(mo.key);
-    const missing=Math.max(0,d.expected-d.received);
+    const missing=monthKdv(mo.key).tot.miss.gross;
     const pct=d.expected>0?Math.round(d.received/d.expected*100):0;
     sumRows.push([MONTHS[mo.m]+' '+mo.y,d.expected,d.received,missing,pct+'%',d.music,d.chess,d.ai]);
     grandExp+=d.expected;grandRec+=d.received;
@@ -14623,6 +14638,7 @@ const tel10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0090'))d=
 async function kartKey(name,tel){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(kartNorm(name)+'|'+tel));return Array.from(new Uint8Array(h),x=>x.toString(16).padStart(2,'0')).join('');}
 /* İsimle arama: yalnızca branş, süre ve haftalık ders sayısı yayınlanır.
    Telefon, veli adı, ücret, gün/saat yayınlanmaz. */
+const haftalik=(s,sch)=>{const p=String(s.program||''),m=p.match(/×\s*(\d)/);return m?+m[1]:/\d\s*dk/.test(p)?1:(sch.length||Number(s.programWeeklyLessons)||1);};
 async function publishCards(){
   const groups={},out={};
   for(const s of students){if(s&&s.name)(groups[kartNorm(s.name+' '+(s.surname||''))]??=[]).push(s);}
@@ -14632,7 +14648,7 @@ async function publishCards(){
     if(tels.some(t=>!t.some(x=>tels[0].includes(x))))continue;
     out[await kartKey(list[0].name+' '+(list[0].surname||''),'ad')]=list.map(s=>{
       const sch=okSched(nowSched(s)),m=String(s.program||'').match(/(\d+)\s*dk/);
-      return{id:s.id,education:/satranc|satranç/i.test(s.education||'')?'♟ Satranç':(s.education||''),duration:m?+m[1]:0,weekly:sch.length||Number(s.programWeeklyLessons)||0,saatVar:sch.length>0};
+      return{id:String(s.id||''),education:/satranc|satranç/i.test(s.education||'')?'♟ Satranç':(s.education||''),duration:m?+m[1]:0,weekly:haftalik(s,sch),saatVar:sch.length>0};
     });
   }
   const next=JSON.stringify(out);if(next===cardSig)return;cardSig=next;
@@ -14765,30 +14781,30 @@ async function approve(key){
 /* “aynı gün/saat” başvurusunda eksik ders ve ücret bilgisi öğrenci kartından tamamlanır */
 const BRANS=[['gitar'],['baglama'],['piyano'],['org'],['ukulele'],['san egitimi','san'],['moh','muzik okullarina hazirlik'],['satranc'],['ai 1 seviye','ai 1','yz 1'],['ai 2 seviye','ai 2','yz 2']];
 function derive(c,s){
-  if(!s||!c.keep||(c.education&&Number(c.fee)>0))return c;
-  const education=c.education||s.education||'',m=String(s.program||'').match(/(\d+)\s*dk/);
-  const weekly=Number(c.weekly)||okSched(nowSched(s)).length||Number(s.programWeeklyLessons)||1;
-  let duration=Number(c.duration)||(m?+m[1]:0);
+  if(!s||!c.keep)return c;
+  const education=s.education||c.education||'',m=String(s.program||'').match(/(\d+)\s*dk/);
+  const weekly=haftalik(s,okSched(nowSched(s)));
+  let duration=(m?+m[1]:0)||Number(c.duration)||0;
   const has=(t,n)=>(' '+t+' ').includes(' '+n+' '),al=BRANS.find(l=>l.some(n=>has(kartNorm(education),n)));
   const br=Object.values(fiyat?.branches||[]),b=al&&(br.find(x=>al.includes(kartNorm(x.ad)))||br.find(x=>al.some(n=>has(kartNorm(x.ad),n))));
   const ai=b?.kategori==='ai';if(ai)duration=40;
   const x=Object.values(b?.categories||[]).find(x=>Number(x.fiyat)>0&&(ai?Number(x.ders)===24:Number(x.sure)===duration&&Number(x.tekrar)===weekly));
   let fee=0;
   if(x){const meta=fiyat.meta||{},r=Number(meta.yuvarlama||0);fee=Number(x.fiyat);if(meta.kdvDahil!==true)fee*=1+Number(meta.kdvOrani??20)/100;if(r>0)fee=Math.round(fee/r)*r;fee=Math.round(fee*100)/100;}
-  return Object.assign({},c,{education,duration,weekly,ai,lessons:x?Number(x.ders):0,fee,branchId:b?.id||null,categoryId:x?.id||null,derived:true});
+  return Object.assign({},c,{education,duration,weekly,ai,lessons:x?Number(x.ders):Number(c.lessons)||0,fee:fee||Number(c.fee)||0,branchId:b?.id||c.branchId||null,categoryId:x?.id||c.categoryId||null,seen:Number(c.fee)||0,derived:true});
 }
 function courseHtml(a,c0,i,total,key){
   const devam=a.tip==='devam',pick=picks[key+':'+i];let m=devam?match(a,c0):null;
   if(devam&&!m&&!c0.education&&!c0.cardId&&family(a).length===1)m=family(a)[0];
   if(pick!==undefined)m=students.find(s=>s.id===pick)||null;
-  const c=derive(c0,m),need=c0.keep&&!(c0.education&&Number(c0.fee)>0);
+  const c=derive(c0,m),need=!!c0.keep;
   let sched=okSched(c.schedule);
   if(devam&&c.keep&&m)sched=okSched(nowSched(m));
   const n=Math.min(3,Number(c.weekly)||1);
   const rows=Array.from({length:n},(_,j)=>'<div class="okr"><select>'+DAYS.map((d,k)=>'<option value="'+k+'"'+(sched[j]?.day===k?' selected':'')+'>'+d+'</option>').join('')+'</select><input type="time" value="'+esc(sched[j]?.time||'')+'"></div>').join('');
   const cf=conflicts({tip:a.tip,duration:Number(c.duration)||40},sched,m?m.id:null);
   const dup=!devam&&family(a).some(s=>eduKey(s.education)===eduKey(c.education));
-  return '<div class="okco" data-keep="'+(c.keep?1:0)+'" data-need="'+(need?1:0)+'" data-i="'+i+'">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+(c.education?esc(c.education)+' · '+esc(progName(c)):'Kayıtlı dersine devam — öğrenci kartını seçin')+' · '+esc(c.months)+' ay'+(need?'<label>Güncel aylık ücret (TL) — kontrol edin</label><input type="number" class="okfee" min="0" value="'+esc(fees[key+':'+i]??(c.fee||''))+'" placeholder="Ücreti yazın">':' · <b>'+money(c.fee)+'</b>')+
+  return '<div class="okco" data-keep="'+(c.keep?1:0)+'" data-need="'+(need?1:0)+'" data-i="'+i+'">'+(total>1?'<b>'+(i+1)+'. ders</b><br>':'')+(c.education?esc(c.education)+' · '+esc(progName(c)):'Kayıtlı dersine devam — öğrenci kartını seçin')+' · '+esc(c.months)+' ay'+(need?'<label>Güncel aylık ücret (TL) — kontrol edin</label><input type="number" class="okfee" min="0" value="'+esc(fees[key+':'+i]??(c.fee||''))+'" placeholder="Ücreti yazın">'+(c.seen&&c.seen!==c.fee?'<div class="okw">Veli kayıt sayfasında '+money(c.seen)+' gördü; kart bilgisine göre ücret farklı.</div>':''):' · <b>'+money(c.fee)+'</b>')+
     (devam?'<label>Hangi öğrenci kartı?</label><select class="okm"><option value="">— Seçin —</option><option value="new"'+((pick===undefined?!m&&!c.cardId&&!!c.education:pick==='new')?' selected':'')+'>➕ Yeni ders: yeni kart aç</option>'+[...students].sort((x,y)=>full(x).localeCompare(full(y),'tr')).map(s=>'<option value="'+esc(s.id)+'"'+(m&&m.id===s.id?' selected':'')+'>'+esc(s.name)+' '+esc(s.surname)+' · '+esc(s.education||'')+'</option>').join('')+'</select>':'')+
     '<label>Ders gün / saat (gerekirse değiştirin)'+(c.keep?' — veli “aynı kalsın” dedi':'')+'</label>'+rows+
     (dup?'<div class="okw">⚠️ Bu branşta kartı zaten var (çift kayıt olabilir)</div>':'')+
