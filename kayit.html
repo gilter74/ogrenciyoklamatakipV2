@@ -30,12 +30,17 @@ ol li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:6
 ol li:nth-child(even):before{background:#2f3f73;color:#fdf8ec}
 .wa{display:block;text-align:center;margin-top:24px;padding:14px;border-radius:12px;border:2px solid #25d366;color:#fdf8ec;text-decoration:none;font-weight:700}
 footer{text-align:center;color:#8f97b8;font-size:13px;margin-top:22px}
+.langs{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.langs button{font:700 14px system-ui,sans-serif;color:#fdf8ec;background:none;border:1px solid #3a4470;border-radius:10px;padding:8px 12px;cursor:pointer}
+.langs button[aria-pressed=true]{background:#e8b84b;border-color:#e8b84b;color:#141a33}
+button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}
 .board{height:24px;margin-top:22px;background:repeating-conic-gradient(#fdf8ec 0 25%,#141a33 0 50%) 0 0/24px 24px}
 </style>
 </head>
 <body>
 <div class="keys" aria-hidden="true"></div>
 <main>
+<nav class="langs" aria-label="Dil / Language / Язык"><button type="button" data-l="tr">🇹🇷 Türkçe</button><button type="button" data-l="en">🇬🇧 English</button><button type="button" data-l="ru">🇷🇺 Русский</button></nav>
 <p class="kicker">RockJazz Müzik &amp; Silifke Satranç Atölyesi</p>
 <h1>İlk notan,<br>ilk hamlen<br><em>burada başlar.</em></h1>
 <p class="lead">Silifke’de müzik, satranç ve yapay zekâ dersleri. Kaydınızı telefonunuzdan birkaç dakikada yapın.</p>
@@ -48,5 +53,26 @@ footer{text-align:center;color:#8f97b8;font-size:13px;margin-top:22px}
 <div class="board" aria-hidden="true"></div>
 <footer>Silifke / Mersin</footer>
 </main>
+<script>
+(function(){
+const T={"en": {"title": "Register · RockJazz Music & Silifke Chess Workshop", "kicker": "RockJazz Music &amp; Silifke Chess Workshop", "h1": "Your first note,<br>your first move<br><em>starts here.</em>", "lead": "Music, chess and AI lessons in Silifke. Register from your phone in a few minutes.", "branches": ["🎸 Guitar", "🪕 Bağlama (saz)", "🎹 Piano · Keyboard", "🎵 Ukulele", "🎤 Singing", "🎼 Music school preparation", "♟ Chess", "🤖 AI, ages 7–13"], "newb": "New registration", "news": "I am joining for the first time", "oldb": "Renew my registration", "olds": "I am a continuing student · valid from 1 February 2027", "how": "How to register", "steps": ["Choose the subject, lesson length, and the day and time that suit you.", "See the current fee and your payment advantage.", "Accept the terms and sign.", "Your day and time become final after our approval."], "wa": "💬 Any questions? WhatsApp: 0532 702 60 40"}, "ru": {"title": "Регистрация · RockJazz Music и шахматная мастерская Силифке", "kicker": "RockJazz Music и шахматная мастерская Силифке", "h1": "Первая нота,<br>первый ход —<br><em>начинаются здесь.</em>", "lead": "Уроки музыки, шахмат и искусственного интеллекта в Силифке. Регистрация с телефона за несколько минут.", "branches": ["🎸 Гитара", "🪕 Баглама (саз)", "🎹 Фортепиано · Синтезатор", "🎵 Укулеле", "🎤 Вокал", "🎼 Подготовка в музыкальные учебные заведения", "♟ Шахматы", "🤖 Искусственный интеллект, 7–13 лет"], "newb": "Новая регистрация", "news": "Я записываюсь впервые", "oldb": "Продлить регистрацию", "olds": "Я продолжающий ученик · действует с 1 февраля 2027", "how": "Как зарегистрироваться", "steps": ["Выберите предмет, длительность урока, удобные день и время.", "Посмотрите актуальную стоимость и вашу выгоду при оплате.", "Подтвердите правила и распишитесь.", "День и время окончательны после нашего подтверждения."], "wa": "💬 Есть вопросы? WhatsApp: 0532 702 60 40"}};
+const all=s=>[...document.querySelectorAll(s)];
+const slots={title:['title'],kicker:['.kicker'],h1:['h1'],lead:['.lead'],branches:['.branches li'],newb:['.new b'],news:['.new small'],oldb:['.old b'],olds:['.old small'],how:['h2'],steps:['ol li'],wa:['.wa']};
+const tr={};for(const k in slots){const e=all(slots[k][0]).map(x=>x.innerHTML);tr[k]=e.length>1?e:e[0];}
+T.tr=tr;
+function set(l){
+  if(!T[l])l='tr';
+  for(const k in slots){const v=[].concat(T[l][k]);all(slots[k][0]).forEach((e,i)=>e.innerHTML=v[i]);}
+  document.documentElement.lang=l;
+  all('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  all('.go').forEach(a=>a.href='online-kayit.html?t='+(a.classList.contains('new')?'yeni':'devam')+'&lang='+l);
+  try{localStorage.setItem('rjLang',l);}catch(e){}
+}
+let l=new URLSearchParams(location.search).get('lang');
+if(!l)try{l=localStorage.getItem('rjLang');}catch(e){}
+all('.langs button').forEach(b=>b.onclick=()=>set(b.dataset.l));
+set(l);
+})();
+</script>
 </body>
 </html>
